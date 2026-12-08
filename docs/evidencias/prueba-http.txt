@@ -1,0 +1,61 @@
+POST /api/rooms [anon] → 401 {"error":"no_sesion","message":"Inicia sesión para continuar."}
+✓ crear sala sin sesión → 401
+GET /api/admin/overview [anon] → 404 {"error":"no_encontrado","message":"No encontrado."}
+✓ /api/admin sin sesión → 404
+POST /api/auth/register [root] → 200 {"account":{"id":"6a892dc3-acc6-4213-89e1-c44fe8358dc4","email":"root@casa.test","name":"Maxter","role":"super","status":"active","createdAt":1796754491370,"lastLogin":1796754491370}}
+✓ superadmin entra
+POST /api/auth/register [ana] → 200 {"account":{"id":"d9146301-1cd0-4dcc-a7c6-1d2109faaaf4","email":"ana-j67us@casa.test","name":"Ana","role":"gm","status":"active","createdAt":1796754491421,"lastLogin":1796754491421}}
+✓ Ana se registra como GM
+POST /api/auth/register [ana] → 409 {"error":"email_en_uso","message":"Ya existe una cuenta con ese correo."}
+✓ correo repetido → 409
+POST /api/auth/login [x] → 401 {"error":"credenciales","message":"Correo o contraseña incorrectos."}
+✓ clave mala → 401
+GET /api/admin/overview [ana] → 404 {"error":"no_encontrado","message":"No encontrado."}
+✓ GM en /api/admin → 404
+PUT /api/admin/settings [root] → 200 {"signupsOpen":true,"creationEnabled":true,"maxRoomsPerGm":2,"maxPlayers":24,"roomTtlHours":24}
+✓ superadmin baja el límite a 2
+POST /api/rooms [ana] → 200 {"code":"KXEF","screenToken":"…"}
+✓ Ana crea sala 1
+POST /api/rooms [ana] → 200 {"code":"2BCC","screenToken":"…"}
+✓ Ana crea sala 2
+POST /api/rooms [ana] → 409 {"error":"limite_salas","message":"Has alcanzado el máximo de salas activas. Borra alguna para crear otra."}
+✓ tercera sala → 409 limite_salas
+POST /api/rooms/KXEF/tele [ana] → 200 {"screenToken":"…"}
+✓ dueña obtiene token de tele
+POST /api/auth/register [bea] → 200 {"account":{"id":"c8902e80-c533-43c6-a006-3fe2c826a059","email":"bea-j67us@casa.test","name":"Bea","role":"gm","status":"active","createdAt":1796754491616,"lastLogin":1796754491616}}
+POST /api/rooms/KXEF/tele [bea] → 403 {"error":"no_autorizado","message":"No tienes permiso para hacer eso."}
+✓ otra GM no obtiene el token → 403
+DELETE /api/rooms/KXEF [bea] → 403 {"error":"no_autorizado","message":"No tienes permiso para hacer eso."}
+✓ otra GM no borra la sala → 403
+POST /api/rooms/KXEF/join [pepe] → 200 {"token":"…","playerId":"b1ecdae6"}
+POST /api/rooms/KXEF/join [ana] → 200 {"token":"…","playerId":"594917f2"}
+✓ jugadores entran sin cuenta
+POST /api/rooms/KXEF/act [pepe] → 403 {"error":"no_autorizado","message":"No tienes permiso para hacer eso."}
+✓ el primero que entra NO es anfitrión → 403
+POST /api/rooms/KXEF/act [ana] → 200 {"code":"KXEF","version":4,"now":1796754491656,"you":{"kind":"player","id":"594917f2","name":"Ana","team":"b","role":"jefe","host":true},"players":[{"id":"b1ecdae6","name":"Pepe","team":"r","role":"jefe","host":false,"av
+✓ la dueña (anfitriona) empieza → 200
+GET /api/rooms/KXEF [x] → 200 {"code":"KXEF","version":4,"now":1796754491660,"you":{"kind":"screen"},"players":[{"id":"b1ecdae6","name":"Pepe","team":"r","role":"jefe","host":false,"avatar":{"team":"red","g":"chico","skin":1,"hair":"corto","hc":1,"fh
+✓ la tele ve el tablero sin clave
+GET /api/admin/users [root] → 200 {"users":[{"id":"6a892dc3-acc6-4213-89e1-c44fe8358dc4","email":"root@casa.test","name":"Maxter","role":"super","status":"active","createdAt":1796754491370,"lastLogin":1796754491370,"rooms":0},{"id":"d9146301-1cd0-4dcc-a7
+POST /api/admin/users [root] → 200 {"ok":true}
+✓ superadmin bloquea a Bea
+POST /api/rooms [bea] → 401 {"error":"no_sesion","message":"Inicia sesión para continuar."}
+✓ Bea bloqueada no crea sala → 401
+GET /api/admin/rooms [root] → 200 {"rooms":[{"code":"KXEF","ownerId":"d9146301-1cd0-4dcc-a7c6-1d2109faaaf4","phase":"playing","players":2,"updatedAt":1796754491655,"ownerName":"Ana"},{"code":"2BCC","ownerId":"d9146301-1cd0-4dcc-a7c6-1d2109faaaf4","phase"
+✓ superadmin ve todas las salas
+GET /api/admin/users [root] → 200 {"users":[{"id":"6a892dc3-acc6-4213-89e1-c44fe8358dc4","email":"root@casa.test","name":"Maxter","role":"super","status":"active","createdAt":1796754491370,"lastLogin":1796754491370,"rooms":0},{"id":"d9146301-1cd0-4dcc-a7
+POST /api/admin/users [root] → 400 {"error":"datos_invalidos","message":"Los datos enviados no son válidos."}
+✓ borrar sin escribir el correo correcto → 400
+POST /api/admin/users [root] → 200 {"ok":true}
+✓ borrar con el correo correcto → 200
+GET /api/rooms/KXEF [x] → 404 {"error":"sala_no_existe","message":"No hay ninguna sala con ese código."}
+✓ sus salas se borran con el usuario → 404
+PUT /api/admin/settings [root] → 200 {"signupsOpen":false,"creationEnabled":true,"maxRoomsPerGm":5,"maxPlayers":24,"roomTtlHours":24}
+POST /api/auth/register [nuevo] → 403 {"error":"registro_cerrado","message":"El registro está cerrado. Pide una invitación al administrador."}
+✓ registro cerrado sin invitación → 403
+POST /api/admin/users [root] → 200 {"ok":true}
+POST /api/auth/register [nuevo] → 200 {"account":{"id":"2fcfc99c-ce77-46e3-98a4-cecfca603784","email":"n-j67us@casa.test","name":"N","role":"gm","status":"active","createdAt":1796754491754,"lastLogin":1796754491754}}
+✓ con invitación → 200
+PUT /api/admin/settings [root] → 200 {"signupsOpen":true,"creationEnabled":true,"maxRoomsPerGm":5,"maxPlayers":24,"roomTtlHours":24}
+
+Todo correcto

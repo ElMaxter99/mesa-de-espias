@@ -1,0 +1,16 @@
+# Postgres 16.15 local, base vacía. Roles anon/authenticated/service_role creados a mano para imitar Supabase.
+                 name                 
+--------------------------------------
+ 20261208000000_rooms.sql
+ 20261208000100_security_rooms.sql
+ 20261208000200_accounts.sql
+ 20261208000300_security_accounts.sql
+(4 rows)
+
+
+
+· 20261208000000_rooms.sql (ya aplicada)
+· 20261208000100_security_rooms.sql (ya aplicada)
+· 20261208000200_accounts.sql (ya aplicada)
+· 20261208000300_security_accounts.sql (ya aplicada)
+Todo al día: no había migraciones pendientes.

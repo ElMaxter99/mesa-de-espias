@@ -25,7 +25,22 @@ async function call<T>(url: string, init?: RequestInit & { token?: string | null
   return body as T;
 }
 
-export const createRoom = () => call<{ code: string; screenToken: string }>("/api/rooms", { method: "POST", body: "{}" });
+export interface Me { id: string; email: string; name: string; role: "gm" | "super"; status: string; createdAt: number; lastLogin: number | null }
+export interface RoomRow { code: string; ownerId: string | null; phase: "lobby" | "playing" | "over"; players: number; updatedAt: number }
+export interface Settings { signupsOpen: boolean; creationEnabled: boolean; maxRoomsPerGm: number; maxPlayers: number; roomTtlHours: number }
+
+const send = (method: string, body?: unknown) => ({ method, body: body === undefined ? "{}" : JSON.stringify(body) });
+export const getMe = () => call<{ account: Me | null; signupsOpen: boolean }>("/api/auth/me");
+export const login = (email: string, password: string) => call<{ account: Me }>("/api/auth/login", send("POST", { email, password }));
+export const registerAccount = (email: string, name: string, password: string) => call<{ account: Me }>("/api/auth/register", send("POST", { email, name, password }));
+export const logout = () => call<{ ok: true }>("/api/auth/logout", send("POST"));
+export const myRooms = () => call<{ rooms: RoomRow[]; max: number }>("/api/rooms");
+export const createRoom = (config?: unknown) => call<{ code: string; screenToken: string }>("/api/rooms", send("POST", config ? { config } : {}));
+export const deleteRoom = (code: string) => call<{ ok: true }>(`/api/rooms/${code}`, send("DELETE"));
+export const teleToken = (code: string) => call<{ screenToken: string }>(`/api/rooms/${code}/tele`, send("POST"));
+export const adminGet = <T,>(what: "overview" | "users" | "rooms" | "settings") => call<T>(`/api/admin/${what}`);
+export const adminPost = (what: "users" | "rooms", body: unknown) => call<Record<string, unknown>>(`/api/admin/${what}`, send("POST", body));
+export const adminSettings = (s: Settings) => call<Settings>("/api/admin/settings", send("PUT", s));
 export const getRoom = (code: string, token: string) => call<RoomView>(`/api/rooms/${code}`, { token });
 export const joinRoom = (code: string, input: JoinInput) =>
   call<{ token: string; playerId: string }>(`/api/rooms/${code}/join`, { method: "POST", body: JSON.stringify(input) });

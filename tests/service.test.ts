@@ -117,6 +117,16 @@ describe("reloj en las acciones", () => {
     expect(v1.game.turnEnd).toBe(late + 60_000);
     void marta;
   });
+  it("«Pasar turno» tras vencer el reloj no salta también el turno del rival", async () => {
+    const { store, code, ana } = await setup();
+    await act(store, code, ana.token, { type: "config", config: { content: "words", size: "5x5", pack: "cotidiano", clueMode: "typed", turnSeconds: 60 } }, NOW);
+    await act(store, code, ana.token, { type: "start" }, NOW, 7);
+    const v0 = await read(store, code, ana.token, NOW);
+    const late = NOW + 61_000;
+    await act(store, code, ana.token, { type: "pass" }, late); // el turno ya había vencido: pasa solo una vez
+    const v1 = await read(store, code, ana.token, late);
+    expect(v1.game.turn).not.toBe(v0.game.turn);
+  });
   it("deshacer reinicia el reloj del turno restaurado", async () => {
     const { store, code, ana } = await setup();
     await act(store, code, ana.token, { type: "config", config: { content: "words", size: "5x5", pack: "cotidiano", clueMode: "typed", turnSeconds: 60 } }, NOW);

@@ -4,7 +4,7 @@ import type { Card, Game, Key, Team } from "@/lib/rules/types";
 import type { AvatarConfig } from "@/lib/avatar/config";
 import { AppError, toAppError } from "./errors";
 import type { Act, JoinInput } from "./schemas";
-import type { Player, Room, RoomStore } from "./types";
+import type { Account, GameConfigInput, Player, Room, RoomStore, Store } from "./types";
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin I, L, O, 0, 1 para no confundir a 3 m
 export const MAX_PLAYERS = 24;
@@ -13,12 +13,42 @@ const token = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().
 const code4 = () =>
   Array.from({ length: 4 }, () => ALPHABET[Math.floor(Math.random() * ALPHABET.length)]).join("");
 
-export async function createRoom(store: RoomStore, now = Date.now()): Promise<{ code: string; screenToken: string }> {
+export async function createRoom(
+  store: RoomStore,
+  now = Date.now(),
+  opts: { owner?: Account; config?: GameConfigInput; store?: Store } = {},
+): Promise<{ code: string; screenToken: string }> {
+  const owner = opts.owner;
+  if (owner) {
+    const full = opts.store ?? (store as Store);
+    if (owner.status === "blocked") throw new AppError("cuenta_bloqueada");
+    const settings = await full.getSettings();
+    if (!settings.creationEnabled && owner.role !== "super") throw new AppError("creacion_desactivada");
+    await full.purgeRooms(now - settings.roomTtlHours * 3600 * 1000);
+    const mine = (await full.listRooms()).filter((r) => r.ownerId === owner.id).length;
+    if (owner.role !== "super" && mine >= settings.maxRoomsPerGm) throw new AppError("limite_salas");
+  }
   for (let i = 0; i < 20; i++) {
-    const room: Room = { code: code4(), version: 1, updatedAt: now, screenToken: token(), players: [], game: newGame(DEFAULT_CONFIG) };
+    const room: Room = {
+      code: code4(),
+      version: 1,
+      updatedAt: now,
+      screenToken: token(),
+      players: [],
+      game: newGame({ ...DEFAULT_CONFIG, ...(opts.config ?? {}) }),
+      ...(owner ? { ownerId: owner.id } : {}),
+    };
     if (await store.create(room)) return { code: room.code, screenToken: room.screenToken };
   }
   throw new AppError("interno");
+}
+
+/** Token de la tele de una sala, solo para su dueño (o el superadmin). */
+export async function screenTokenFor(store: RoomStore, code: string, owner: Account): Promise<string> {
+  const room = await store.get(code);
+  if (!room) throw new AppError("sala_no_existe");
+  if (room.ownerId !== owner.id && owner.role !== "super") throw new AppError("no_autorizado");
+  return room.screenToken;
 }
 
 /** Lee, aplica un cambio y guarda con control de versión; reintenta si otra petición escribió a la vez. */
@@ -39,12 +69,12 @@ async function mutate<T>(store: RoomStore, code: string, fn: (r: Room) => T, now
   throw new AppError("conflicto");
 }
 
-export async function join(store: RoomStore, code: string, input: JoinInput, now = Date.now()) {
+export async function join(store: RoomStore, code: string, input: JoinInput, now = Date.now(), ctx: { accountId?: string; maxPlayers?: number } = {}) {
   const { out } = await mutate(
     store,
     code,
     (room) => {
-      if (room.players.length >= MAX_PLAYERS) throw new AppError("sala_llena");
+      if (room.players.length >= (ctx.maxPlayers ?? MAX_PLAYERS)) throw new AppError("sala_llena");
       if (input.role === "jefe" && room.players.some((p) => p.team === input.team && p.role === "jefe")) {
         throw new AppError("jefe_ocupado");
       }
@@ -54,7 +84,7 @@ export async function join(store: RoomStore, code: string, input: JoinInput, now
         name: input.name,
         team: input.team,
         role: input.role,
-        host: room.players.length === 0,
+        host: room.ownerId ? ctx.accountId === room.ownerId : room.players.length === 0,
         avatar: { ...input.avatar, team: input.team === "r" ? "red" : "blue" } as AvatarConfig,
       };
       room.players.push(player);
@@ -92,9 +122,11 @@ export async function act(store: RoomStore, code: string, tk: string | null, a: 
     (room) => {
       const v = who(room, tk);
       const p = needPlayer(v);
+      let ticked = false;
       // El reloj es de hora absoluta: si el turno venció, se pasa antes de autorizar nada.
       if (room.game.phase === "playing" && room.game.turnEnd !== null && now >= room.game.turnEnd) {
         room.game = reduce(room.game, { type: "tick", now });
+        ticked = true;
       }
       const g = room.game;
       const hostOnly = () => {
@@ -126,6 +158,7 @@ export async function act(store: RoomStore, code: string, tk: string | null, a: 
           return;
         case "pass":
           if (!canDrive(p, g)) throw new AppError("no_autorizado");
+          if (ticked) return; // el turno ya venció y pasó solo: no saltar también el del rival
           room.game = reduce(g, { type: "pass", now });
           return;
         case "undo":

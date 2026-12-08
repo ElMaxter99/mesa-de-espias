@@ -1,46 +1,94 @@
-import type { Room, RoomStore } from "./types";
+import { DEFAULT_SETTINGS, type Account, type Room, type RoomSummary, type Settings, type Store } from "./types";
 
-const TTL = 24 * 3600 * 1000;
-const g = globalThis as unknown as { __rooms?: Map<string, Room> };
-const rooms = (g.__rooms ??= new Map<string, Room>());
+interface Data {
+  rooms: Map<string, Room>;
+  accounts: Map<string, Account>;
+  invites: Set<string>;
+  settings: Settings;
+}
 
-/** Almacén en memoria: solo para desarrollo y tests. No sirve en Vercel (cada instancia tendría su copia). */
-export const memoryStore: RoomStore = {
-  async get(code) {
-    const r = rooms.get(code);
-    return r ? structuredClone(r) : null;
-  },
-  async create(room) {
-    for (const [c, r] of rooms) if (Date.now() - r.updatedAt > TTL) rooms.delete(c);
-    if (rooms.has(room.code)) return false;
-    rooms.set(room.code, structuredClone(room));
-    return true;
-  },
-  async update(room, expected) {
-    const cur = rooms.get(room.code);
-    if (!cur || cur.version !== expected) return false;
-    rooms.set(room.code, structuredClone({ ...room, version: expected + 1 }));
-    return true;
-  },
-};
+const summary = (r: Room): RoomSummary => ({
+  code: r.code,
+  ownerId: r.ownerId ?? null,
+  phase: r.game.phase,
+  players: r.players.length,
+  updatedAt: r.updatedAt,
+});
 
-export function newMemoryStore(): RoomStore {
-  const m = new Map<string, Room>();
+function make(d: Data): Store {
   return {
     async get(code) {
-      const r = m.get(code);
+      const r = d.rooms.get(code);
       return r ? structuredClone(r) : null;
     },
     async create(room) {
-      if (m.has(room.code)) return false;
-      m.set(room.code, structuredClone(room));
+      if (d.rooms.has(room.code)) return false;
+      d.rooms.set(room.code, structuredClone(room));
       return true;
     },
     async update(room, expected) {
-      const cur = m.get(room.code);
+      const cur = d.rooms.get(room.code);
       if (!cur || cur.version !== expected) return false;
-      m.set(room.code, structuredClone({ ...room, version: expected + 1 }));
+      d.rooms.set(room.code, structuredClone({ ...room, version: expected + 1 }));
       return true;
     },
+    async listRooms() {
+      return [...d.rooms.values()].map(summary);
+    },
+    async deleteRoom(code) {
+      return d.rooms.delete(code);
+    },
+    async purgeRooms(cutoff) {
+      let n = 0;
+      for (const [c, r] of d.rooms) if (r.updatedAt < cutoff) (d.rooms.delete(c), n++);
+      return n;
+    },
+    async getAccount(id) {
+      const a = d.accounts.get(id);
+      return a ? structuredClone(a) : null;
+    },
+    async getAccountByEmail(email) {
+      for (const a of d.accounts.values()) if (a.email === email) return structuredClone(a);
+      return null;
+    },
+    async createAccount(a) {
+      for (const x of d.accounts.values()) if (x.email === a.email) return false;
+      d.accounts.set(a.id, structuredClone(a));
+      return true;
+    },
+    async updateAccount(a) {
+      d.accounts.set(a.id, structuredClone(a));
+    },
+    async listAccounts() {
+      return [...d.accounts.values()].map((a) => structuredClone(a));
+    },
+    async deleteAccount(id) {
+      d.accounts.delete(id);
+    },
+    async listInvites() {
+      return [...d.invites];
+    },
+    async addInvite(email) {
+      d.invites.add(email);
+    },
+    async removeInvite(email) {
+      d.invites.delete(email);
+    },
+    async getSettings() {
+      return { ...d.settings };
+    },
+    async setSettings(s) {
+      d.settings = { ...s };
+    },
   };
+}
+
+const fresh = (): Data => ({ rooms: new Map(), accounts: new Map(), invites: new Set(), settings: { ...DEFAULT_SETTINGS } });
+
+const g = globalThis as unknown as { __mde?: Data };
+/** Almacén en memoria: solo para desarrollo y tests. No sirve en Vercel (cada instancia tendría su copia). */
+export const memoryStore: Store = make((g.__mde ??= fresh()));
+
+export function newMemoryStore(): Store {
+  return make(fresh());
 }

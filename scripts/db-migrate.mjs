@@ -39,12 +39,15 @@ try {
 let failed = false;
 try {
   await client.query("select pg_advisory_lock(7265001)"); // evita dos ejecuciones a la vez
-  await client.query(`create table if not exists public.schema_migrations (
-    name text primary key, checksum text not null, applied_at timestamptz not null default now())`);
-  await client.query("alter table public.schema_migrations enable row level security");
-  await client.query("revoke all on public.schema_migrations from anon, authenticated");
-
-  const done = new Map((await client.query("select name, checksum from public.schema_migrations")).rows.map((r) => [r.name, r.checksum]));
+  // `--status` es de solo lectura: no crea ni modifica nada.
+  if (!statusOnly) {
+    await client.query(`create table if not exists public.schema_migrations (
+      name text primary key, checksum text not null, applied_at timestamptz not null default now())`);
+    await client.query("alter table public.schema_migrations enable row level security");
+    await client.query("revoke all on public.schema_migrations from anon, authenticated");
+  }
+  const hasHistory = (await client.query("select to_regclass('public.schema_migrations') as t")).rows[0].t !== null;
+  const done = new Map(hasHistory ? (await client.query("select name, checksum from public.schema_migrations")).rows.map((r) => [r.name, r.checksum]) : []);
   let applied = 0;
   for (const f of files) {
     const text = readFileSync(join(dir, f), "utf8");
