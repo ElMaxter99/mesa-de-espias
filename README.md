@@ -46,11 +46,19 @@ Copia `.env.example` a `.env.local`. Sin las de Supabase, la app usa un almacén
 | `NEXT_PUBLIC_APP_URL` | URL pública, para el QR de la tele |
 | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Supabase (cliente: solo avisos Realtime) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Solo servidor. Nunca en el cliente |
+| `SUPABASE_DB_URL` | Solo para `npm run db:migrate` (tu máquina; no hace falta en Vercel) |
 | `ANTHROPIC_API_KEY` | Solo fase 2 (modo avanzado con fotos) |
 
 ### Supabase
 
-Aplica `supabase/migrations/*_rooms.sql` y `*_security_rooms.sql` (tabla `rooms` con RLS que lo deniega todo; solo `service_role` accede). `rooms_cleanup()` borra salas con más de 24 h.
+Las migraciones están en `supabase/migrations/` (tabla `rooms` con RLS que lo deniega todo; solo `service_role` accede; `rooms_cleanup()` borra salas con más de 24 h). Para aplicarlas todas, en orden y solo las que falten:
+
+```bash
+npm run db:status    # ver cuáles están pendientes, sin cambiar nada
+npm run db:migrate   # aplicar las pendientes
+```
+
+Necesita `SUPABASE_DB_URL` en `.env.local` (cadena de conexión de Postgres; las claves de la API no permiten ejecutar SQL): en Supabase, botón **Connect** → **Session pooler** → URI, sustituyendo `[YOUR-PASSWORD]` por la contraseña de la base de datos (Project Settings → Database → Reset password si no la recuerdas). El registro de lo aplicado está en `public.schema_migrations` (con checksum); cada migración corre en una transacción y, si falla, se deshace y se detiene. Es seguro repetirlo. Probado contra un Postgres 16 local; no contra Supabase real todavía.
 
 ## Estado y honestidad
 
@@ -63,4 +71,4 @@ Aplica `supabase/migrations/*_rooms.sql` y `*_security_rooms.sql` (tabla `rooms`
 
 ## Contenido y créditos
 
-Palabras propias (packs Cotidiano, Aventura y Ciudad) generadas desde `scripts/build-palabras.mjs`. Avatares vectoriales propios por capas. Código QR: [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Tipografías: Big Shoulders Display y Archivo (Google Fonts, SIL OFL), cargadas desde los servidores de Google. La web guarda en el navegador solo el token de la sala (`localStorage`); no hay cookies ni analítica.
+Palabras propias (packs Cotidiano, Aventura y Ciudad) generadas desde `scripts/build-palabras.mjs`. Avatares vectoriales propios por capas. Migraciones: [`pg`](https://github.com/brianc/node-postgres) (MIT, solo desarrollo). Código QR: [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Tipografías: Big Shoulders Display y Archivo (Google Fonts, SIL OFL), cargadas desde los servidores de Google. La web guarda en el navegador solo el token de la sala (`localStorage`); no hay cookies ni analítica.
