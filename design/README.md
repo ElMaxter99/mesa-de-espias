@@ -16,8 +16,7 @@ El diseño vive en el lienzo de claude.ai (un único lienzo, «Mesa de espías �
 
 ## Desviaciones respecto al diseño aprobado
 
-- **Cooperativo · cambio de cara (V-19, V-22)**: el diseño dibujaba un selector A⇄B. En la app el cambio es automático para evitar errores: en cada turno se adivina con la clave de quien dio la pista, y en muerte súbita cada jefe toca cartas que se juzgan con la clave de su compañero. Por eso no hay botón de cambio de cara. Si se quiere un selector, primero se corrige el lienzo.
-- **Cooperativo · asistente (V-13)**: se añade la fila «Pack de palabras» (el diseño no la mostraba) y el modo se elige en el paso 2 junto a los ajustes.
+- **Cooperativo (resuelto en el lienzo)**: Maxter aceptó que la cara se elige sola (sin selector A⇄B) y que el asistente incluya «Pack de palabras»; V-13, V-15, V-19 y V-22 ya lo reflejan, así que no hay desviación.
 - **Cooperativo · V-19**: la confirmación es «pulsa una carta y confirma»; el temporizador y los intentos se muestran en la cabecera de la tarjeta de estado.
 
 - **Admin · Resumen**: el diseño mostraba barras de uso de Supabase (base de datos, tráfico, Realtime). La app no puede medirlo, así que la tarjeta dice honestamente «No disponible» y remite al panel de Supabase. Tampoco hay «Jugadores hoy» ni «Salas creadas (7 días)» (no se guardan históricos); se muestran Game Masters, salas activas y el límite por GM.
