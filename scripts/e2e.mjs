@@ -578,6 +578,7 @@ async function main() {
       for (let i = 0; i < 8; i++) await l.p.getByRole("button", { name: "Más" }).click();
       await l.p.getByRole("button", { name: "Dar pista" }).click();
       const listoB = hB.map((x, i) => (x === "g" ? i : -1)).filter((i) => i >= 0);
+      await sleep(2000);
       for (const i of listoB) {
         const done = await cells(a.p).nth(i).getAttribute("data-c");
         if (!done) await confirmar(a, i);
@@ -587,6 +588,7 @@ async function main() {
       await a.p.fill("#clue", "cielo");
       for (let i = 0; i < 8; i++) await a.p.getByRole("button", { name: "Más" }).click();
       await a.p.getByRole("button", { name: "Dar pista" }).click();
+      await sleep(2000); // el móvil de Luis se sincroniza por sondeo (1,5 s): que vea ya lo destapado antes de decidir
       for (const i of hA.map((x, j) => (x === "g" ? j : -1)).filter((j) => j >= 0)) {
         const done = await cells(l.p).nth(i).getAttribute("data-c");
         if (!done) await confirmar(l, i);

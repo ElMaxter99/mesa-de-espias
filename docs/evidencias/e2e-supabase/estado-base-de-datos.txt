@@ -1,14 +1,17 @@
-# Estado de Postgres tras el e2e (la prueba limpia sus datos; solo queda el superadmin)
-     email      |  rol  
-----------------+-------
- root@casa.test | super
-(1 row)
+# Estado de la base de datos tras el e2e (Postgres 16 + PostgREST local, base mde_real)
+Tue Dec  8 22:44:00 UTC 2026
 
-   relname    | inserciones | actualizaciones | borrados 
---------------+-------------+-----------------+----------
- accounts     |           4 |               2 |        2
- app_settings |           1 |               5 |        0
- invites      |           1 |               0 |        1
- rooms        |           3 |              26 |        3
-(4 rows)
+       tabla       | inserciones | actualizaciones | borrados | filas_vivas 
+-------------------+-------------+-----------------+----------+-------------
+ accounts          |           4 |               2 |        2 |           2
+ app_settings      |           1 |               5 |        0 |           1
+ invites           |           1 |               0 |        1 |           0
+ rooms             |           5 |              61 |        5 |           0
+ schema_migrations |           4 |               0 |        0 |           4
+(5 rows)
+
+ salas_con_modo_cooperativo_ahora 
+----------------------------------
+                                0
+(1 row)
 

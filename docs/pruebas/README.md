@@ -43,10 +43,10 @@ Contra tu propio servidor (p. ej. con Supabase): `E2E_BASE=http://localhost:3000
 ### E2E contra el almacén de Supabase (Postgres + PostgREST)
 
 Para validar `supabase-store.ts` de verdad (cuentas, invitaciones, ajustes, salas, borrado en cascada) sin tocar ningún proyecto real, `scripts/supabase-local/levantar.sh` monta: Postgres 16 con los roles de Supabase (`anon`, `authenticated`, `service_role` con BYPASSRLS), las 4 migraciones con `npm run db:migrate`, **PostgREST 12.2.3** (la capa REST que usa `supabase-js`) y una puerta de enlace mínima que imita `/rest/v1`. Después: `source /tmp/supabase-local.env && npm run build && npm run e2e`.
-Resultado: **49/49 pasos** → [e2e-supabase/resumen.md](../evidencias/e2e-supabase/resumen.md) y [estado de la base](../evidencias/e2e-supabase/estado-base-de-datos.txt) (inserciones, actualizaciones y borrados reales en `rooms`, `accounts`, `invites`, `app_settings`).
+Resultado: **62/62 pasos** (incluidos los 13 del modo cooperativo) → [e2e-supabase/resumen.md](../evidencias/e2e-supabase/resumen.md) y [estado de la base](../evidencias/e2e-supabase/estado-base-de-datos.txt) (inserciones, actualizaciones y borrados reales en `rooms`, `accounts`, `invites`, `app_settings`).
 Límites: no es un proyecto de Supabase real: **sin Realtime** (los clientes usan el sondeo), sin Kong/GoTrue, y las claves son de prueba.
 
-**Fuera de alcance / no cubierto por el e2e:** el modo **cooperativo** no existe todavía en la app (no hay nada que probar); la caducidad del reloj en vivo (se cubre con Vitest, esperar 60 s por turno haría el e2e lento); Realtime; varios navegadores distintos de Chromium; móviles físicos; y la ejecución contra un proyecto de Supabase real en la nube (Realtime incluido).
+**Fuera de alcance / no cubierto por el e2e:** el cooperativo solo se probó por la vía feliz, la muerte súbita y la derrota por error en ella; el asesino en juego normal está solo en Vitest. Las salas cooperativas se borran al final del e2e, por lo que `estado-base-de-datos.txt` muestra los recuentos de operaciones y no su contenido; la caducidad del reloj en vivo (se cubre con Vitest, esperar 60 s por turno haría el e2e lento); Realtime; varios navegadores distintos de Chromium; móviles físicos; y la ejecución contra un proyecto de Supabase real en la nube (Realtime incluido).
 
 ## Mocks y límites declarados
 
