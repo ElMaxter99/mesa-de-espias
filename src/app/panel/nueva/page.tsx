@@ -2,7 +2,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { createRoom, deleteRoom, myRooms, saveToken, type RoomRow } from "@/lib/client/api";
+import { createCoopRoom, createRoom, deleteRoom, myRooms, saveToken, type RoomRow } from "@/lib/client/api";
+import { COOP_DEFAULT } from "@/lib/rules/coop";
 import { DEFAULT_CONFIG } from "@/lib/rules/reducer";
 import { PACKS } from "@/lib/rules/content";
 import { AppNav, Page, PHASE_CHIP, PHASE_LABEL, ago, useRequireMe } from "@/components/shell";
@@ -28,6 +29,8 @@ export default function Nueva() {
   const [rooms, setRooms] = useState<RoomRow[] | null>(null);
   const [max, setMax] = useState(5);
   const [cfg, setCfg] = useState<Cfg>(DEFAULT_CONFIG);
+  const [mode, setMode] = useState<"teams" | "coop">("teams");
+  const [coop, setCoop] = useState(COOP_DEFAULT);
   const [step, setStep] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -40,7 +43,7 @@ export default function Nueva() {
     setBusy(true);
     setError(null);
     try {
-      const r = await createRoom(cfg);
+      const r = mode === "coop" ? await createCoopRoom(coop) : await createRoom(cfg);
       saveToken("tele", r.code, r.screenToken);
       setCreated(r);
     } catch (e) {
@@ -140,6 +143,35 @@ export default function Nueva() {
           <section className="flex flex-col gap-5">
             <h1 className="display text-5xl">Ajusta la partida</h1>
             <p className="text-muted">Todo se puede cambiar antes de empezar.</p>
+            <div className="card-panel flex flex-col gap-3"><b>Modo de juego</b>
+              <div role="radiogroup" aria-label="Modo de juego" className="grid gap-3 sm:grid-cols-2">
+                <Choice value="teams" current={mode} onPick={setMode} title="Por equipos" text="Rojo contra azul, un jefe por equipo." />
+                <Choice value="coop" current={mode} onPick={setMode} title="Cooperativo" text="Todos juntos contra los turnos. Dos jefes, cada uno ve una cara de la clave." />
+              </div></div>
+            {mode === "coop" ? (
+              <>
+                <div className="card-panel flex flex-col gap-3"><b>Turnos para encontrar a los 15 agentes</b>
+                  <p className="text-sm text-muted">Cada fallo o cada «pasar» gasta un turno. Si se acaban, pasáis a muerte súbita.</p>
+                  <div role="radiogroup" aria-label="Turnos" className="grid gap-3 sm:grid-cols-3">
+                    {([7, 9, 11] as const).map((t) => <Choice key={t} value={t} current={coop.turns} onPick={(v) => setCoop((c) => ({ ...c, turns: v }))} title={String(t)} />)}
+                  </div></div>
+                <div className="card-panel flex flex-col gap-3"><b>Reloj por turno</b>
+                  <div role="radiogroup" aria-label="Reloj por turno" className="grid gap-3 sm:grid-cols-4">
+                    {([0, 60, 90, 120] as const).map((t) => <Choice key={t} value={t} current={coop.turnSeconds} onPick={(v) => setCoop((c) => ({ ...c, turnSeconds: v }))} title={t === 0 ? "Sin" : `${t} s`} />)}
+                  </div></div>
+                <div className="card-panel flex flex-col gap-3"><b>Muerte súbita</b>
+                  <p className="text-sm text-muted">Al acabar los turnos, una última ronda sin pistas: un solo fallo y perdéis.</p>
+                  <div role="radiogroup" aria-label="Muerte súbita" className="grid gap-3 sm:grid-cols-2">
+                    <Choice value="1" current={coop.suddenDeath ? "1" : "0"} onPick={() => setCoop((c) => ({ ...c, suddenDeath: true }))} title="Activada" />
+                    <Choice value="0" current={coop.suddenDeath ? "1" : "0"} onPick={() => setCoop((c) => ({ ...c, suddenDeath: false }))} title="Desactivada" />
+                  </div></div>
+                <div className="card-panel flex flex-col gap-3"><b>Pack de palabras</b>
+                  <p className="text-sm text-muted">Tablero fijo en cooperativo: 5×5 con palabras; dos claves de 9 agentes y 3 asesinos cada una.</p>
+                  <div role="radiogroup" aria-label="Pack de palabras" className="grid gap-3 sm:grid-cols-3">
+                    {PACKS.map((p) => <Choice key={p.id} value={p.id} current={coop.pack} onPick={(v) => setCoop((c) => ({ ...c, pack: v }))} title={p.name} />)}
+                  </div></div>
+              </>
+            ) : (<>
             <div className="card-panel flex flex-col gap-3"><b>Tablero</b>
               <div role="radiogroup" aria-label="Tablero" className="grid gap-3 sm:grid-cols-3">
                 <Choice value="5x5" current={cfg.size} onPick={(v) => set("size", v)} title="5×5" />
@@ -161,6 +193,7 @@ export default function Nueva() {
               <div role="radiogroup" aria-label="Reloj por turno" className="grid gap-3 sm:grid-cols-4">
                 {([0, 60, 90, 120] as const).map((t) => <Choice key={t} value={t} current={cfg.turnSeconds} onPick={(v) => set("turnSeconds", v)} title={t === 0 ? "Sin" : `${t} s`} />)}
               </div></div>
+            </>)}
           </section>
         )}
 
@@ -170,10 +203,21 @@ export default function Nueva() {
             <p className="text-muted">Revisa y crea la sala. Te daremos el código para la tele.</p>
             <div className="card-panel">
               <dl className="grid grid-cols-[140px_1fr] gap-y-2">
-                <dt className="text-muted">Contenido</dt><dd>{cfg.content === "images" ? "Imágenes" : cfg.content === "mixed" ? `Mixto · pack ${PACKS.find((p) => p.id === cfg.pack)?.name}` : `Palabras · pack ${PACKS.find((p) => p.id === cfg.pack)?.name}`}</dd>
-                <dt className="text-muted">Tablero</dt><dd>{cards}</dd>
-                <dt className="text-muted">Pista</dt><dd>{cfg.clueMode === "typed" ? "Escrita en el móvil" : "Dicha en voz alta"}</dd>
-                <dt className="text-muted">Reloj</dt><dd>{cfg.turnSeconds === 0 ? "Sin reloj" : `${cfg.turnSeconds} s por turno`}</dd>
+                <dt className="text-muted">Modo</dt><dd>{mode === "coop" ? "Cooperativo" : "Por equipos"}</dd>
+                {mode === "coop" ? (
+                  <>
+                    <dt className="text-muted">Contenido</dt><dd>Palabras · pack {PACKS.find((p) => p.id === coop.pack)?.name} · 5×5 (25 cartas)</dd>
+                    <dt className="text-muted">Turnos</dt><dd>{coop.turns}{coop.suddenDeath ? " + muerte súbita" : " (sin muerte súbita)"}</dd>
+                    <dt className="text-muted">Reloj</dt><dd>{coop.turnSeconds === 0 ? "Sin reloj" : `${coop.turnSeconds} s por turno`}</dd>
+                  </>
+                ) : (
+                  <>
+                    <dt className="text-muted">Contenido</dt><dd>{cfg.content === "images" ? "Imágenes" : cfg.content === "mixed" ? `Mixto · pack ${PACKS.find((p) => p.id === cfg.pack)?.name}` : `Palabras · pack ${PACKS.find((p) => p.id === cfg.pack)?.name}`}</dd>
+                    <dt className="text-muted">Tablero</dt><dd>{cards}</dd>
+                    <dt className="text-muted">Pista</dt><dd>{cfg.clueMode === "typed" ? "Escrita en el móvil" : "Dicha en voz alta"}</dd>
+                    <dt className="text-muted">Reloj</dt><dd>{cfg.turnSeconds === 0 ? "Sin reloj" : `${cfg.turnSeconds} s por turno`}</dd>
+                  </>
+                )}
                 <dt className="text-muted">Game Master</dt><dd>{me.name}</dd>
               </dl>
             </div>

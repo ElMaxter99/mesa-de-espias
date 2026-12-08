@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { CoopTele } from "@/components/coop";
 import { Qr } from "@/components/Qr";
 import { Board, ErrorBox, LegalNote, Logo, Skeleton, TEAM_NAME, TEAM_VAR, colsOf } from "@/components/ui";
 import { loadToken } from "@/lib/client/api";
@@ -33,6 +34,7 @@ export default function TelePage({ params }: { params: Promise<{ code: string }>
     return <ErrorBox message={state.error.message} retrying={state.retrying} action={<Link className="btn" href="/">Ir al inicio</Link>} />;
 
   const v = state.view;
+  if (v.coop) return <CoopTele v={v} skew={state.skew} />;
   return v.game.phase === "lobby" ? <Lobby v={v} /> : <Play v={v} skew={state.skew} />;
 }
 

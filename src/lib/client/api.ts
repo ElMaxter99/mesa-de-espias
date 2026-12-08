@@ -43,6 +43,7 @@ export const adminGet = <T,>(what: "overview" | "users" | "rooms" | "settings") 
 export const adminPost = (what: "users" | "rooms", body: unknown) => call<Record<string, unknown>>(`/api/admin/${what}`, send("POST", body));
 export const adminSettings = (s: Settings) => call<Settings>("/api/admin/settings", send("PUT", s));
 export const getRoom = (code: string, token: string) => call<RoomView>(`/api/rooms/${code}`, { token });
+export const roomInfo = (code: string) => call<{ mode: "teams" | "coop" }>(`/api/rooms/${code}/info`);
 export const joinRoom = (code: string, input: JoinInput) =>
   call<{ token: string; playerId: string }>(`/api/rooms/${code}/join`, { method: "POST", body: JSON.stringify(input) });
 export const actRoom = (code: string, token: string, a: Act) =>

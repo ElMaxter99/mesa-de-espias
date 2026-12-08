@@ -84,15 +84,16 @@ describe("sala cooperativa (servicio)", () => {
     expect(v.coop!.turnsLeft).toBe(8);
     expect(v.coop!.giver).toBe("B");
   });
-  it("en muerte súbita cada jefe prueba con su cara y un fallo termina la partida, mostrando las dos claves", async () => {
+  it("en muerte súbita cada jefe toca cartas que se juzgan con la clave de su compañero y un fallo termina la partida, mostrando las dos claves", async () => {
     const s = await setup();
     await start(s);
     let t = NOW;
     for (let i = 0; i < 9; i++) await act(s.store, s.code, s.ana.token, { type: "pass" }, t);
     const sd = await read(s.store, s.code, s.screenToken, t);
     expect(sd.coop!.suddenDeath).toBe(true);
-    const b = await read(s.store, s.code, s.luis.token, t);
-    const bad = b.coop!.cards.find((c) => c.mine === "n")!.i;
+    // Luis (cara B) toca una carta que en la clave de Ana (cara A) es neutral: error.
+    const a = await read(s.store, s.code, s.ana.token, t);
+    const bad = a.coop!.cards.find((c) => c.mine === "n")!.i;
     await act(s.store, s.code, s.luis.token, { type: "reveal", index: bad }, t);
     const end = await read(s.store, s.code, s.screenToken, t);
     expect(end.coop!.over).toMatchObject({ win: false, why: "sudden" });

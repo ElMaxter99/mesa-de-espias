@@ -231,10 +231,10 @@ function actCoop(room: Room, p: Player, a: Act, now: number, seed: number): void
       room.coop = reduceCoop(g, { type: "giveClue", word: a.word, n: a.n, now });
       return;
     case "reveal": {
-      // Juego normal: adivina el jefe de la otra cara. Muerte súbita: cualquier jefe, con la clave de su cara.
+      // Juego normal: adivina el jefe de la otra cara. Muerte súbita: cualquier jefe, y la carta se juzga con la clave de su compañero.
       let face: Face | undefined = a.face;
       if (g.suddenDeath) {
-        if (isJefe) face = faceOf(p);
+        if (isJefe) face = otherFace(faceOf(p));
         else if (!p.host) throw new AppError("no_autorizado");
       } else if (!(p.host || (isJefe && faceOf(p) === otherFace(g.giver)))) {
         throw new AppError("no_autorizado");
