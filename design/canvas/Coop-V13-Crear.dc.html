@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>V-13 Crear · Modo cooperativo</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&amp;family=Archivo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1280px;height:800px;box-sizing:border-box;background:#101318;color:#f1ead8;font-family:Archivo,system-ui,sans-serif;overflow:hidden;position:relative;display:flex;flex-direction:column">
+<div style="display:flex;flex-direction:column;align-items:center;height:100%;background:radial-gradient(900px 500px at 12% -10%,#e0a93b33,transparent 60%),radial-gradient(900px 560px at 100% 10%,#4fb8c933,transparent 60%)">
+<div style="width:880px;height:84px;flex:none;display:flex;justify-content:space-between;align-items:center"><span style="font:800 26px 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.02em;text-transform:uppercase">Mesa de espías</span><span style="color:#9aa1ad;font:600 15px Archivo">← Mis salas</span></div>
+<div style="width:880px;display:flex;flex-direction:column;gap:6px;flex:1;min-height:0">
+<div style="font:800 40px 'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase">Crear sala · 2 Ajustes</div>
+<div style="display:flex;gap:14px;margin:8px 0 4px"><div style="flex:1;padding:16px 18px;border-radius:14px;background:#181c23;border:1px solid #2a303a;color:#9aa1ad"><div style="font:700 17px Archivo;color:#f1ead8">Por equipos</div><div style="font-size:14px">Rojo contra azul, un jefe por equipo.</div></div><div style="flex:1;padding:16px 18px;border-radius:14px;background:#222833;border:2px solid #f1ead8"><div style="display:flex;justify-content:space-between"><span style="font:700 17px Archivo">Cooperativo</span><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;border:1px solid #3fbf7f;color:#3fbf7f;font:700 12px Archivo,system-ui,sans-serif;letter-spacing:.06em">NUEVO</span></div><div style="font-size:14px;color:#9aa1ad">Todos juntos contra el reloj de turnos. Dos jefes, cada uno ve una cara de la clave.</div></div></div>
+<div style="border-top:1px solid #2a303a"></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:18px 0;border-bottom:1px solid #2a303a"><div><div style="font:700 17px Archivo">Turnos para encontrar a los 15 agentes</div><div style="font-size:14px;color:#9aa1ad;margin-top:3px;max-width:430px">Cada pista que se da o cada fallo gasta un turno. Si se acaban, pasáis a muerte súbita.</div></div><div style="display:flex;gap:8px"><div style="min-height:44px;padding:0 18px;border-radius:10px;display:flex;align-items:center;font:700 15px Archivo;border:1px solid #2a303a;background:#181c23;color:#9aa1ad">7</div><div style="min-height:44px;padding:0 18px;border-radius:10px;display:flex;align-items:center;font:700 15px Archivo;border:2px solid #f1ead8;background:#222833;color:#f1ead8">9</div><div style="min-height:44px;padding:0 18px;border-radius:10px;display:flex;align-items:center;font:700 15px Archivo;border:1px solid #2a303a;background:#181c23;color:#9aa1ad">11</div></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:18px 0;border-bottom:1px solid #2a303a"><div><div style="font:700 17px Archivo">Reloj por turno</div><div style="font-size:14px;color:#9aa1ad;margin-top:3px;max-width:430px">Segundos para dar la pista y acertar. Sin reloj, sin prisa.</div></div><div style="display:flex;gap:8px"><div style="min-height:44px;padding:0 18px;border-radius:10px;display:flex;align-items:center;font:700 15px Archivo;border:1px solid #2a303a;background:#181c23;color:#9aa1ad">Sin reloj</div><div style="min-height:44px;padding:0 18px;border-radius:10px;display:flex;align-items:center;font:700 15px Archivo;border:1px solid #2a303a;background:#181c23;color:#9aa1ad">60 s</div><div style="min-height:44px;padding:0 18px;border-radius:10px;display:flex;align-items:center;font:700 15px Archivo;border:2px solid #f1ead8;background:#222833;color:#f1ead8">90 s</div><div style="min-height:44px;padding:0 18px;border-radius:10px;display:flex;align-items:center;font:700 15px Archivo;border:1px solid #2a303a;background:#181c23;color:#9aa1ad">120 s</div></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:18px 0;border-bottom:1px solid #2a303a"><div><div style="font:700 17px Archivo">Muerte súbita</div><div style="font-size:14px;color:#9aa1ad;margin-top:3px;max-width:430px">Al acabar los turnos, una última ronda sin pistas: un solo fallo y perdéis.</div></div><div style="width:52px;height:30px;border-radius:15px;background:#3fbf7f;position:relative"><span style="position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff"></span></div></div>
+<div style="display:flex;justify-content:space-between;align-items:center;gap:24px;padding:18px 0;border-bottom:1px solid #2a303a"><div><div style="font:700 17px Archivo">Tablero</div><div style="font-size:14px;color:#9aa1ad;margin-top:3px;max-width:430px">Fijo en cooperativo: 5×5, dos claves (cara A y cara B) con 9 agentes y 3 asesinos cada una.</div></div><span style="color:#9aa1ad;font:700 15px Archivo">5×5 · palabras</span></div>
+</div>
+<div style="width:880px;height:92px;flex:none;display:flex;justify-content:space-between;align-items:center"><button style="min-height:40px;padding:0 16px;border-radius:10px;border:1px solid #2a303a;background:#181c23;color:#f1ead8;font:700 14px Archivo,system-ui,sans-serif;">Atrás</button><button style="min-height:48px;padding:0 24px;border-radius:10px;border:1px solid #f1ead8;background:#f1ead8;color:#101318;font:700 16px Archivo,system-ui,sans-serif;">Siguiente: resumen</button></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

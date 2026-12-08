@@ -1,6 +1,6 @@
 # Resultado de las pruebas e2e
 
-Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-08T22:11:57.140Z · **49/49 pasos correctos**
+Servidor: `http://localhost:3212` (propio, almacén: memoria) · 2026-12-08T22:37:44.408Z · **62/62 pasos correctos**
 
 | Sección | Paso | Resultado |
 |---|---|---|
@@ -41,6 +41,19 @@ Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-08T22:1
 | 4 · Imágenes y pista de viva voz: gana quien encuentra a todos | En viva voz no hay formulario de pista y el jefe lo ve explicado | ✅ |
 | 4 · Imágenes y pista de viva voz: gana quien encuentra a todos | El anfitrión revela todas las cartas del equipo en turno y gana | ✅ |
 | 5 · Contenido mixto con reloj de 60 s | La tele mezcla palabras e imágenes y muestra el reloj | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | El asistente ofrece el modo cooperativo con turnos, reloj y muerte súbita | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Tele: sala cooperativa esperando a los dos jefes | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Entran Ana (jefa, cara A, anfitriona), Luis (jefe, cara B) y Leo (apoyo) | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Empieza: 25 cartas; la tele no recibe ninguna clave | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Cada jefe ve su cara: 9 agentes y 3 asesinos, y las dos son distintas | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Ana da la pista; Luis la ve y adivina con la clave de Ana | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Acertar un agente de la clave de Ana no gasta turno | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Un neutral gasta un turno y se cambian los papeles | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Una pista que es palabra del tablero se rechaza | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Se gana salvando los 15 agentes entre las dos caras | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Si se acaban los turnos, empieza la muerte súbita sin pistas | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | En muerte súbita un solo error pierde la partida y se ven las dos claves | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Limpieza: se borran las dos salas cooperativas | ✅ |
 | 6 · Superadmin: resumen, usuarios, salas, ajustes y límites | El superadmin entra y ve el resumen (sin barras inventadas de Supabase) | ✅ |
 | 6 · Superadmin: resumen, usuarios, salas, ajustes y límites | Usuarios: aparece Ana con sus 3 salas | ✅ |
 | 6 · Superadmin: resumen, usuarios, salas, ajustes y límites | Salas: el superadmin ve las salas de todos | ✅ |

@@ -88,7 +88,38 @@ La tele muestra el tablero, el marcador de agentes que faltan, el turno, la pist
 
 Contenido por palabras: packs propios *Cotidiano*, *Aventura* y *Ciudad*. Tableros 5×5, 4×5 y 4×4.
 
-### 7. Fin de partida
+### 7. Modo cooperativo
+
+En vez de rojo contra azul, **todos juegan juntos contra los turnos**. Dos jefes ven cada uno una *cara* de la clave (A ámbar, B turquesa) sobre las mismas 25 cartas: 9 agentes y 3 asesinos cada una, 15 agentes distintos entre las dos. El resto del grupo es **equipo de apoyo**.
+
+<table><tr>
+<td><img src="img/coop-asistente.png" alt="Asistente: modo cooperativo" width="400"><br><sub>El asistente: turnos (7, 9 u 11), reloj y muerte súbita.</sub></td>
+<td><img src="img/coop-tele-sala.png" alt="Tele: sala cooperativa con los dos jefes" width="400"><br><sub>Sala de espera: hacen falta los dos jefes.</sub></td>
+</tr><tr>
+<td><img src="img/coop-tele-sala-vacia.png" alt="Tele: sala cooperativa vacía" width="400"><br><sub>Sala vacía, esperando a los jefes.</sub></td>
+<td><img src="img/coop-movil-anfitrion.png" alt="Móvil del anfitrión: ajustes cooperativos" width="170"><br><sub>El anfitrión ajusta y empieza.</sub></td>
+</tr></table>
+
+Cada jefe ve en su móvil **solo su clave** (★ agente, ✕ asesino, ◼ neutral) y da la pista; el otro adivina con esa clave. La tele nunca recibe claves.
+
+<table><tr>
+<td><img src="img/coop-tele-inicio.png" alt="Tele: inicio de la partida cooperativa" width="400"><br><sub>Agentes a salvo, pista y turnos restantes.</sub></td>
+<td><img src="img/coop-movil-jefe.png" alt="Móvil del jefe con su clave" width="170"><br><sub>Jefe: su clave y el formulario de pista.</sub></td>
+<td><img src="img/coop-movil-adivina.png" alt="Móvil de quien adivina" width="170"><br><sub>Quien adivina: pista, tablero y confirmar.</sub></td>
+</tr><tr>
+<td><img src="img/coop-tele-pista.png" alt="Tele: pista dada" width="400"><br><sub>Pista de la cara A.</sub></td>
+<td><img src="img/coop-tele-curso.png" alt="Tele: partida en curso" width="400"><br><sub>Un neutral gasta un turno y cambian los papeles.</sub></td>
+</tr></table>
+
+Acertar no gasta turno; un neutral o «terminar mi turno» gasta uno y se cambian los papeles. Si se acaban con agentes por salvar, empieza la **muerte súbita**: sin pistas y con un solo error se pierde. Se gana al salvar los 15.
+
+<table><tr>
+<td><img src="img/coop-tele-muerte-subita.png" alt="Tele: muerte súbita" width="400"><br><sub>Muerte súbita: sin pistas.</sub></td>
+<td><img src="img/coop-tele-victoria.png" alt="Tele: victoria cooperativa" width="400"><br><sub>Victoria: los 15 agentes a salvo.</sub></td>
+<td><img src="img/coop-tele-derrota.png" alt="Tele: derrota cooperativa" width="400"><br><sub>Derrota por error en muerte súbita.</sub></td>
+</tr></table>
+
+### 8. Fin de partida
 
 Gana el equipo que encuentra a todos sus agentes o aquel cuyo rival destapa al **asesino**. El anfitrión puede empezar **otra partida** con el mismo grupo.
 
@@ -98,7 +129,7 @@ Gana el equipo que encuentra a todos sus agentes o aquel cuyo rival destapa al *
 <td><img src="img/movil-fin.png" alt="Móvil: fin de partida" width="170"></td>
 </tr></table>
 
-### 8. Superadmin
+### 9. Superadmin
 
 Ve el resumen de todo (sin inventar datos de uso de Supabase: dice «no disponible»), gestiona usuarios (invitar, bloquear, borrar con confirmación escribiendo el correo, lo que borra también sus salas) y salas de cualquiera, y edita al momento los ajustes: registro abierto o solo con invitación, salas por Game Master, jugadores por sala, caducidad y un interruptor de emergencia para crear salas.
 
@@ -112,7 +143,7 @@ Ve el resumen de todo (sin inventar datos de uso de Supabase: dice «no disponib
 
 ### Y todo está probado
 
-Cada pantalla de arriba sale de las pruebas e2e reales (`npm run e2e`: 49 pasos con una tele y varios móviles). Vídeo de una partida en la tele: [partida-tele.webm](evidencias/e2e/partida-tele.webm). Detalle y evidencias en [pruebas/README.md](pruebas/README.md).
+Cada pantalla de arriba sale de las pruebas e2e reales (`npm run e2e`: 62 pasos con una tele y varios móviles). Vídeo de una partida en la tele: [partida-tele.webm](evidencias/e2e/partida-tele.webm). Detalle y evidencias en [pruebas/README.md](pruebas/README.md).
 
 ---
 Siguiente: [Cómo se juega →](como-se-juega.md)

@@ -63,7 +63,10 @@ const DOCMAP = {
   "tele-fin-asesino": "tele-fin", "movil-fin-de-partida": "movil-fin",
   "imagenes-tele-4x4": "modo-imagenes", "mixto-tele": "modo-mixto", "imagenes-fin-por-agentes": "tele-fin-agentes",
   "admin-resumen": "admin-resumen", "admin-usuarios": "admin-usuarios", "admin-salas": "admin-salas", "admin-ajustes-limite": "admin-ajustes",
-  "gm-limite-de-salas": "gm-limite", "registro-cerrado-sin-invitacion": "registro-cerrado", "error-jefe-ocupado": "movil-error-jefe",
+  "gm-limite-de-salas": "gm-limite",
+  "coop-asistente": "coop-asistente", "coop-tele-sala-vacia": "coop-tele-sala-vacia", "coop-tele-sala": "coop-tele-sala", "coop-movil-anfitrion": "coop-movil-anfitrion",
+  "coop-tele-inicio": "coop-tele-inicio", "coop-movil-jefe": "coop-movil-jefe", "coop-movil-adivina": "coop-movil-adivina", "coop-tele-pista": "coop-tele-pista",
+  "coop-tele-curso": "coop-tele-curso", "coop-tele-victoria": "coop-tele-victoria", "coop-tele-muerte-subita": "coop-tele-muerte-subita", "coop-tele-derrota": "coop-tele-derrota", "registro-cerrado-sin-invitacion": "registro-cerrado", "error-jefe-ocupado": "movil-error-jefe",
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function shot(page, name) {
@@ -457,6 +460,180 @@ async function main() {
       await shot(t.p, "mixto-tele");
     }, t?.p);
     for (const x of [t, a, m]) await x?.c.close().catch(() => {});
+  }
+
+  // ---------- 5b. Modo cooperativo ----------
+  sec("5b · Modo cooperativo: dos jefes, una clave por cara y turnos");
+  {
+    const entrarCoop = async (cd, { name, cara, role, state }) => {
+      const c = await ctx("mobile", state ? { storageState: state } : {});
+      const p = await c.newPage();
+      await p.goto(`${BASE}/mando/${cd}`);
+      await p.getByRole("button", { name: "Cara A", exact: true }).waitFor({ timeout: 8000 });
+      await p.fill("#name", name);
+      await p.getByRole("button", { name: cara, exact: true }).click();
+      await p.getByRole("button", { name: role, exact: true }).click();
+      await p.click("button:has-text('Entrar en la sala')");
+      return { c, p };
+    };
+    const hints = (p) => cells(p).evaluateAll((els) => els.map((e) => e.getAttribute("data-hint")));
+    const idxOf = (arr, v, k = 0) => arr.map((x, i) => (x === v ? i : -1)).filter((i) => i >= 0)[k];
+    const confirmar = async (m, i) => {
+      await m.p.locator("[role=grid] button").nth(i).click();
+      await m.p.getByRole("button", { name: /^Confirmar:/ }).click();
+    };
+    let cc, t, a, l, ap2;
+    const T = (re) => t.p.getByText(re).first();
+
+    await step("El asistente ofrece el modo cooperativo con turnos, reloj y muerte súbita", async () => {
+      await gp.goto(`${BASE}/panel/nueva`);
+      await txt(gp, "¿Con qué jugáis?");
+      await gp.click("button:has-text('Siguiente')");
+      await gp.getByRole("radio", { name: /^Cooperativo/ }).click();
+      await txt(gp, "Turnos para encontrar a los 15 agentes");
+      await gp.getByRole("radio", { name: /^7/ }).click();
+      await gp.getByRole("radio", { name: /^Sin/ }).click();
+      await shot(gp, "coop-asistente");
+      await gp.click("button:has-text('Siguiente')");
+      await txt(gp, "Cooperativo");
+      await gp.click("button:has-text('Crear sala')");
+      await gp.waitForSelector(".giant-code");
+      cc = (await gp.locator(".giant-code").innerText()).trim();
+      must(/^[A-Z0-9]{4}$/.test(cc), "código inválido");
+    }, gp);
+    await step("Tele: sala cooperativa esperando a los dos jefes", async () => {
+      t = await abrirTele(gm, cc);
+      await txt(t.p, "COOPERATIVO");
+      await txt(t.p, "7 turnos");
+      await txt(t.p, "Esperando al jefe…");
+      await shot(t.p, "coop-tele-sala-vacia");
+    }, t?.p);
+    await step("Entran Ana (jefa, cara A, anfitriona), Luis (jefe, cara B) y Leo (apoyo)", async () => {
+      a = await entrarCoop(cc, { name: "Ana", cara: "Cara A", role: "Jefe de espías", state: gmState });
+      await txt(a.p, "Ajustes cooperativos");
+      await txt(a.p, "Falta el jefe de la cara B");
+      must(await a.p.getByRole("button", { name: "Empezar partida" }).isDisabled(), "no debería poder empezar con un solo jefe");
+      l = await entrarCoop(cc, { name: "Luis", cara: "Cara B", role: "Jefe de espías" });
+      const apoyo = await entrarCoop(cc, { name: "Leo", cara: "Cara A", role: "Apoyo" });
+      await txt(apoyo.p, "Esperando a que el anfitrión empiece la partida");
+      await txt(t.p, "Equipo de apoyo: Leo");
+      await txt(t.p, "El anfitrión empieza la partida");
+      await shot(t.p, "coop-tele-sala");
+      await shot(a.p, "coop-movil-anfitrion");
+    }, a?.p);
+    await step("Empieza: 25 cartas; la tele no recibe ninguna clave", async () => {
+      await a.p.getByRole("button", { name: "Empezar partida" }).click();
+      await t.p.waitForSelector("[role=grid] > *");
+      must((await cells(t.p).count()) === 25, "debería haber 25 cartas");
+      must((await t.p.locator("[data-hint]").count()) === 0, "la tele muestra claves");
+      const tok = await t.p.evaluate((k) => localStorage.getItem(k), `mde:tele:${cc}`);
+      const r = await t.c.request.get(`${BASE}/api/rooms/${cc}`, { headers: { "x-token": tok } });
+      const body = await r.text();
+      must(!/"mine"|"keys"|keyA|keyB/.test(body), "la API de la tele filtra claves");
+      await txt(t.p, "Agentes a salvo");
+      await shot(t.p, "coop-tele-inicio");
+    }, t?.p);
+    let hA, hB;
+    await step("Cada jefe ve su cara: 9 agentes y 3 asesinos, y las dos son distintas", async () => {
+      hA = await hints(a.p);
+      hB = await hints(l.p);
+      const n = (h, v) => h.filter((x) => x === v).length;
+      must(n(hA, "g") === 9 && n(hA, "k") === 3, `cara A: ${n(hA, "g")} agentes, ${n(hA, "k")} asesinos`);
+      must(n(hB, "g") === 9 && n(hB, "k") === 3, `cara B: ${n(hB, "g")} agentes, ${n(hB, "k")} asesinos`);
+      must(hA.join() !== hB.join(), "las dos caras no deberían ser iguales");
+      must(hA.filter((x, i) => x === "g" || hB[i] === "g").length === 15, "debería haber 15 agentes distintos");
+      await shot(a.p, "coop-movil-jefe");
+    }, a?.p);
+    await step("Ana da la pista; Luis la ve y adivina con la clave de Ana", async () => {
+      await a.p.fill("#clue", "noche");
+      await a.p.getByRole("button", { name: "Más" }).click();
+      await a.p.getByRole("button", { name: "Dar pista" }).click();
+      await txt(t.p, "noche · 2");
+      await txt(l.p, "«noche» · 2");
+      await shot(l.p, "coop-movil-adivina");
+      await shot(t.p, "coop-tele-pista");
+    }, t?.p);
+    await step("Acertar un agente de la clave de Ana no gasta turno", async () => {
+      await confirmar(l, idxOf(hA, "g", 0));
+      await txt(t.p, "1", 8000);
+      await t.p.getByLabel("1 de 15 agentes a salvo").waitFor();
+      await t.p.getByLabel("7 turnos restantes").waitFor();
+    }, t?.p);
+    await step("Un neutral gasta un turno y se cambian los papeles", async () => {
+      await confirmar(l, idxOf(hA, "n", 0));
+      await t.p.getByLabel("6 turnos restantes").waitFor();
+      await txt(a.p, "Luis está adivinando", 100).catch(() => {});
+      await txt(l.p, "Te toca dar la pista");
+      await shot(t.p, "coop-tele-curso");
+    }, t?.p);
+    await step("Una pista que es palabra del tablero se rechaza", async () => {
+      const palabra = (await cells(t.p).nth(idxOf(hA, "g", 1)).innerText()).split("\n")[0];
+      must((await l.p.locator("[role=grid] button").count()) === 0, "quien da la pista (sin ser anfitrión) no debería poder tocar cartas");
+      await l.p.fill("#clue", palabra);
+      await l.p.getByRole("button", { name: "Dar pista" }).click();
+      await txt(l.p, "La pista no puede ser una palabra del tablero");
+    }, l?.p);
+    await step("Se gana salvando los 15 agentes entre las dos caras", async () => {
+      await l.p.fill("#clue", "mundo");
+      for (let i = 0; i < 8; i++) await l.p.getByRole("button", { name: "Más" }).click();
+      await l.p.getByRole("button", { name: "Dar pista" }).click();
+      const listoB = hB.map((x, i) => (x === "g" ? i : -1)).filter((i) => i >= 0);
+      for (const i of listoB) {
+        const done = await cells(a.p).nth(i).getAttribute("data-c");
+        if (!done) await confirmar(a, i);
+      }
+      await a.p.getByRole("button", { name: /^Terminar mi turno/ }).click();
+      await a.p.getByRole("button", { name: "Más" }).waitFor({ timeout: 8000 });
+      await a.p.fill("#clue", "cielo");
+      for (let i = 0; i < 8; i++) await a.p.getByRole("button", { name: "Más" }).click();
+      await a.p.getByRole("button", { name: "Dar pista" }).click();
+      for (const i of hA.map((x, j) => (x === "g" ? j : -1)).filter((j) => j >= 0)) {
+        const done = await cells(l.p).nth(i).getAttribute("data-c");
+        if (!done) await confirmar(l, i);
+      }
+      await txt(t.p, "Victoria");
+      await txt(t.p, "Los 15 agentes están a salvo");
+      await t.p.getByLabel("15 de 15 agentes a salvo").waitFor();
+      await shot(t.p, "coop-tele-victoria");
+      await txt(a.p, "Otra partida");
+    }, t?.p);
+    for (const x of [t, a, l]) await x?.c.close().catch(() => {});
+
+    // Segunda sala: muerte súbita y derrota (creada por la API para no repetir el asistente).
+    let cs, ts, as, ls;
+    await step("Si se acaban los turnos, empieza la muerte súbita sin pistas", async () => {
+      const r = await gm.request.post(`${BASE}/api/rooms`, { data: { coop: { turns: 7, turnSeconds: 0, suddenDeath: true, pack: "cotidiano" } } });
+      must(r.ok(), `crear sala cooperativa: ${r.status()}`);
+      cs = (await r.json()).code;
+      ts = await abrirTele(gm, cs);
+      as = await entrarCoop(cs, { name: "Ana", cara: "Cara A", role: "Jefe de espías", state: gmState });
+      ls = await entrarCoop(cs, { name: "Luis", cara: "Cara B", role: "Jefe de espías" });
+      await txt(as.p, "Ajustes cooperativos");
+      await txt(ls.p, "Esperando a que el anfitrión");
+      await as.p.getByRole("button", { name: "Empezar partida" }).click();
+      for (let i = 0; i < 7; i++) {
+        await as.p.getByRole("button", { name: /^Pasar turno/ }).click();
+        await sleep(250);
+      }
+      await txt(ts.p, "MUERTE SÚBITA");
+      await txt(ts.p, "Sin pistas");
+      must((await ts.p.getByText("Dar pista").count()) === 0, "no debería haber pistas");
+      await shot(ts.p, "coop-tele-muerte-subita");
+    }, ts?.p);
+    await step("En muerte súbita un solo error pierde la partida y se ven las dos claves", async () => {
+      const h = await hints(as.p);
+      await confirmar(ls, idxOf(h, "n", 0)); // neutral en la clave de Ana, tocado por Luis
+      await txt(ts.p, "Derrota");
+      await txt(ts.p, "Un error en muerte súbita");
+      await shot(ts.p, "coop-tele-derrota");
+    }, ts?.p);
+    for (const x of [ts, as, ls]) await x?.c.close().catch(() => {});
+    await step("Limpieza: se borran las dos salas cooperativas", async () => {
+      for (const c of [cc, cs]) {
+        const r = await gm.request.delete(`${BASE}/api/rooms/${c}`);
+        must(r.ok(), `borrar ${c}: ${r.status()}`);
+      }
+    });
   }
 
   // ---------- 6. Superadmin y límites ----------

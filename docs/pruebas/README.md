@@ -17,14 +17,14 @@ Navegador (tele / móvil / panel) ──fetch──▶ Next.js /api/*  ──▶
 | Qué | Cómo | Evidencia |
 |---|---|---|
 | Reglas, cuentas, límites, regla de anfitrión | Vitest (51 tests) | `npm test` |
-| Flujo completo en navegador | `npm run e2e` (49 pasos) | [e2e/resumen.md](../evidencias/e2e/resumen.md) |
+| Flujo completo en navegador | `npm run e2e` (62 pasos) | [e2e/resumen.md](../evidencias/e2e/resumen.md) |
 | API completa con sesiones y permisos | `scripts/prueba-http.mjs` contra `next start` (build de producción, 26 comprobaciones) | [prueba-http.txt](../evidencias/prueba-http.txt) |
 | Interfaz | `scripts/prueba-navegador.mjs` (Chromium real): registro, asistente, sala creada, tele, panel, admin | capturas `docs/evidencias/*.png` |
 | Migraciones | `npm run db:migrate` contra PostgreSQL 16.15 local, base vacía, repetido | [db-migrate.txt](../evidencias/db-migrate.txt) |
 
 ## E2E completo (`npm run e2e`)
 
-`scripts/e2e.mjs` usa Playwright con varios contextos a la vez: una **tele** (1280×800) y varios **móviles** (390×844) además del navegador del Game Master y del superadmin. Arranca su propio servidor (`next start`, almacén en memoria) y deja capturas, un vídeo de la tele, `resumen.md` y `resultados.json` en `docs/evidencias/e2e/`. Última ejecución: **49/49 pasos** → [resumen.md](../evidencias/e2e/resumen.md) · [vídeo de la tele](../evidencias/e2e/partida-tele.webm).
+`scripts/e2e.mjs` usa Playwright con varios contextos a la vez: una **tele** (1280×800) y varios **móviles** (390×844) además del navegador del Game Master y del superadmin. Arranca su propio servidor (`next start`, almacén en memoria) y deja capturas, un vídeo de la tele, `resumen.md` y `resultados.json` en `docs/evidencias/e2e/`. Última ejecución: **62/62 pasos** → [resumen.md](../evidencias/e2e/resumen.md) · [vídeo de la tele](../evidencias/e2e/partida-tele.webm).
 
 | Área | Qué comprueba |
 |---|---|
@@ -33,6 +33,7 @@ Navegador (tele / móvil / panel) ──fetch──▶ Next.js /api/*  ──▶
 | Partida por equipos | tele + 4 móviles (2 jefes, 2 agentes); el GM es anfitrión; sin jefe azul no se empieza; segundo jefe rojo rechazado; la clave solo la ven los jefes (tele y agentes: 0 colores); reloj; pista en tablero rechazada; pista escrita; agentes sin cartas pulsables; revelar carta propia; neutra pasa turno; deshacer; pasar turno; asesino → fin; «Otra partida»; recargar conserva al jugador |
 | Imágenes + viva voz | 16 cartas de imagen, texto de viva voz, victoria al encontrar a todos los agentes |
 | Mixto + reloj | mezcla de palabras e imágenes y cuenta atrás de 60 s |
+| Cooperativo | asistente con turnos/reloj/muerte súbita; tele + 3 móviles (2 jefes y 1 de apoyo); sin dos jefes no se empieza; la tele y su API no reciben claves; cada jefe ve 9 agentes y 3 asesinos y las dos caras difieren (15 agentes distintos); quien da la pista no puede tocar cartas; acertar no gasta turno; un neutral gasta uno y cambia los papeles; pista en el tablero rechazada; victoria al salvar los 15; muerte súbita sin pistas y derrota por un error (con las dos claves visibles al final) |
 | Superadmin | resumen (honesto sobre Supabase), usuarios, salas, ajustes, límite por GM y pantalla de límite, interruptor «Crear salas», registro cerrado + invitación, bloqueo/desbloqueo, purga, borrado con confirmación de correo en cascada, `/admin` 404 para un GM |
 
 Contra tu propio servidor (p. ej. con Supabase): `E2E_BASE=http://localhost:3000 E2E_ADMIN_EMAIL=… E2E_ADMIN_PASSWORD=… npm run e2e` (primera vez: `npx playwright install chromium`). Crea cuentas `e2e-…@prueba.test` y las borra al final; sin credenciales de superadmin se omite esa sección y quedarían cuentas de prueba que borrar a mano.

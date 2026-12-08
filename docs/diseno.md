@@ -14,7 +14,8 @@ Estilo **sobrio y cálido**, de noche de espías: fondo azul pizarra, papel crem
 | `--surface` / `--line` | `#181c23` / `#2a303a` | tarjetas y bordes |
 | `--ink` / `--muted` | `#f1ead8` / `#9aa1ad` | texto y texto secundario |
 | `--red` / `--blue` | `#e5484d` / `#3a7bf0` | equipos |
-| `--ok` | `#3fbf7f` | estados correctos |
+| `--ok` | `#3fbf7f` | estados correctos y agentes a salvo |
+| `--face-a` / `--face-b` | `#e0a93b` / `#4fb8c9` | caras de la clave en el modo cooperativo (ámbar y turquesa) |
 | `--paper` / `--civil` / `--kill` | `#e9dcc0` / `#d8c9a3` / `#05060a` | cartas, neutras, asesino |
 
 Tipografías: **Big Shoulders Display** (títulos, código, marcadores) y **Archivo** (texto). Radios de 12–20 px, sombras «3D» de 5 px en los botones principales. Los tokens viven en [`src/app/globals.css`](../src/app/globals.css).

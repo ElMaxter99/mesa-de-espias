@@ -20,7 +20,8 @@ Node ≥ 20. Stack: Next.js 16 (App Router), TypeScript estricto, Tailwind 4, Zo
 - `src/lib/server/`: servicio de salas (permisos, versión optimista, vistas filtradas), almacén en memoria y en Supabase, rutas `src/app/api/rooms/*`.
 - `src/lib/client/`: llamadas a la API y sondeo de la sala (más Supabase Realtime opcional).
 - `src/components/`, `src/app/{tele,mando,panel,admin,acceso,registro}`: interfaz.
-- **La clave nunca viaja a la tele ni a los agentes**: el servidor solo envía el color de las cartas sin revelar a los jefes (o con la partida terminada). El historial de deshacer no se envía.
+- **Modo cooperativo**: motor puro `src/lib/rules/coop.ts` (dos claves, turnos, muerte súbita). La sala guarda `coop` dentro de su JSON (no hace falta migración); cara A = equipo interno «r» y cara B = «b». El servicio autoriza por cara: da la pista el jefe de la cara en turno, adivina el de la otra; en muerte súbita, cualquier jefe. `GET /api/rooms/[code]/info` expone solo el modo de la sala para la pantalla de entrada.
+- **La clave nunca viaja a la tele ni a los agentes**: el servidor solo envía el color de las cartas sin revelar a los jefes (o con la partida terminada). En cooperativo, cada jefe recibe únicamente su cara; las dos solo al terminar. El historial de deshacer no se envía.
 
 ## Cuentas, Game Masters y superadmin
 
