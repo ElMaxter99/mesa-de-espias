@@ -14,7 +14,9 @@
     "test": "vitest run",
     "check": "npm run typecheck && npm test",
     "scan:secrets": "node scripts/scan-secrets.mjs",
-    "contenido:build": "node scripts/build-palabras.mjs"
+    "contenido:build": "node scripts/build-palabras.mjs",
+    "db:migrate": "node scripts/db-migrate.mjs",
+    "db:status": "node scripts/db-migrate.mjs --status"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -29,6 +31,7 @@
     "@types/node": "^22",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
+    "pg": "^8.23.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"
