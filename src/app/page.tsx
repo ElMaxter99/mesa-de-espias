@@ -1,73 +1,56 @@
 "use client";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { createRoom, saveToken } from "@/lib/client/api";
-import { LegalNote, Logo } from "@/components/ui";
+import { LegalNote, Page, TopBar, useMe } from "@/components/shell";
 
 export default function Home() {
   const router = useRouter();
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { me } = useMe();
   const [code, setCode] = useState("");
 
-  async function openTele() {
-    setBusy(true);
-    setError(null);
-    try {
-      const r = await createRoom();
-      saveToken("tele", r.code, r.screenToken);
-      router.push(`/tele/${r.code}`);
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo crear la sala.");
-      setBusy(false);
-    }
-  }
+  const join = (
+    <form
+      className="card-panel flex flex-col gap-3"
+      onSubmit={(e) => { e.preventDefault(); if (code.length === 4) router.push(`/mando/${code}`); }}
+    >
+      <label htmlFor="code" className="text-lg font-bold">Soy jugador: entro con el código</label>
+      <p className="text-sm text-muted">Lo ves en la tele. No necesitas cuenta.</p>
+      <div className="flex gap-3">
+        <input
+          id="code" className="input display text-center tracking-[0.4em]" style={{ fontSize: 26 }} value={code} maxLength={4}
+          autoCapitalize="characters" autoComplete="off" placeholder="ABCD"
+          onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
+        />
+        <button className="btn btn-3d blue" disabled={code.length !== 4}>Unirme</button>
+      </div>
+    </form>
+  );
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-3xl flex-col justify-center gap-8 px-5 py-10">
-      <header className="text-center">
-        <Logo size={44} />
-        <p className="mx-auto mt-4 max-w-lg text-lg text-muted">
-          Pon el tablero en la tele y deja que los jefes de espías lleven la clave en el móvil. Sin cartas, sin cuenta.
-        </p>
-      </header>
-
-      <section className="grid gap-4 sm:grid-cols-2">
-        <div className="card-panel flex flex-col gap-3">
-          <h2 className="display text-2xl">En la tele</h2>
-          <p className="text-muted">Abre esta página en la tele u ordenador grande y crea la sala. Verás un código para que los demás entren.</p>
-          <button className="btn btn-primary mt-auto" onClick={openTele} disabled={busy}>
-            {busy ? "Creando sala…" : "Crear sala en esta pantalla"}
-          </button>
-          {error && <p role="alert" className="text-sm text-red">{error}</p>}
-        </div>
-
-        <form
-          className="card-panel flex flex-col gap-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (code.length === 4) router.push(`/mando/${code}`);
-          }}
-        >
-          <h2 className="display text-2xl">En tu móvil</h2>
-          <label className="text-muted" htmlFor="code">Código de la sala (4 letras)</label>
-          <input
-            id="code"
-            className="input display text-center tracking-[0.4em]"
-            style={{ fontSize: 28 }}
-            value={code}
-            maxLength={4}
-            autoCapitalize="characters"
-            autoComplete="off"
-            inputMode="text"
-            onChange={(e) => setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""))}
-            placeholder="ABCD"
-          />
-          <button className="btn btn-blue mt-auto" disabled={code.length !== 4}>Entrar</button>
-        </form>
-      </section>
-
+    <Page width={1100}>
+      <TopBar right={me ? <Link href="/panel" className="font-semibold">Mis salas</Link> : <Link href="/acceso" className="font-semibold">Iniciar sesión</Link>} />
+      <main className="grid items-center gap-8 md:grid-cols-[1.1fr_0.9fr]">
+        <section className="flex flex-col gap-5">
+          <span className="chip w-fit">Tablero para noches de espías</span>
+          <h1 className="display" style={{ fontSize: "clamp(52px, 8vw, 96px)", lineHeight: 0.95 }}>
+            Da la pista.<br />Encuentra <span style={{ color: "var(--red)" }}>a tus</span> <span style={{ color: "var(--blue)" }}>agentes.</span>
+          </h1>
+          <p className="max-w-lg text-lg text-muted">
+            La tele muestra el tablero y cada jefe de espías lleva la clave en su móvil. Sin cartas y sin cuentas para jugar: solo quien dirige la sala necesita una.
+          </p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href={me ? "/panel/nueva" : "/acceso"} className="btn btn-3d" style={{ padding: "0 28px", fontSize: 18 }}>Crear sala</Link>
+            <span className="text-sm text-muted">Hace falta una cuenta de Game Master</span>
+          </div>
+          <div className="max-w-md">{join}</div>
+        </section>
+        <section aria-hidden="true" className="flex justify-center">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/personajes/comandante-lupa.webp" alt="" className="lupa" style={{ maxHeight: 520, width: "auto" }} />
+        </section>
+      </main>
       <LegalNote />
-    </main>
+    </Page>
   );
 }

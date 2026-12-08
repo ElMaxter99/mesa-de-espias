@@ -1,0 +1,200 @@
+"use client";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createRoom, deleteRoom, myRooms, saveToken, type RoomRow } from "@/lib/client/api";
+import { DEFAULT_CONFIG } from "@/lib/rules/reducer";
+import { PACKS } from "@/lib/rules/content";
+import { AppNav, Page, PHASE_CHIP, PHASE_LABEL, ago, useRequireMe } from "@/components/shell";
+import { ErrorBox, Skeleton } from "@/components/ui";
+
+type Cfg = typeof DEFAULT_CONFIG;
+const STEPS = ["Contenido", "Ajustes", "Resumen"];
+
+function Choice<T extends string | number>({ value, current, onPick, title, text }: { value: T; current: T; onPick: (v: T) => void; title: string; text?: string }) {
+  return (
+    <button type="button" role="radio" aria-checked={current === value} className="opt" onClick={() => onPick(value)}>
+      <span className="mt-1 flex h-[22px] w-[22px] flex-none items-center justify-center rounded-full border-2" style={{ borderColor: current === value ? "var(--ink)" : "var(--muted)" }}>
+        {current === value && <span className="h-2.5 w-2.5 rounded-full" style={{ background: "var(--ink)" }} />}
+      </span>
+      <span><b className="text-lg">{title}</b>{text && <span className="mt-1 block text-[15px] text-muted">{text}</span>}</span>
+    </button>
+  );
+}
+
+export default function Nueva() {
+  const router = useRouter();
+  const me = useRequireMe();
+  const [rooms, setRooms] = useState<RoomRow[] | null>(null);
+  const [max, setMax] = useState(5);
+  const [cfg, setCfg] = useState<Cfg>(DEFAULT_CONFIG);
+  const [step, setStep] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [created, setCreated] = useState<{ code: string; screenToken: string } | null>(null);
+  const set = <K extends keyof Cfg>(k: K, v: Cfg[K]) => setCfg((c) => ({ ...c, [k]: v }));
+
+  useEffect(() => { if (me) myRooms().then((r) => { setRooms(r.rooms); setMax(r.max); }).catch((e) => setError(e.message)); }, [me]);
+
+  async function create() {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await createRoom(cfg);
+      saveToken("tele", r.code, r.screenToken);
+      setCreated(r);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo crear la sala.");
+    }
+    setBusy(false);
+  }
+  async function replaceOldest(code: string) {
+    setBusy(true);
+    try {
+      await deleteRoom(code);
+      const r = await myRooms();
+      setRooms(r.rooms);
+    } catch (e) { setError(e instanceof Error ? e.message : "No se pudo borrar."); }
+    setBusy(false);
+  }
+
+  if (!me || (!rooms && !error)) return <Page><div className="pt-24"><Skeleton h={120} /></div></Page>;
+
+  if (created) {
+    return (
+      <Page>
+        <AppNav me={me} area="panel" />
+        <main className="pop flex flex-col items-center gap-6 py-8 text-center">
+          <span className="chip ok">Sala creada</span>
+          <p className="text-muted">Los jugadores entran en esta dirección con el código</p>
+          <p className="display giant-code" aria-label={`Código ${created.code.split("").join(" ")}`}>{created.code}</p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <button className="btn btn-3d" style={{ padding: "0 26px" }} onClick={() => router.push(`/tele/${created.code}`)}>Abrir la tele aquí</button>
+            <Link href={`/mando/${created.code}`} className="btn btn-3d blue" style={{ padding: "0 26px" }}>Gestionar desde mi móvil</Link>
+          </div>
+          <p className="text-sm text-muted">Se borra sola tras un tiempo sin actividad · {(rooms?.length ?? 0) + 1} de {max} salas activas</p>
+        </main>
+      </Page>
+    );
+  }
+
+  const full = rooms && rooms.length >= max && me.role !== "super";
+  if (full && rooms) {
+    const oldest = [...rooms].sort((a, b) => (a.phase === "over" ? -1 : 0) - (b.phase === "over" ? -1 : 0) || a.updatedAt - b.updatedAt)[0];
+    return (
+      <Page>
+        <AppNav me={me} area="panel" />
+        <main className="flex flex-col gap-5">
+          <h1 className="display text-5xl">Has llegado al límite de tu cuenta</h1>
+          <div className="card-panel flex flex-col gap-3" role="alert">
+            <p className="display text-3xl">Ya tienes {rooms.length} salas activas</p>
+            <p className="text-muted">Para no saturar el servicio, cada Game Master puede tener {max} salas a la vez. Borra una que ya no uses o espera a que caduque.</p>
+          </div>
+          <div className="card-panel flex flex-wrap items-center gap-4">
+            <span className="display text-4xl tracking-[0.15em]">{oldest.code}</span>
+            <div className="flex-1"><span className={`chip ${PHASE_CHIP[oldest.phase]}`}>{PHASE_LABEL[oldest.phase]}</span><p className="mt-1 text-sm text-muted">{oldest.players} jugadores · {ago(oldest.updatedAt)}</p></div>
+          </div>
+          {error && <p role="alert" className="field-error">{error}</p>}
+          <button className="btn btn-3d red w-fit" style={{ padding: "0 24px" }} disabled={busy} onClick={() => replaceOldest(oldest.code)}>
+            {busy ? "Borrando…" : `Borrar ${oldest.code} y crear la nueva`}
+          </button>
+        </main>
+      </Page>
+    );
+  }
+
+  const cards = cfg.size === "5x5" ? "5×5 (25 cartas)" : cfg.size === "4x5" ? "4×5 (20 cartas)" : "4×4 (16 cartas)";
+  return (
+    <Page>
+      <AppNav me={me} area="panel" />
+      <main className="flex flex-col gap-6">
+        <ol className="flex flex-wrap items-center gap-3" aria-label="Pasos">
+          {STEPS.map((s, i) => (
+            <li key={s} className="flex items-center gap-3" aria-current={i === step ? "step" : undefined}>
+              <span className="step-dot" data-on={i === step ? 1 : undefined} data-done={i < step ? 1 : undefined}>{i < step ? "✓" : i + 1}</span>
+              <span className="font-semibold" style={{ color: i === step ? "var(--ink)" : "var(--muted)" }}>{s}</span>
+              {i < 2 && <span className="h-0.5 w-10" style={{ background: "var(--line)" }} />}
+            </li>
+          ))}
+        </ol>
+
+        {error && <ErrorBox message={error} />}
+
+        {step === 0 && (
+          <section className="flex flex-col gap-4">
+            <h1 className="display text-5xl">¿Con qué jugáis?</h1>
+            <p className="text-muted">Elige qué aparece en las cartas del tablero.</p>
+            <div role="radiogroup" aria-label="Cartas del tablero" className="grid gap-4 md:grid-cols-3">
+              <Choice value="words" current={cfg.content} onPick={(v) => set("content", v)} title="Palabras" text="Palabras propias en español, por packs: Cotidiano, Aventura y Ciudad." />
+              <Choice value="images" current={cfg.content} onPick={(v) => set("content", v)} title="Imágenes" text="150 ilustraciones de tinta sorprendentes y fáciles de describir." />
+              <Choice value="mixed" current={cfg.content} onPick={(v) => set("content", v)} title="Mixto" text="Mitad palabras y mitad imágenes: más pistas posibles." />
+            </div>
+            <div className="card-panel flex items-center justify-between gap-3">
+              <div><b>¿Tienes un tablero ya hecho?</b><p className="text-sm text-muted">Modo avanzado con fotos del tablero físico.</p></div>
+              <span className="chip mute">Próximamente</span>
+            </div>
+          </section>
+        )}
+
+        {step === 1 && (
+          <section className="flex flex-col gap-5">
+            <h1 className="display text-5xl">Ajusta la partida</h1>
+            <p className="text-muted">Todo se puede cambiar antes de empezar.</p>
+            <div className="card-panel flex flex-col gap-3"><b>Tablero</b>
+              <div role="radiogroup" aria-label="Tablero" className="grid gap-3 sm:grid-cols-3">
+                <Choice value="5x5" current={cfg.size} onPick={(v) => set("size", v)} title="5×5" />
+                <Choice value="4x5" current={cfg.size} onPick={(v) => set("size", v)} title="4×5" />
+                <Choice value="4x4" current={cfg.size} onPick={(v) => set("size", v)} title="4×4" />
+              </div></div>
+            {cfg.content !== "images" && (
+              <div className="card-panel flex flex-col gap-3"><b>Pack de palabras</b>
+                <div role="radiogroup" aria-label="Pack de palabras" className="grid gap-3 sm:grid-cols-3">
+                  {PACKS.map((p) => <Choice key={p.id} value={p.id} current={cfg.pack} onPick={(v) => set("pack", v)} title={p.name} />)}
+                </div></div>
+            )}
+            <div className="card-panel flex flex-col gap-3"><b>La pista</b>
+              <div role="radiogroup" aria-label="La pista" className="grid gap-3 sm:grid-cols-2">
+                <Choice value="typed" current={cfg.clueMode} onPick={(v) => set("clueMode", v)} title="Se escribe en el móvil" text="El jefe teclea la pista y se cuentan los intentos solos." />
+                <Choice value="voice" current={cfg.clueMode} onPick={(v) => set("clueMode", v)} title="Se dice en voz alta" text="Sin límite automático: el jefe pulsa «Pasar turno»." />
+              </div></div>
+            <div className="card-panel flex flex-col gap-3"><b>Reloj por turno</b>
+              <div role="radiogroup" aria-label="Reloj por turno" className="grid gap-3 sm:grid-cols-4">
+                {([0, 60, 90, 120] as const).map((t) => <Choice key={t} value={t} current={cfg.turnSeconds} onPick={(v) => set("turnSeconds", v)} title={t === 0 ? "Sin" : `${t} s`} />)}
+              </div></div>
+          </section>
+        )}
+
+        {step === 2 && (
+          <section className="flex flex-col gap-5">
+            <h1 className="display text-5xl">Todo listo</h1>
+            <p className="text-muted">Revisa y crea la sala. Te daremos el código para la tele.</p>
+            <div className="card-panel">
+              <dl className="grid grid-cols-[140px_1fr] gap-y-2">
+                <dt className="text-muted">Contenido</dt><dd>{cfg.content === "images" ? "Imágenes" : cfg.content === "mixed" ? `Mixto · pack ${PACKS.find((p) => p.id === cfg.pack)?.name}` : `Palabras · pack ${PACKS.find((p) => p.id === cfg.pack)?.name}`}</dd>
+                <dt className="text-muted">Tablero</dt><dd>{cards}</dd>
+                <dt className="text-muted">Pista</dt><dd>{cfg.clueMode === "typed" ? "Escrita en el móvil" : "Dicha en voz alta"}</dd>
+                <dt className="text-muted">Reloj</dt><dd>{cfg.turnSeconds === 0 ? "Sin reloj" : `${cfg.turnSeconds} s por turno`}</dd>
+                <dt className="text-muted">Game Master</dt><dd>{me.name}</dd>
+              </dl>
+            </div>
+            <div className="card-panel"><b>Qué pasará</b>
+              <ol className="mt-2 list-decimal pl-5 text-muted">
+                <li>Se crea la sala con un código de 4 letras.</li>
+                <li>Abres la tele en esta pantalla.</li>
+                <li>Los jugadores entran con el código, sin cuenta.</li>
+                <li>Tú empiezas la partida desde tu móvil.</li>
+              </ol></div>
+          </section>
+        )}
+
+        <footer className="flex items-center justify-between border-t border-[color:var(--line)] pt-4">
+          {step > 0 ? <button className="btn" onClick={() => setStep(step - 1)} disabled={busy}>Atrás</button> : <Link href="/panel" className="btn">Cancelar</Link>}
+          <span className="text-muted">Paso {step + 1} de 3</span>
+          {step < 2
+            ? <button className="btn btn-3d" style={{ padding: "0 24px" }} onClick={() => setStep(step + 1)}>Siguiente</button>
+            : <button className="btn btn-3d" style={{ padding: "0 24px" }} onClick={create} disabled={busy}>{busy ? "Creando sala…" : "Crear sala"}</button>}
+        </footer>
+      </main>
+    </Page>
+  );
+}

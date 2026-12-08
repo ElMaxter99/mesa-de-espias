@@ -120,7 +120,9 @@ export function reduce(g: Game, a: Action): Game {
     case "undo": {
       const prev = g.undo[g.undo.length - 1];
       if (!prev) throw new Error("ERR:nada_que_deshacer");
-      return { ...g, ...prev, cards: prev.cards, phase: "playing", undo: g.undo.slice(0, -1) };
+      const restored: Game = { ...g, ...prev, cards: prev.cards, phase: "playing", undo: g.undo.slice(0, -1) };
+      // El reloj guardado puede haber vencido: se recomienza el turno con la duración completa.
+      return a.now !== undefined && prev.turnEnd !== null ? { ...restored, turnEnd: clock(g.config, a.now) } : restored;
     }
     case "tick": {
       if (g.phase === "playing" && g.turnEnd !== null && a.now >= g.turnEnd) return endTurn(g, a.now);

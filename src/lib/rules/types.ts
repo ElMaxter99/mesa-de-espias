@@ -19,6 +19,8 @@ export interface Card {
   kind: "w" | "p";
   /** Palabra o descripción corta de la imagen. */
   text: string;
+  /** Id de la imagen (cartas de imagen): /cartas/<id>.webp. */
+  img?: string;
   /** Color real de la carta. Solo los jefes lo reciben sin revelar. */
   key: Key;
   revealed: boolean;
@@ -61,5 +63,5 @@ export type Action =
   | { type: "giveClue"; word: string; n: number; now: number }
   | { type: "reveal"; index: number; now: number }
   | { type: "pass"; now: number }
-  | { type: "undo" }
+  | { type: "undo"; now?: number }
   | { type: "tick"; now: number };

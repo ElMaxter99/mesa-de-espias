@@ -22,6 +22,16 @@ const TABLE: Record<string, [number, string]> = {
   demasiadas: [429, "Demasiadas peticiones. Espera un momento."],
   origen: [403, "Origen no permitido."],
   datos_invalidos: [400, "Los datos enviados no son válidos."],
+  no_sesion: [401, "Inicia sesión para continuar."],
+  credenciales: [401, "Correo o contraseña incorrectos."],
+  email_en_uso: [409, "Ya existe una cuenta con ese correo."],
+  registro_cerrado: [403, "El registro está cerrado. Pide una invitación al administrador."],
+  cuenta_bloqueada: [403, "Tu cuenta está bloqueada."],
+  limite_salas: [409, "Has alcanzado el máximo de salas activas. Borra alguna para crear otra."],
+  creacion_desactivada: [403, "La creación de salas está desactivada ahora mismo."],
+  no_encontrado: [404, "No encontrado."],
+  password_corta: [400, "La contraseña debe tener al menos 8 caracteres."],
+  no_se_puede: [409, "Esa acción no se puede hacer."],
 };
 
 export class AppError extends Error {
