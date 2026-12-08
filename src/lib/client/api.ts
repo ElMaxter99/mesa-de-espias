@@ -36,6 +36,7 @@ export const registerAccount = (email: string, name: string, password: string) =
 export const logout = () => call<{ ok: true }>("/api/auth/logout", send("POST"));
 export const myRooms = () => call<{ rooms: RoomRow[]; max: number }>("/api/rooms");
 export const createRoom = (config?: unknown) => call<{ code: string; screenToken: string }>("/api/rooms", send("POST", config ? { config } : {}));
+export const createCoopRoom = (coop: unknown) => call<{ code: string; screenToken: string }>("/api/rooms", send("POST", { coop }));
 export const deleteRoom = (code: string) => call<{ ok: true }>(`/api/rooms/${code}`, send("DELETE"));
 export const teleToken = (code: string) => call<{ screenToken: string }>(`/api/rooms/${code}/tele`, send("POST"));
 export const adminGet = <T,>(what: "overview" | "users" | "rooms" | "settings") => call<T>(`/api/admin/${what}`);

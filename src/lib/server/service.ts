@@ -1,4 +1,5 @@
 import { remaining } from "@/lib/rules/board";
+import { COOP_DEFAULT, COOP_TOTAL, greensFound, newCoop, reduceCoop, type CoopCard, type CoopConfig, type CoopGame, type CoopKey, type Face } from "@/lib/rules/coop";
 import { DEFAULT_CONFIG, newGame, reduce } from "@/lib/rules/reducer";
 import type { Card, Game, Key, Team } from "@/lib/rules/types";
 import type { AvatarConfig } from "@/lib/avatar/config";
@@ -16,7 +17,7 @@ const code4 = () =>
 export async function createRoom(
   store: RoomStore,
   now = Date.now(),
-  opts: { owner?: Account; config?: GameConfigInput; store?: Store } = {},
+  opts: { owner?: Account; config?: GameConfigInput; coop?: Partial<CoopConfig>; store?: Store } = {},
 ): Promise<{ code: string; screenToken: string }> {
   const owner = opts.owner;
   if (owner) {
@@ -37,6 +38,7 @@ export async function createRoom(
       players: [],
       game: newGame({ ...DEFAULT_CONFIG, ...(opts.config ?? {}) }),
       ...(owner ? { ownerId: owner.id } : {}),
+      ...(opts.coop ? { coop: newCoop({ ...COOP_DEFAULT, ...opts.coop }) } : {}),
     };
     if (await store.create(room)) return { code: room.code, screenToken: room.screenToken };
   }
@@ -122,6 +124,14 @@ export async function act(store: RoomStore, code: string, tk: string | null, a: 
     (room) => {
       const v = who(room, tk);
       const p = needPlayer(v);
+      if (room.coop) {
+        if (a.type !== "setRole" && a.type !== "avatar") {
+          actCoop(room, p, a, now, seed);
+          return;
+        }
+      } else if (a.type === "coopConfig") {
+        throw new AppError("no_se_puede");
+      }
       let ticked = false;
       // El reloj es de hora absoluta: si el turno venció, se pasa antes de autorizar nada.
       if (room.game.phase === "playing" && room.game.turnEnd !== null && now >= room.game.turnEnd) {
@@ -186,6 +196,116 @@ export async function act(store: RoomStore, code: string, tk: string | null, a: 
   );
 }
 
+const faceOf = (p: Player): Face => (p.team === "r" ? "A" : "B");
+const otherFace = (f: Face): Face => (f === "A" ? "B" : "A");
+
+/** Acciones de una sala cooperativa: las reglas viven en `rules/coop`; aquí solo se autoriza quién puede cada cosa. */
+function actCoop(room: Room, p: Player, a: Act, now: number, seed: number): void {
+  let g: CoopGame = room.coop!;
+  let ticked = false;
+  if (g.phase === "playing" && !g.suddenDeath && g.turnEnd !== null && now >= g.turnEnd) {
+    g = reduceCoop(g, { type: "tick", now });
+    ticked = true;
+  }
+  const hostOnly = () => {
+    if (!p.host) throw new AppError("no_autorizado");
+  };
+  const isJefe = p.role === "jefe";
+  switch (a.type) {
+    case "coopConfig":
+      hostOnly();
+      if (g.phase === "playing") throw new AppError("ya_empezada");
+      room.coop = { ...g, config: a.config, turnsLeft: a.config.turns };
+      return;
+    case "start":
+    case "restart": {
+      hostOnly();
+      if (a.type === "start" && g.phase !== "lobby") throw new AppError("ya_empezada");
+      const hasJefe = (t: Team) => room.players.some((x) => x.team === t && x.role === "jefe");
+      if (!hasJefe("r") || !hasJefe("b")) throw new AppError("faltan_jefes");
+      room.coop = reduceCoop(newCoop(g.config), { type: "start", seed, now });
+      return;
+    }
+    case "giveClue":
+      if (!(p.host || (isJefe && faceOf(p) === g.giver))) throw new AppError("no_autorizado");
+      room.coop = reduceCoop(g, { type: "giveClue", word: a.word, n: a.n, now });
+      return;
+    case "reveal": {
+      // Juego normal: adivina el jefe de la otra cara. Muerte súbita: cualquier jefe, con la clave de su cara.
+      let face: Face | undefined = a.face;
+      if (g.suddenDeath) {
+        if (isJefe) face = faceOf(p);
+        else if (!p.host) throw new AppError("no_autorizado");
+      } else if (!(p.host || (isJefe && faceOf(p) === otherFace(g.giver)))) {
+        throw new AppError("no_autorizado");
+      }
+      room.coop = reduceCoop(g, { type: "reveal", index: a.index, now, face });
+      return;
+    }
+    case "pass":
+      if (!(p.host || isJefe)) throw new AppError("no_autorizado");
+      if (ticked) {
+        room.coop = g; // el turno ya venció y pasó solo
+        return;
+      }
+      room.coop = reduceCoop(g, { type: "pass", now });
+      return;
+    default:
+      throw new AppError("no_se_puede");
+  }
+}
+
+export interface CoopCardView {
+  i: number;
+  text: string;
+  done: "g" | "k" | null;
+  /** Caras con las que ya salió neutral. */
+  neutral: Face[];
+  /** Solo para el jefe: su propia clave. Con la partida terminada, las dos. */
+  mine?: CoopKey;
+  keys?: { A: CoopKey; B: CoopKey };
+}
+
+export interface CoopView {
+  phase: CoopGame["phase"];
+  config: CoopConfig;
+  cards: CoopCardView[];
+  turnsLeft: number;
+  giver: Face;
+  clue: CoopGame["clue"];
+  guesses: CoopGame["guesses"];
+  suddenDeath: boolean;
+  over: CoopGame["over"];
+  turnEnd: CoopGame["turnEnd"];
+  found: number;
+  total: number;
+}
+
+function coopView(g: CoopGame, v: Viewer): CoopView {
+  const finished = g.phase === "over";
+  const myFace = v.kind === "player" && v.player.role === "jefe" ? faceOf(v.player) : null;
+  const cards: CoopCardView[] = g.cards.map((c: CoopCard) => {
+    const pc: CoopCardView = { i: c.i, text: c.text, done: c.done, neutral: c.neutral };
+    if (finished) pc.keys = { A: c.keyA, B: c.keyB };
+    else if (myFace) pc.mine = myFace === "A" ? c.keyA : c.keyB;
+    return pc;
+  });
+  return {
+    phase: g.phase,
+    config: g.config,
+    cards,
+    turnsLeft: g.turnsLeft,
+    giver: g.giver,
+    clue: g.clue,
+    guesses: g.guesses,
+    suddenDeath: g.suddenDeath,
+    over: g.over,
+    turnEnd: g.turnEnd,
+    found: greensFound(g.cards),
+    total: COOP_TOTAL,
+  };
+}
+
 export interface PublicCard {
   i: number;
   kind: "w" | "p";
@@ -202,6 +322,8 @@ export interface RoomView {
   now: number;
   you: { kind: "screen" } | { kind: "player"; id: string; name: string; team: Team; role: "jefe" | "jugador"; host: boolean };
   players: Pick<Player, "id" | "name" | "team" | "role" | "host" | "avatar">[];
+  /** Presente solo en salas cooperativas; entonces `game` no se usa. La tele nunca recibe claves. */
+  coop?: CoopView;
   game: {
     phase: Game["phase"];
     config: Game["config"];
@@ -237,6 +359,7 @@ export function viewFor(room: Room, tk: string | null, now = Date.now()): RoomVi
         ? { kind: "screen" }
         : { kind: "player", id: v.player.id, name: v.player.name, team: v.player.team, role: v.player.role, host: v.player.host },
     players: room.players.map(({ id, name, team, role, host, avatar }) => ({ id, name, team, role, host, avatar })),
+    ...(room.coop ? { coop: coopView(room.coop, v) } : {}),
     game: {
       phase: g.phase,
       config: g.config,
@@ -258,9 +381,11 @@ export async function read(store: RoomStore, code: string, tk: string | null, no
   let room = await store.get(code);
   if (!room) throw new AppError("sala_no_existe");
   who(room, tk);
-  const g = room.game;
-  if (g.phase === "playing" && g.turnEnd !== null && now >= g.turnEnd) {
-    room = (await mutate(store, code, (r) => void (r.game = reduce(r.game, { type: "tick", now })), now)).room;
+  const g = room.coop ?? room.game;
+  if (g.phase === "playing" && g.turnEnd !== null && now >= g.turnEnd && !("suddenDeath" in g && g.suddenDeath)) {
+    room = (
+      await mutate(store, code, (r) => void (r.coop ? (r.coop = reduceCoop(r.coop, { type: "tick", now })) : (r.game = reduce(r.game, { type: "tick", now }))), now)
+    ).room;
   }
   return viewFor(room, tk, now);
 }

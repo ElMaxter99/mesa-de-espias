@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { DEFAULT_SETTINGS, type Account, type Room, type RoomSummary, type Settings, type Store } from "./types";
+import { DEFAULT_SETTINGS, phaseOf, type Account, type Room, type RoomSummary, type Settings, type Store } from "./types";
 
 let client: SupabaseClient | null = null;
 
@@ -35,7 +35,7 @@ export const supabaseStore: Store = {
   async create(room) {
     const { error } = await db()
       .from("rooms")
-      .insert({ code: room.code, data: room, version: room.version, owner_id: room.ownerId ?? null, phase: room.game.phase, players: room.players.length });
+      .insert({ code: room.code, data: room, version: room.version, owner_id: room.ownerId ?? null, phase: phaseOf(room), players: room.players.length });
     if (error) {
       if (error.code === "23505") return false;
       throw new Error(error.message);
@@ -46,7 +46,7 @@ export const supabaseStore: Store = {
     const next = expected + 1;
     const { data, error } = await db()
       .from("rooms")
-      .update({ data: { ...room, version: next }, version: next, updated_at: new Date().toISOString(), phase: room.game.phase, players: room.players.length })
+      .update({ data: { ...room, version: next }, version: next, updated_at: new Date().toISOString(), phase: phaseOf(room), players: room.players.length })
       .eq("code", room.code)
       .eq("version", expected)
       .select("code");

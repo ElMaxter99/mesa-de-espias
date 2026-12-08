@@ -1,4 +1,5 @@
 import type { AvatarConfig } from "@/lib/avatar/config";
+import type { CoopGame } from "@/lib/rules/coop";
 import type { Game, Team } from "@/lib/rules/types";
 
 export type GameConfigInput = Partial<Game["config"]>;
@@ -26,7 +27,12 @@ export interface Room {
   screenToken: string;
   players: Player[];
   game: Game;
+  /** Sala cooperativa: si existe, manda sobre `game`. Cara A = equipo «r», cara B = equipo «b». */
+  coop?: CoopGame;
 }
+
+/** Fase de la sala, sea por equipos o cooperativa. */
+export const phaseOf = (r: Room): Room["game"]["phase"] => (r.coop ?? r.game).phase;
 
 export interface RoomStore {
   get(code: string): Promise<Room | null>;
