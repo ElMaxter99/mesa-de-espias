@@ -59,7 +59,6 @@ Copia `.env.example` a `.env.local`. Sin las de Supabase, la app usa un almacén
 | `SESSION_SECRET` | Obligatoria en producción: firma la cookie de sesión (≥ 32 caracteres aleatorios) |
 | `SUPERADMIN_EMAIL` | Correo que, al registrarse, obtiene el rol de superadmin |
 | `SUPABASE_DB_URL` | Solo para `npm run db:migrate` (tu máquina; no hace falta en Vercel) |
-| `ANTHROPIC_API_KEY` | Solo fase 2 (modo avanzado con fotos) |
 
 ### Supabase
 
@@ -79,7 +78,7 @@ Necesita `SUPABASE_DB_URL` en `.env.local` (cadena de conexión de Postgres; las
 - Pruebas reales: [docs/pruebas/README.md](docs/pruebas/README.md).
 - ✅ **Batería de imágenes v1**: 150 ilustraciones de tinta en `public/cartas/` (640 px, WebP) con descripción y etiquetas en `src/data/imagenes.json`. El tablero evita repetir etiquetas. Al revelar una carta de imagen, la tele muestra su descripción sobre el color del equipo.
 - ⚠️ La sincronización funciona por sondeo (1,5 s); el aviso por Realtime es opcional y sin probar.
-- 🚧 Modo avanzado (fotografiar la carta clave y el tablero físico con Claude) y avatares 3D: futuros.
+- 🚧 Modo avanzado (fotografiar la carta clave y el tablero físico) y avatares 3D: futuros. **Regla: sin claves de IA de pago.** La fase 2 será gratuita (lectura de colores sin IA o IA gratuita) y se decidirá más adelante.
 - El límite de peticiones es en memoria (mejor esfuerzo en serverless).
 
 ## Contenido y créditos
