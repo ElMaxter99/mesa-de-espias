@@ -32,8 +32,8 @@ Idioma: español. Lee `CLAUDE.md`, `README.md` y `docs/REGLAS.md`.
 - La PR es siempre borrador hasta que Maxter dé el visto bueno expreso; no se marca como lista ni se fusiona.
 - Si el entorno no puede ejecutar la prueba real, dilo primero, ejecuta lo posible y deja un script para su máquina.
 
-### README vivo
-- El «Recorrido por la app» del README es la guía de la app para quien revise el repo. Si cambias una pantalla, un flujo o una función, ejecuta `npm run docs:capturas`, revisa el diff de `docs/img/` y actualiza el texto del apartado. Pantalla nueva: paso en `scripts/e2e.mjs`, nombre en `DOCMAP` y enlace en el README (`tests/readme.test.ts` vigila imágenes y enlaces).
+### Documentación viva
+- La documentación se reparte en `README.md` (portada con índice) y `docs/` (`recorrido`, `como-se-juega`, `diseno`, `arquitectura`, `contenido-y-creditos`, `pruebas/`). El recorrido (`docs/recorrido.md`) es la guía visual de la app para quien revise el repo. Si cambias una pantalla, un flujo o una función, ejecuta `npm run docs:capturas`, revisa el diff de `docs/img/` y actualiza el texto del apartado (y la portada si cambia el estado). Pantalla nueva: paso en `scripts/e2e.mjs`, nombre en `DOCMAP` y enlace en `docs/recorrido.md` (`tests/readme.test.ts` vigila imágenes y enlaces).
 
 ### Servicios y secretos
 - Solo servicios gratuitos. **Sin claves de IA de pago** (la fase 2 de fotos será gratuita). Ningún secreto en repo, logs ni chat.

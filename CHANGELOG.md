@@ -1,7 +1,7 @@
 # Cambios
 
 ## Pruebas e2e
-- README convertido en guía de la app con recorrido por pantallas; capturas regenerables con `npm run docs:capturas` y vigiladas por `tests/readme.test.ts`.
+- Documentación en secciones: portada (`README.md`) y `docs/{recorrido,como-se-juega,diseno,arquitectura,contenido-y-creditos}.md` con navegación; capturas regenerables con `npm run docs:capturas` y vigiladas por `tests/readme.test.ts`.
 - `npm run e2e`: recorrido completo con Playwright (tele + móviles + panel + admin), 49 pasos, con capturas, vídeo y resumen en `docs/evidencias/e2e/`.
 
 ## V0.2 (borrador)

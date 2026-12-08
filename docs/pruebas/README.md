@@ -1,3 +1,5 @@
+<p align="center"><a href="../../README.md">Inicio</a> · <a href="../recorrido.md">Recorrido</a> · <a href="../como-se-juega.md">Cómo se juega</a> · <a href="../diseno.md">Diseño</a> · <a href="../arquitectura.md">Arquitectura</a> · <a href="README.md">Pruebas</a> · <a href="../contenido-y-creditos.md">Contenido y créditos</a></p>
+
 # Pruebas reales
 
 ## Mapa del sistema
@@ -35,7 +37,7 @@ Navegador (tele / móvil / panel) ──fetch──▶ Next.js /api/*  ──▶
 
 Contra tu propio servidor (p. ej. con Supabase): `E2E_BASE=http://localhost:3000 E2E_ADMIN_EMAIL=… E2E_ADMIN_PASSWORD=… npm run e2e` (primera vez: `npx playwright install chromium`). Crea cuentas `e2e-…@prueba.test` y las borra al final; sin credenciales de superadmin se omite esa sección y quedarían cuentas de prueba que borrar a mano.
 
-`npm run docs:capturas` ejecuta este mismo e2e y además regenera las capturas del README (`docs/img/`), así la documentación visual siempre sale de una app que funciona.
+`npm run docs:capturas` ejecuta este mismo e2e y además regenera las capturas de la documentación (`docs/img/`, usadas en el [recorrido](../recorrido.md)), así la documentación visual siempre sale de una app que funciona.
 
 ### E2E contra el almacén de Supabase (Postgres + PostgREST)
 
