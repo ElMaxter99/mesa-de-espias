@@ -36,12 +36,14 @@ export const registerAccount = (email: string, name: string, password: string) =
 export const logout = () => call<{ ok: true }>("/api/auth/logout", send("POST"));
 export const myRooms = () => call<{ rooms: RoomRow[]; max: number }>("/api/rooms");
 export const createRoom = (config?: unknown) => call<{ code: string; screenToken: string }>("/api/rooms", send("POST", config ? { config } : {}));
+export const createCoopRoom = (coop: unknown) => call<{ code: string; screenToken: string }>("/api/rooms", send("POST", { coop }));
 export const deleteRoom = (code: string) => call<{ ok: true }>(`/api/rooms/${code}`, send("DELETE"));
 export const teleToken = (code: string) => call<{ screenToken: string }>(`/api/rooms/${code}/tele`, send("POST"));
 export const adminGet = <T,>(what: "overview" | "users" | "rooms" | "settings") => call<T>(`/api/admin/${what}`);
 export const adminPost = (what: "users" | "rooms", body: unknown) => call<Record<string, unknown>>(`/api/admin/${what}`, send("POST", body));
 export const adminSettings = (s: Settings) => call<Settings>("/api/admin/settings", send("PUT", s));
 export const getRoom = (code: string, token: string) => call<RoomView>(`/api/rooms/${code}`, { token });
+export const roomInfo = (code: string) => call<{ mode: "teams" | "coop" }>(`/api/rooms/${code}/info`);
 export const joinRoom = (code: string, input: JoinInput) =>
   call<{ token: string; playerId: string }>(`/api/rooms/${code}/join`, { method: "POST", body: JSON.stringify(input) });
 export const actRoom = (code: string, token: string, a: Act) =>

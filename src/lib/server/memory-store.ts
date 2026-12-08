@@ -1,4 +1,4 @@
-import { DEFAULT_SETTINGS, type Account, type Room, type RoomSummary, type Settings, type Store } from "./types";
+import { DEFAULT_SETTINGS, phaseOf, type Account, type Room, type RoomSummary, type Settings, type Store } from "./types";
 
 interface Data {
   rooms: Map<string, Room>;
@@ -10,7 +10,7 @@ interface Data {
 const summary = (r: Room): RoomSummary => ({
   code: r.code,
   ownerId: r.ownerId ?? null,
-  phase: r.game.phase,
+  phase: phaseOf(r),
   players: r.players.length,
   updatedAt: r.updatedAt,
 });

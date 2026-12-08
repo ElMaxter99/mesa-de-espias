@@ -2,8 +2,9 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { CoopController, FACE_VAR, faceOfTeam } from "@/components/coop";
 import { Board, ErrorBox, LegalNote, Logo, Skeleton, TEAM_NAME, TEAM_VAR, colsOf } from "@/components/ui";
-import { actRoom, ApiError, clearToken, joinRoom, loadToken, saveToken } from "@/lib/client/api";
+import { actRoom, ApiError, clearToken, joinRoom, loadToken, roomInfo, saveToken } from "@/lib/client/api";
 import { useCountdown, useRoom } from "@/lib/client/useRoom";
 import { randomAvatar, type AvatarConfig } from "@/lib/avatar/config";
 import { L, O } from "@/lib/avatar/render";
@@ -44,8 +45,10 @@ function Join({ code, onJoined }: { code: string; onJoined: (token: string) => v
   const [custom, setCustom] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [coop, setCoop] = useState(false);
 
   useEffect(() => setAvatar(randomAvatar("red")), []);
+  useEffect(() => { roomInfo(code).then((i) => setCoop(i.mode === "coop")).catch(() => setCoop(false)); }, [code]);
   const teamKey: "red" | "blue" = team === "r" ? "red" : "blue";
   const av = avatar ? { ...avatar, team: teamKey } : null;
 
@@ -83,24 +86,27 @@ function Join({ code, onJoined }: { code: string; onJoined: (token: string) => v
         </div>
 
         <fieldset>
-          <legend className="text-muted">Equipo</legend>
+          <legend className="text-muted">{coop ? "Cara de la clave" : "Equipo"}</legend>
           <div className="mt-1 grid grid-cols-2 gap-3">
-            {(["r", "b"] as const).map((t) => (
-              <button type="button" key={t} aria-pressed={team === t} onClick={() => setTeam(t)} className="btn"
-                style={{ background: team === t ? TEAM_VAR[t] : undefined, borderColor: TEAM_VAR[t], color: team === t ? "#fff" : undefined }}>
-                {TEAM_NAME[t]}
-              </button>
-            ))}
+            {(["r", "b"] as const).map((t) => {
+              const col = coop ? FACE_VAR[faceOfTeam(t)] : TEAM_VAR[t];
+              return (
+                <button type="button" key={t} aria-pressed={team === t} onClick={() => setTeam(t)} className="btn"
+                  style={{ background: team === t ? col : undefined, borderColor: col, color: team === t ? "#101318" : undefined }}>
+                  {coop ? `Cara ${faceOfTeam(t)}` : TEAM_NAME[t]}
+                </button>
+              );
+            })}
           </div>
         </fieldset>
 
         <fieldset>
           <legend className="text-muted">Rol</legend>
           <div className="mt-1 grid grid-cols-2 gap-3">
-            <button type="button" className="btn" aria-pressed={role === "jugador"} onClick={() => setRole("jugador")} style={{ background: role === "jugador" ? "var(--ink)" : undefined, color: role === "jugador" ? "var(--bg)" : undefined }}>Agente</button>
+            <button type="button" className="btn" aria-pressed={role === "jugador"} onClick={() => setRole("jugador")} style={{ background: role === "jugador" ? "var(--ink)" : undefined, color: role === "jugador" ? "var(--bg)" : undefined }}>{coop ? "Apoyo" : "Agente"}</button>
             <button type="button" className="btn" aria-pressed={role === "jefe"} onClick={() => setRole("jefe")} style={{ background: role === "jefe" ? "var(--ink)" : undefined, color: role === "jefe" ? "var(--bg)" : undefined }}>Jefe de espías</button>
           </div>
-          <p className="mt-2 text-sm text-muted">El jefe ve la clave en su móvil y da las pistas. Solo hay uno por equipo.</p>
+          <p className="mt-2 text-sm text-muted">{coop ? "Cooperativo: los dos jefes ven cada uno una cara de la clave y se turnan para dar pistas y adivinar. Solo hay uno por cara; el resto es equipo de apoyo." : "El jefe ve la clave en su móvil y da las pistas. Solo hay uno por equipo."}</p>
         </fieldset>
 
         {error && <p role="alert" className="rounded-lg border border-red p-3 text-red">{error}</p>}
@@ -160,16 +166,19 @@ function Controller({ code, token, view, skew, refresh }: { code: string; token:
   };
   if (view.you.kind !== "player") return null;
   const me = view.you;
+  const coop = !!view.coop;
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 p-4">
       <header className="flex items-center justify-between gap-3">
-        <span className="display text-2xl" style={{ color: TEAM_VAR[me.team] }}>
-          {TEAM_NAME[me.team]} · {me.role === "jefe" ? "Jefe" : "Agente"}
+        <span className="display text-2xl" style={{ color: coop ? FACE_VAR[faceOfTeam(me.team)] : TEAM_VAR[me.team] }}>
+          {coop ? `Cara ${faceOfTeam(me.team)} · ${me.role === "jefe" ? "Jefe" : "Apoyo"}` : `${TEAM_NAME[me.team]} · ${me.role === "jefe" ? "Jefe" : "Agente"}`}
         </span>
         <span className="text-sm text-muted">Sala {code}</span>
       </header>
       {err && <p role="alert" className="rounded-lg border border-red p-3 text-red">{err}</p>}
-      {view.game.phase === "lobby" ? (
+      {coop ? (
+        <CoopController view={view} skew={skew} run={run} pending={pending} />
+      ) : view.game.phase === "lobby" ? (
         <MobileLobby view={view} run={run} pending={pending} />
       ) : (
         <MobilePlay view={view} skew={skew} run={run} pending={pending} />

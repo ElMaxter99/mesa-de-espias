@@ -15,6 +15,13 @@
 - Gana quien llega a 0 agentes por descubrir, aunque los haya destapado el rival.
 - La pista no puede ser una palabra del tablero; si hay reloj y se agota, el turno pasa solo.
 
+### Modo cooperativo
+
+- Sin rival: todos ganan o pierden juntos. Tablero fijo de 5×5 con **dos claves** (cara A y cara B): cada una tiene **9 agentes y 3 asesinos**, y entre las dos hay **15 agentes distintos**.
+- Hay **dos jefes**, uno por cara. Se turnan: uno da la pista (palabra + número) y el otro adivina con la clave de quien la dio. El resto del grupo es equipo de apoyo.
+- Acertar un agente no gasta turno. Una carta neutra, agotar los intentos o «terminar mi turno» **gasta un turno** (7, 9 u 11 al crear la sala) y se cambian los papeles. Un asesino pierde la partida.
+- Se gana al salvar los 15 agentes. Si se acaban los turnos con agentes por salvar y la **muerte súbita** está activada, empieza una ronda final **sin pistas**: se toca una carta que se juzga con la clave del compañero y **un solo error pierde**.
+
 Reglas completas y casos límite: [REGLAS.md](REGLAS.md). Para verlo en pantalla: [Recorrido por la app](recorrido.md).
 
 ---

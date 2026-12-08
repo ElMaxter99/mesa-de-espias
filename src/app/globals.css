@@ -14,6 +14,9 @@
   --civil-dk: #6b6352;
   --paper: #e9dcc0;
   --kill: #05060a;
+  /* Caras del modo cooperativo (V-22, validados con el diseño V-13…V-22) */
+  --face-a: #e0a93b;
+  --face-b: #4fb8c9;
   --font-display: "Big Shoulders Display", Impact, "Arial Narrow", sans-serif;
   --font-body: Archivo, system-ui, -apple-system, "Segoe UI", sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
@@ -127,3 +130,16 @@ body { min-height: 100dvh; margin: 0; -webkit-tap-highlight-color: transparent; 
 .toggle[aria-checked="true"] { background: var(--ok); }
 .toggle[aria-checked="true"]::after { transform: translateX(22px); }
 .giant-code { font-size: clamp(72px, 18vw, 160px); line-height: 1; letter-spacing: 0.12em; }
+
+/* Modo cooperativo */
+.tile[data-c="g"] { background: var(--ok); border-color: #2c8a5c; color: #06251a; }
+.tile[data-c="k"] { background: var(--kill); border-color: var(--red); color: #fff; }
+.tile[data-hint="g"] { --hint: var(--ok); }
+.tile .sym { position: absolute; top: 2px; right: 6px; font: 700 0.8em var(--font-body); text-transform: none; }
+.tile .nb { position: absolute; left: 4px; bottom: 2px; display: flex; gap: 3px; font: 700 10px var(--font-body); }
+.tile .nb i { font-style: normal; padding: 0 4px; border-radius: 4px; background: var(--civil-dk); color: #fff; }
+.tile[data-sel="1"] { outline: 4px solid var(--ink); outline-offset: 2px; transform: scale(1.03); }
+.pip { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); background: var(--ink); display: inline-block; }
+.pip[data-used="1"] { background: transparent; border-color: var(--line); }
+.pip[data-hot="1"]:not([data-used]) { background: var(--red); border-color: var(--red); }
+@media (prefers-reduced-motion: reduce) { .tile, .btn { transition: none; } .tile[data-sel="1"] { transform: none; } }

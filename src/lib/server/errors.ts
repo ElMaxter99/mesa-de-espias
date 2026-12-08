@@ -31,6 +31,8 @@ const TABLE: Record<string, [number, string]> = {
   creacion_desactivada: [403, "La creación de salas está desactivada ahora mismo."],
   no_encontrado: [404, "No encontrado."],
   password_corta: [400, "La contraseña debe tener al menos 8 caracteres."],
+  muerte_subita: [409, "Estáis en muerte súbita: ya no hay pistas ni se puede pasar."],
+  falta_cara: [400, "Indica con qué cara juegas (A o B)."],
   no_se_puede: [409, "Esa acción no se puede hacer."],
 };
 

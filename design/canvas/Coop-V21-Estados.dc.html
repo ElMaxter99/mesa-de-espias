@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>V-21 Cooperativo · Cargando y errores</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&amp;family=Archivo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<div style="width:1280px;height:720px;box-sizing:border-box;background:#101318;color:#f1ead8;font-family:Archivo,system-ui,sans-serif;overflow:hidden;position:relative;display:flex;flex-direction:column">
+<div style="padding:24px 32px;display:flex;flex-direction:column;gap:16px;height:100%;box-sizing:border-box"><div style="font:800 34px 'Big Shoulders Display',Impact,sans-serif;text-transform:uppercase">Cooperativo · Estados</div><div style="display:flex;gap:16px;flex:1">
+<div style="flex:1;border-radius:18px;background:#181c23;border:1px solid #2a303a;padding:18px;display:flex;flex-direction:column;gap:12px"><div style="font:700 13px Archivo;letter-spacing:.1em;color:#9aa1ad">CARGANDO · TELE</div><div style="display:flex;gap:8px"><div style="width:33%;height:70px;border-radius:8px;background:linear-gradient(90deg,#222833,#2d3440,#222833)"></div><div style="width:33%;height:70px;border-radius:8px;background:linear-gradient(90deg,#222833,#2d3440,#222833)"></div><div style="width:33%;height:70px;border-radius:8px;background:linear-gradient(90deg,#222833,#2d3440,#222833)"></div></div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:6px;flex:1"><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div><div style="border-radius:8px;background:#222833"></div></div><div style="font-size:13px;color:#9aa1ad">Esqueleto del tablero · «Preparando la partida…» · se anuncia por voz de pantalla</div></div>
+<div style="flex:1;border-radius:18px;background:#181c23;border:1px solid #2a303a;padding:18px;display:flex;flex-direction:column;gap:12px"><div style="font:700 13px Archivo;letter-spacing:.1em;color:#9aa1ad">SIN CONEXIÓN · MÓVIL</div><div style="padding:14px;border-radius:12px;border:1px solid #e5484d;color:#e5484d;font:600 15px Archivo">No se ha podido enviar tu jugada. Se reintenta solo.</div><div style="font-size:14px;color:#9aa1ad">Tu última jugada queda marcada como pendiente: no se pierde y no se duplica (clave de idempotencia).</div><button style="min-height:48px;padding:0 16px;border-radius:10px;border:1px solid #2a303a;background:#181c23;color:#f1ead8;font:700 14px Archivo,system-ui,sans-serif;width:100%;">Reintentar ahora</button><div style="font-size:13px;color:#9aa1ad">El tablero sigue visible con el último estado conocido y el aviso «Reconectando…» arriba.</div></div>
+<div style="flex:1;border-radius:18px;background:#181c23;border:1px solid #2a303a;padding:18px;display:flex;flex-direction:column;gap:12px"><div style="font:700 13px Archivo;letter-spacing:.1em;color:#9aa1ad">ERRORES DE JUGADA</div><div style="display:flex;flex-direction:column;gap:10px;font:600 14px Archivo"><div style="padding:12px;border-radius:10px;background:#222833">«Esa palabra está en el tablero. Prueba con otra.»</div><div style="padding:12px;border-radius:10px;background:#222833">«Aún no hay pista: espera a que Ana la dé.»</div><div style="padding:12px;border-radius:10px;background:#222833">«Esa carta ya está revelada.»</div><div style="padding:12px;border-radius:10px;background:#222833">«Otra persona ya ha jugado: se ha actualizado el tablero.»</div></div></div>
+</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

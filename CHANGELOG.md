@@ -1,5 +1,10 @@
 # Cambios
 
+## V0.3 · modo cooperativo (borrador)
+- Nuevo modo **cooperativo**: dos jefes (cara A y cara B), dos claves sobre las mismas 25 cartas con 9 agentes y 3 asesinos cada una (15 agentes distintos), turnos configurables (7, 9 u 11), reloj opcional, **muerte súbita** y cambio de papeles al gastar turno. Diseño: `design/canvas/Coop-V13…V22` (V-13…V-22).
+- Motor `src/lib/rules/coop.ts` con tests; el servicio filtra las claves (la tele nunca las recibe; cada jefe, solo la suya; al terminar, las dos). Sin migración: la sala guarda `coop` dentro de su JSON. Nueva ruta pública mínima `GET /api/rooms/[code]/info` (modo de la sala).
+- e2e: 62 pasos (13 nuevos del cooperativo).
+
 ## Pruebas e2e
 - Documentación en secciones: portada (`README.md`) y `docs/{recorrido,como-se-juega,diseno,arquitectura,contenido-y-creditos}.md` con navegación; capturas regenerables con `npm run docs:capturas` y vigiladas por `tests/readme.test.ts`.
 - `npm run e2e`: recorrido completo con Playwright (tele + móviles + panel + admin), 49 pasos, con capturas, vídeo y resumen en `docs/evidencias/e2e/`.

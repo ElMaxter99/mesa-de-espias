@@ -10,6 +10,13 @@ export const ConfigSchema = z.object({
   turnSeconds: z.union([z.literal(0), z.literal(60), z.literal(90), z.literal(120)]),
 });
 
+export const CoopConfigSchema = z.object({
+  turns: z.union([z.literal(7), z.literal(9), z.literal(11)]),
+  turnSeconds: z.union([z.literal(0), z.literal(60), z.literal(90), z.literal(120)]),
+  suddenDeath: z.boolean(),
+  pack: z.enum(PACKS.map((p) => p.id) as [string, ...string[]]),
+});
+
 export const JoinSchema = z.object({
   name: z.string().trim().min(1).max(20),
   team: z.enum(["r", "b"]),
@@ -19,10 +26,11 @@ export const JoinSchema = z.object({
 
 export const ActSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("config"), config: ConfigSchema }),
+  z.object({ type: z.literal("coopConfig"), config: CoopConfigSchema }),
   z.object({ type: z.literal("start") }),
   z.object({ type: z.literal("restart") }),
   z.object({ type: z.literal("giveClue"), word: z.string().max(40), n: z.number().int().min(0).max(99) }),
-  z.object({ type: z.literal("reveal"), index: z.number().int().min(0).max(24) }),
+  z.object({ type: z.literal("reveal"), index: z.number().int().min(0).max(24), face: z.enum(["A", "B"]).optional() }),
   z.object({ type: z.literal("pass") }),
   z.object({ type: z.literal("undo") }),
   z.object({
