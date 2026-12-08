@@ -61,5 +61,5 @@ export type Action =
   | { type: "giveClue"; word: string; n: number; now: number }
   | { type: "reveal"; index: number; now: number }
   | { type: "pass"; now: number }
-  | { type: "undo" }
+  | { type: "undo"; now?: number }
   | { type: "tick"; now: number };
