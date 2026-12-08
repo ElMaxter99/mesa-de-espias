@@ -15,6 +15,10 @@ export interface Player {
   /** El primer jugador en entrar lleva la partida: configura, empieza, reasigna y deshace. */
   host: boolean;
   avatar: AvatarConfig;
+  /** Último aviso del móvil (ms epoch): sirve para mostrar «Desconectado». */
+  lastSeen?: number;
+  /** El anfitrión lo ha retirado: libera su hueco, pero puede restaurarlo. */
+  retired?: boolean;
 }
 
 export interface Room {
@@ -26,6 +30,10 @@ export interface Room {
   ownerId?: string;
   screenToken: string;
   players: Player[];
+  /** Altas cerradas: nadie nuevo entra aunque tenga el código. */
+  closed?: boolean;
+  /** Tope de jugadores de esta sala (nunca por encima del de los ajustes). */
+  maxPlayers?: number;
   game: Game;
   /** Sala cooperativa: si existe, manda sobre `game`. Cara A = equipo «r», cara B = equipo «b». */
   coop?: CoopGame;
@@ -71,6 +79,15 @@ export const DEFAULT_SETTINGS: Settings = {
   roomTtlHours: 24,
 };
 
+/** Vinculación de una tele: la tele crea el código, el Game Master lo liga a una de sus salas. */
+export interface Pairing {
+  code: string;
+  secret: string;
+  expiresAt: number;
+  room?: string;
+  screenToken?: string;
+}
+
 export interface RoomSummary {
   code: string;
   ownerId: string | null;
@@ -94,6 +111,10 @@ export interface Store extends RoomStore {
   listInvites(): Promise<string[]>;
   addInvite(email: string): Promise<void>;
   removeInvite(email: string): Promise<void>;
+  createPairing(p: Pairing): Promise<boolean>;
+  getPairing(code: string): Promise<Pairing | null>;
+  updatePairing(p: Pairing): Promise<void>;
+  deletePairing(code: string): Promise<void>;
   getSettings(): Promise<Settings>;
   setSettings(s: Settings): Promise<void>;
 }

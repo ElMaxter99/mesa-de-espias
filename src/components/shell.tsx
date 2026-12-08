@@ -82,7 +82,11 @@ export function AppNav({ me, area }: { me: Me; area: "panel" | "admin" }) {
 export function useRequireMe() {
   const router = useRouter();
   const { me } = useMe();
-  useEffect(() => { if (me === null) router.replace("/acceso"); }, [me, router]);
+  useEffect(() => {
+    if (me !== null) return;
+    const back = window.location.pathname + window.location.search;
+    router.replace(back === "/panel" ? "/acceso" : `/acceso?volver=${encodeURIComponent(back)}`);
+  }, [me, router]);
   return me ?? undefined;
 }
 

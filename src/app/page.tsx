@@ -43,7 +43,14 @@ export default function Home() {
             <Link href={me ? "/panel/nueva" : "/acceso"} className="btn btn-3d" style={{ padding: "0 28px", fontSize: 18 }}>Crear sala</Link>
             <span className="text-sm text-muted">Hace falta una cuenta de Game Master</span>
           </div>
-          <div className="max-w-md">{join}</div>
+          <div className="grid max-w-md gap-4">
+            {join}
+            <div className="card-panel flex flex-col gap-2">
+              <h2 className="text-lg font-bold">Soy la tele</h2>
+              <p className="text-sm text-muted">Abre esta web en la pantalla grande. Se vincula sola cuando el Game Master escanea su QR, o escribes el código de la sala.</p>
+              <Link href="/tele" className="btn btn-3d" style={{ width: "fit-content", padding: "0 22px" }}>Vincular esta tele</Link>
+            </div>
+          </div>
         </section>
         <section aria-hidden="true" className="flex justify-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}

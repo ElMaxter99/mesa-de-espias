@@ -1,6 +1,6 @@
 # Resultado de las pruebas e2e
 
-Servidor: `http://localhost:3212` (propio, almacén: memoria) · 2026-12-08T22:37:44.408Z · **62/62 pasos correctos**
+Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-08T23:48:37.334Z · **75/75 pasos correctos**
 
 | Sección | Paso | Resultado |
 |---|---|---|
@@ -54,6 +54,19 @@ Servidor: `http://localhost:3212` (propio, almacén: memoria) · 2026-12-08T22:3
 | 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Si se acaban los turnos, empieza la muerte súbita sin pistas | ✅ |
 | 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | En muerte súbita un solo error pierde la partida y se ven las dos claves | ✅ |
 | 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Limpieza: se borran las dos salas cooperativas | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | «Soy la tele» muestra un QR y un código de vinculación | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | El Game Master escanea (abre el enlace del QR) y elige su sala: la tele entra sola | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | La vinculación es de un solo uso y sin el secreto no se recoge | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | Sin sesión de Game Master no se puede vincular | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | «Soy la tele» con el código de sala abre la vista pública | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | Entran Ana (anfitriona) y Luis; el anfitrión ve a Luis «Conectado» | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | Luis se equivocó de nombre: lo cambia desde «Mi perfil» y la tele lo actualiza | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | No se puede repetir un nombre ya usado | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | Cambia de equipo y rol en la sala, y el jefe ocupado se rechaza | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | «No soy yo / Salir»: Luis sale, su hueco se libera y vuelve a la pantalla de entrada | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | El anfitrión retira a Eva: ve el aviso y no puede actuar; al restaurarla vuelve | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | Cerrar altas impide entrar aunque se tenga el código | ✅ |
+| 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | Limpieza: se borra la sala | ✅ |
 | 6 · Superadmin: resumen, usuarios, salas, ajustes y límites | El superadmin entra y ve el resumen (sin barras inventadas de Supabase) | ✅ |
 | 6 · Superadmin: resumen, usuarios, salas, ajustes y límites | Usuarios: aparece Ana con sus 3 salas | ✅ |
 | 6 · Superadmin: resumen, usuarios, salas, ajustes y límites | Salas: el superadmin ve las salas de todos | ✅ |

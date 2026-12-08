@@ -18,7 +18,9 @@ export default function Acceso() {
     setError(null);
     try {
       await login(email, password);
-      router.push("/panel");
+      // `volver` solo admite rutas internas (p. ej. /vincular?c=ABCD tras escanear el QR de una tele).
+      const back = new URLSearchParams(window.location.search).get("volver") ?? "";
+      router.push(/^\/[^/\\]/.test(back) ? back : "/panel");
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo entrar.");
       setBusy(false);

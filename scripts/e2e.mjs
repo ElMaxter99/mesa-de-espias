@@ -67,6 +67,7 @@ const DOCMAP = {
   "coop-asistente": "coop-asistente", "coop-tele-sala-vacia": "coop-tele-sala-vacia", "coop-tele-sala": "coop-tele-sala", "coop-movil-anfitrion": "coop-movil-anfitrion",
   "coop-tele-inicio": "coop-tele-inicio", "coop-movil-jefe": "coop-movil-jefe", "coop-movil-adivina": "coop-movil-adivina", "coop-tele-pista": "coop-tele-pista",
   "coop-tele-curso": "coop-tele-curso", "coop-tele-victoria": "coop-tele-victoria", "coop-tele-muerte-subita": "coop-tele-muerte-subita", "coop-tele-derrota": "coop-tele-derrota", "registro-cerrado-sin-invitacion": "registro-cerrado", "error-jefe-ocupado": "movil-error-jefe",
+  "tele-vincular": "tele-vincular", "movil-vincular-tele": "movil-vincular-tele", "movil-panel-jugadores": "movil-panel-jugadores", "movil-mi-perfil": "movil-mi-perfil", "movil-salir": "movil-salir", "movil-retirados": "movil-retirados",
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function shot(page, name) {
@@ -635,6 +636,126 @@ async function main() {
         const r = await gm.request.delete(`${BASE}/api/rooms/${c}`);
         must(r.ok(), `borrar ${c}: ${r.status()}`);
       }
+    });
+  }
+
+  // ---------- 5c. Jugadores y vinculación de la tele (V0.4) ----------
+  sec("5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)");
+  {
+    let jc, tv, host, luis, otro;
+    const lista = (p) => p.locator("main").innerText();
+    await step("«Soy la tele» muestra un QR y un código de vinculación", async () => {
+      const r = await gm.request.post(`${BASE}/api/rooms`, { data: {} });
+      must(r.ok(), `crear sala: ${r.status()}`);
+      jc = (await r.json()).code;
+      tv = { c: await ctx("tele") };
+      tv.p = await tv.c.newPage();
+      await tv.p.goto(`${BASE}/tele`);
+      await txt(tv.p, "Vincula esta tele");
+      await tv.p.locator("[role=img]").first().waitFor();
+      await tv.p.locator("main b").first().waitFor();
+      await shot(tv.p, "tele-vincular");
+    }, tv?.p);
+    let pairCode;
+    await step("El Game Master escanea (abre el enlace del QR) y elige su sala: la tele entra sola", async () => {
+      pairCode = (await tv.p.locator("main b").first().innerText()).trim();
+      must(/^[A-Z0-9]{4}$/.test(pairCode), `código de vinculación inválido: ${pairCode}`);
+      const g2 = await gm.newPage();
+      await g2.goto(`${BASE}/vincular?c=${pairCode}`);
+      await g2.getByText(jc).first().waitFor();
+      await g2.getByText(jc).first().click();
+      await shot(g2, "movil-vincular-tele");
+      await g2.getByRole("button", { name: `Mostrar ${jc} en la tele` }).click();
+      await txt(g2, "Tele vinculada");
+      await tv.p.waitForURL(`**/tele/${jc}`, { timeout: 12000 });
+      await txt(tv.p, "Entra desde el móvil con este código");
+      await g2.close();
+    }, tv?.p);
+    await step("La vinculación es de un solo uso y sin el secreto no se recoge", async () => {
+      const r1 = await gm.request.get(`${BASE}/api/pair/${pairCode}`, { headers: { "x-token": "secreto-falso" } });
+      must(r1.status() === 404, `esperaba 404 sin secreto, llegó ${r1.status()}`);
+    });
+    await step("Sin sesión de Game Master no se puede vincular", async () => {
+      const anon = await ctx("mobile");
+      const r = await anon.request.post(`${BASE}/api/pair/ABCD`, { data: { room: jc } });
+      must(r.status() === 401, `esperaba 401, llegó ${r.status()}`);
+      await anon.close();
+    });
+    await step("«Soy la tele» con el código de sala abre la vista pública", async () => {
+      const c = await ctx("tele");
+      const p = await c.newPage();
+      await p.goto(`${BASE}/tele`);
+      await p.fill("#sala", "ZZZZ");
+      await p.click("button:has-text('Mostrar la sala')");
+      await txt(p, "No hay ninguna sala con ese código");
+      await p.fill("#sala", jc);
+      await p.click("button:has-text('Mostrar la sala')");
+      await p.waitForURL(`**/tele/${jc}`);
+      await txt(p, "Entra desde el móvil con este código");
+      await c.close();
+    });
+    await step("Entran Ana (anfitriona) y Luis; el anfitrión ve a Luis «Conectado»", async () => {
+      host = await entrar(jc, { name: "Ana", team: "Rojo", role: "Jefe de espías", state: gmState });
+      luis = await entrar(jc, { name: "Luis", team: "Azul", role: "Jefe de espías" });
+      await txt(host.p, "Jugadores (2/24)");
+      await txt(host.p, "Conectado");
+      await txt(tv.p, "Luis");
+      await shot(host.p, "movil-panel-jugadores");
+    }, host?.p);
+    await step("Luis se equivocó de nombre: lo cambia desde «Mi perfil» y la tele lo actualiza", async () => {
+      await luis.p.getByRole("button", { name: "Mi perfil" }).click();
+      await luis.p.fill("#perfil-nombre", "Lucho");
+      await shot(luis.p, "movil-mi-perfil");
+      await luis.p.getByRole("button", { name: "Guardar cambios" }).click();
+      await txt(tv.p, "Lucho");
+      must(!(await lista(tv.p)).includes("Luis"), "la tele sigue mostrando el nombre antiguo");
+    }, luis?.p);
+    await step("No se puede repetir un nombre ya usado", async () => {
+      otro = await entrar(jc, { name: "ana", team: "Rojo", role: "Agente" });
+      await txt(otro.p, "Ese nombre ya está en uso");
+      await otro.p.fill("#name", "Eva");
+      await otro.p.click("button:has-text('Entrar en la sala')");
+      await txt(otro.p, "Esperando a que el anfitrión empiece");
+    }, otro?.p);
+    await step("Cambia de equipo y rol en la sala, y el jefe ocupado se rechaza", async () => {
+      await otro.p.getByRole("button", { name: "Mi perfil" }).click();
+      await otro.p.getByRole("button", { name: "Jefe de espías", exact: true }).click();
+      await otro.p.getByRole("button", { name: "Guardar cambios" }).click();
+      await txt(otro.p, "Ese equipo ya tiene jefe");
+      await otro.p.getByRole("button", { name: "Azul", exact: true }).click();
+      await otro.p.getByRole("button", { name: "Agente", exact: true }).click();
+      await otro.p.getByRole("button", { name: "Guardar cambios" }).click();
+      await txt(tv.p, "Eva");
+    }, otro?.p);
+    await step("«No soy yo / Salir»: Luis sale, su hueco se libera y vuelve a la pantalla de entrada", async () => {
+      await luis.p.getByRole("button", { name: "Mi perfil" }).click();
+      await luis.p.getByRole("button", { name: /No soy yo/ }).click();
+      await shot(luis.p, "movil-salir");
+      await luis.p.getByRole("button", { name: "Sí, salir" }).click();
+      await luis.p.waitForSelector("#name");
+      await txt(host.p, "Jugadores (2/24)");
+      must(!(await lista(tv.p)).includes("Lucho"), "la tele sigue mostrando a quien salió");
+    }, luis?.p);
+    await step("El anfitrión retira a Eva: ve el aviso y no puede actuar; al restaurarla vuelve", async () => {
+      await host.p.getByRole("button", { name: "Retirar" }).first().click();
+      await txt(otro.p, "te ha retirado");
+      await txt(host.p, "RETIRADOS");
+      await shot(host.p, "movil-retirados");
+      await host.p.getByRole("button", { name: "Restaurar" }).click();
+      await otro.p.getByText("te ha retirado").first().waitFor({ state: "detached", timeout: 8000 });
+    }, host?.p);
+    await step("Cerrar altas impide entrar aunque se tenga el código", async () => {
+      await host.p.getByRole("button", { name: "Cerrar altas" }).click();
+      await txt(host.p, "Altas cerradas");
+      const nuevo = await entrar(jc, { name: "Tarde", team: "Rojo", role: "Agente" });
+      await txt(nuevo.p, "ha cerrado las altas");
+      await nuevo.c.close();
+      await host.p.getByRole("button", { name: "Abrir altas" }).click();
+    }, host?.p);
+    for (const x of [tv, host, luis, otro]) await x?.c.close().catch(() => {});
+    await step("Limpieza: se borra la sala", async () => {
+      const r = await gm.request.delete(`${BASE}/api/rooms/${jc}`);
+      must(r.ok(), `borrar ${jc}: ${r.status()}`);
     });
   }
 

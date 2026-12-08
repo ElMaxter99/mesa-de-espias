@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { PlayersPanel } from "@/components/players";
 import { Qr } from "@/components/Qr";
 import { LegalNote, Logo } from "@/components/ui";
 import { useCountdown } from "@/lib/client/useRoom";
@@ -236,23 +237,8 @@ function MobileLobby({ view, run, pending }: { view: RoomView; run: Run; pending
   const ready = !!jefe("A") && !!jefe("B");
   return (
     <>
-      <section className="card-panel">
-        <h2 className="display text-2xl">Jugadores ({view.players.length})</h2>
-        <ul className="mt-3 grid gap-2">
-          {view.players.map((p) => (
-            <li key={p.id} className="flex items-center gap-3">
-              <Avatar config={p.avatar} size={40} label={`Avatar de ${p.name}`} />
-              <span className="font-bold">{p.name}</span>
-              <span className="text-xs text-muted">{p.role === "jefe" ? <>Jefe · <b style={{ color: FACE_VAR[faceOfTeam(p.team)] }}>cara {faceOfTeam(p.team)}</b></> : "Apoyo"}{p.host ? " · anfitrión" : ""}</span>
-              {me.host && p.id !== me.id && (
-                <button className="btn ml-auto" style={{ minHeight: 36, padding: "0 10px", fontSize: 13 }} disabled={pending} onClick={() => run({ type: "setRole", playerId: p.id, team: p.team, role: p.role === "jefe" ? "jugador" : "jefe" })}>
-                  {p.role === "jefe" ? "Quitar jefe" : "Hacer jefe"}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <PlayersPanel view={view} run={run} pending={pending} color={() => undefined}
+        describe={(p) => <span>{p.role === "jefe" ? <>Jefe · <b style={{ color: FACE_VAR[faceOfTeam(p.team)] }}>cara {faceOfTeam(p.team)}</b></> : <>Apoyo · cara {faceOfTeam(p.team)}</>}{p.host ? " · anfitrión" : ""}</span>} />
       {me.host ? (
         <section className="card-panel grid gap-4">
           <h2 className="display text-2xl">Ajustes cooperativos</h2>

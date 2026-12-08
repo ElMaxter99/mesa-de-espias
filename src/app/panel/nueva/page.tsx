@@ -7,6 +7,7 @@ import { COOP_DEFAULT } from "@/lib/rules/coop";
 import { DEFAULT_CONFIG } from "@/lib/rules/reducer";
 import { PACKS } from "@/lib/rules/content";
 import { AppNav, Page, PHASE_CHIP, PHASE_LABEL, ago, useRequireMe } from "@/components/shell";
+import { Qr } from "@/components/Qr";
 import { ErrorBox, Skeleton } from "@/components/ui";
 
 type Cfg = typeof DEFAULT_CONFIG;
@@ -29,6 +30,8 @@ export default function Nueva() {
   const [rooms, setRooms] = useState<RoomRow[] | null>(null);
   const [max, setMax] = useState(5);
   const [cfg, setCfg] = useState<Cfg>(DEFAULT_CONFIG);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(process.env.NEXT_PUBLIC_APP_URL || window.location.origin), []);
   const [mode, setMode] = useState<"teams" | "coop">("teams");
   const [coop, setCoop] = useState(COOP_DEFAULT);
   const [step, setStep] = useState(0);
@@ -71,8 +74,11 @@ export default function Nueva() {
           <span className="chip ok">Sala creada</span>
           <p className="text-muted">Los jugadores entran en esta dirección con el código</p>
           <p className="display giant-code" aria-label={`Código ${created.code.split("").join(" ")}`}>{created.code}</p>
+          {origin && <Qr text={`${origin}/mando/${created.code}`} size={170} />}
+          <p className="break-all text-xs text-muted">{origin}/mando/{created.code} · los jugadores pulsan «Soy jugador» o escanean el QR</p>
           <div className="flex flex-wrap justify-center gap-4">
             <button className="btn btn-3d" style={{ padding: "0 26px" }} onClick={() => router.push(`/tele/${created.code}`)}>Abrir la tele aquí</button>
+            <Link href="/vincular" className="btn btn-3d" style={{ padding: "0 26px" }}>Vincular otra pantalla</Link>
             <Link href={`/mando/${created.code}`} className="btn btn-3d blue" style={{ padding: "0 26px" }}>Gestionar desde mi móvil</Link>
           </div>
           <p className="text-sm text-muted">Se borra sola tras un tiempo sin actividad · {(rooms?.length ?? 0) + 1} de {max} salas activas</p>
