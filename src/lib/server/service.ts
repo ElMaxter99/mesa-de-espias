@@ -92,6 +92,10 @@ export async function act(store: RoomStore, code: string, tk: string | null, a: 
     (room) => {
       const v = who(room, tk);
       const p = needPlayer(v);
+      // El reloj es de hora absoluta: si el turno venció, se pasa antes de autorizar nada.
+      if (room.game.phase === "playing" && room.game.turnEnd !== null && now >= room.game.turnEnd) {
+        room.game = reduce(room.game, { type: "tick", now });
+      }
       const g = room.game;
       const hostOnly = () => {
         if (!p.host) throw new AppError("no_autorizado");
@@ -126,7 +130,7 @@ export async function act(store: RoomStore, code: string, tk: string | null, a: 
           return;
         case "undo":
           hostOnly();
-          room.game = reduce(g, { type: "undo" });
+          room.game = reduce(g, { type: "undo", now });
           return;
         case "setRole": {
           hostOnly();
