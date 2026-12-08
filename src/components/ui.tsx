@@ -54,14 +54,20 @@ export function Board({
         const k: Key | undefined = c.revealed ? c.key : undefined;
         const hint = !c.revealed && showKey ? c.key : undefined;
         const common = {
-          className: "tile",
+          className: c.kind === "p" ? "tile tile-p" : "tile",
           "data-k": k,
           "data-hint": hint,
           "data-done": showKey && c.revealed ? "1" : undefined,
           style: { ...(big ? {} : { aspectRatio: "4 / 3" }), fontSize: big ? "clamp(14px, 2.2vw, 30px)" : "clamp(11px, 3.2vw, 15px)" },
         };
-        const label = c.kind === "p" ? c.text : c.text;
-        const inner = <span>{c.kind === "p" ? `🖼 ${label}` : label}</span>;
+        const label = c.text;
+        const inner =
+          c.kind === "p" && c.img && !c.revealed ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={`/cartas/${c.img}.webp`} alt={label} loading="lazy" draggable={false} className="tile-img" />
+          ) : (
+            <span>{label}</span>
+          );
         return onPick ? (
           <button
             key={c.i}

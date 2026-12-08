@@ -64,11 +64,11 @@ Necesita `SUPABASE_DB_URL` en `.env.local` (cadena de conexión de Postgres; las
 
 - ✅ Reglas, API y pantallas del modo digital, probadas con Vitest y una prueba manual en navegador (tele + dos móviles).
 - ⚠️ **El almacén de Supabase no se ha probado contra un proyecto real** todavía; el almacén en memoria sí.
-- ⚠️ Las **imágenes propias** del modo «imágenes»/«mixto» aún no existen: ahora se muestra su descripción. Hay 30 descripciones en `src/data/imagenes.json`.
+- ✅ **Batería de imágenes v1**: 150 ilustraciones de tinta en `public/cartas/` (640 px, WebP) con descripción y etiquetas en `src/data/imagenes.json`. El tablero evita repetir etiquetas. Al revelar una carta de imagen, la tele muestra su descripción sobre el color del equipo.
 - ⚠️ La sincronización funciona por sondeo (1,5 s); el aviso por Realtime es opcional y sin probar.
 - 🚧 Modo avanzado (fotografiar la carta clave y el tablero físico con Claude) y avatares 3D: futuros.
 - El límite de peticiones es en memoria (mejor esfuerzo en serverless).
 
 ## Contenido y créditos
 
-Palabras propias (packs Cotidiano, Aventura y Ciudad) generadas desde `scripts/build-palabras.mjs`. Avatares vectoriales propios por capas. Migraciones: [`pg`](https://github.com/brianc/node-postgres) (MIT, solo desarrollo). Código QR: [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Tipografías: Big Shoulders Display y Archivo (Google Fonts, SIL OFL), cargadas desde los servidores de Google. La web guarda en el navegador solo el token de la sala (`localStorage`); no hay cookies ni analítica.
+Palabras propias (packs Cotidiano, Aventura y Ciudad) generadas desde `scripts/build-palabras.mjs`. Ilustraciones de las cartas de imagen: batería propia v1 aportada por el propietario del proyecto (el origen y los derechos de uso los confirma él; ver `docs/LEGAL` cuando exista). Avatares vectoriales propios por capas. Migraciones: [`pg`](https://github.com/brianc/node-postgres) (MIT, solo desarrollo). Código QR: [`qrcode-generator`](https://github.com/kazuhikoarase/qrcode-generator) (MIT). Tipografías: Big Shoulders Display y Archivo (Google Fonts, SIL OFL), cargadas desde los servidores de Google. La web guarda en el navegador solo el token de la sala (`localStorage`); no hay cookies ni analítica.

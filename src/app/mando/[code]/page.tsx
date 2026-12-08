@@ -214,7 +214,6 @@ function MobileLobby({ view, run, pending }: { view: RoomView; run: Run; pending
           {cfg.content !== "images" && <Pick label="Pack de palabras" value={cfg.pack} opts={PACKS.map((p) => [p.id, p.name] as [string, string])} onPick={(v) => set({ pack: v })} />}
           <Pick label="La pista" value={cfg.clueMode} opts={[["typed", "Se escribe en el móvil"], ["voice", "Se dice en voz alta"]]} onPick={(v) => set({ clueMode: v as Config["clueMode"] })} />
           <Pick label="Reloj por turno" value={String(cfg.turnSeconds)} opts={[["0", "Sin reloj"], ["60", "60 s"], ["90", "90 s"], ["120", "120 s"]]} onPick={(v) => set({ turnSeconds: Number(v) as Config["turnSeconds"] })} />
-          {cfg.content !== "words" && <p className="text-sm text-muted">Las imágenes propias están en preparación: de momento se muestran como una descripción.</p>}
           {!ready && <p className="text-sm text-muted" role="status">Falta un jefe de espías en {!jefe("r") ? "el equipo rojo" : "el equipo azul"}.</p>}
           <button className="btn btn-primary" disabled={!ready || pending} onClick={() => run({ type: "start" })}>{pending ? "Un momento…" : "Empezar partida"}</button>
         </section>

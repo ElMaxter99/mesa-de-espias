@@ -13,8 +13,15 @@ export const PACKS: PackInfo[] = [
   { id: "ciudad", name: "Ciudad", words: palabras.ciudad },
 ];
 
-/** Descripciones de las imágenes de la batería propia (los ficheros llegan aparte). */
-export const IMAGE_CAPTIONS: string[] = imagenes.map((x) => x.caption);
+export interface ImageInfo {
+  id: string;
+  caption: string;
+  tags: string[];
+}
+
+/** Batería propia de imágenes (public/cartas/<id>.webp) con su descripción y etiquetas. */
+export const IMAGES: ImageInfo[] = imagenes;
+export const IMAGE_CAPTIONS: string[] = IMAGES.map((x) => x.caption);
 
 export function getPack(id: string): PackInfo {
   return PACKS.find((p) => p.id === id) ?? PACKS[0];

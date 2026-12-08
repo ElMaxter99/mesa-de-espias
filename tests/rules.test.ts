@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { generateBoard, remaining } from "@/lib/rules/board";
 import { DEFAULT_CONFIG, newGame, reduce, guessesFor } from "@/lib/rules/reducer";
 import { LAYOUTS } from "@/lib/rules/presets";
+import { IMAGES } from "@/lib/rules/content";
 import type { Config, Game, Team } from "@/lib/rules/types";
 
 const NOW = 1_000_000;
@@ -155,5 +156,37 @@ describe("turno, reloj y deshacer", () => {
   });
   it("no se puede empezar dos veces", () => {
     expect(() => reduce(started(), { type: "start", seed: 1, now: NOW })).toThrow("ERR:ya_empezada");
+  });
+});
+
+describe("cartas de imagen", () => {
+  const cfg = (content: "images" | "mixed", size: "5x5" | "4x5" | "4x4" = "5x5") => ({ ...DEFAULT_CONFIG, content, size });
+  it("modo imágenes: todas con id, sin repetir y con ficheros existentes", async () => {
+    const { existsSync } = await import("node:fs");
+    const b = generateBoard(cfg("images"), 11);
+    expect(b.cards.every((c) => c.kind === "p" && c.img)).toBe(true);
+    expect(new Set(b.cards.map((c) => c.img)).size).toBe(25);
+    for (const c of b.cards) expect(existsSync(`public/cartas/${c.img}.webp`)).toBe(true);
+  });
+  it("evita etiquetas repetidas entre las imágenes de un tablero", () => {
+    const tags = (id: string) => IMAGES.find((x) => x.id === id)!.tags;
+    for (let seed = 1; seed <= 20; seed++) {
+      const all = generateBoard(cfg("images", "4x5"), seed).cards.flatMap((c) => tags(c.img!));
+      expect(new Set(all).size).toBe(all.length);
+    }
+  });
+  it("modo mixto: mitad palabras y mitad imágenes", () => {
+    const b = generateBoard(cfg("mixed"), 5);
+    expect(b.cards.filter((c) => c.kind === "p")).toHaveLength(12);
+    expect(b.cards.filter((c) => c.kind === "w")).toHaveLength(13);
+  });
+  it("el catálogo son 150 imágenes con fichero y 1 a 3 etiquetas", async () => {
+    const { existsSync } = await import("node:fs");
+    expect(IMAGES).toHaveLength(150);
+    for (const im of IMAGES) {
+      expect(existsSync(`public/cartas/${im.id}.webp`)).toBe(true);
+      expect(im.tags.length).toBeGreaterThanOrEqual(1);
+      expect(im.tags.length).toBeLessThanOrEqual(3);
+    }
   });
 });

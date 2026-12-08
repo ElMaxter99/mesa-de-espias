@@ -87,3 +87,11 @@ body { min-height: 100dvh; margin: 0; -webkit-tap-highlight-color: transparent; 
 }
 
 [role="img"] > svg { width: 100%; height: 100%; display: block; }
+
+/* Cartas de imagen: ilustración de tinta sobre papel; al revelar, el color del equipo tiñe la carta */
+.tile-p { padding: 0; }
+.tile-img { width: 100%; height: 100%; object-fit: contain; display: block; user-select: none; transform: scale(1.3); }
+/* Carta de imagen revelada: se muestra su descripción sobre el color del equipo */
+.tile-p[data-k] { padding: 6px; font-size: 0.75em; }
+.tile-p[data-hint]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 5px var(--hint); pointer-events: none; }
+.tile-p[data-hint] { box-shadow: none; }

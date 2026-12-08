@@ -157,6 +157,7 @@ export interface PublicCard {
   i: number;
   kind: "w" | "p";
   text: string;
+  img?: string;
   revealed: boolean;
   /** Solo para jefes (o con la partida terminada) y cartas ya reveladas. */
   key?: Key;
@@ -190,6 +191,7 @@ export function viewFor(room: Room, tk: string | null, now = Date.now()): RoomVi
   const seeKey = g.phase === "over" || (v.kind === "player" && v.player.role === "jefe");
   const cards: PublicCard[] = g.cards.map((c: Card) => {
     const pc: PublicCard = { i: c.i, kind: c.kind, text: c.text, revealed: c.revealed };
+    if (c.img) pc.img = c.img;
     if (c.revealed || seeKey) pc.key = c.key;
     return pc;
   });
