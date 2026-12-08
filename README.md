@@ -75,7 +75,7 @@ Necesita `SUPABASE_DB_URL` en `.env.local` (cadena de conexión de Postgres; las
 ## Estado y honestidad
 
 - ✅ Reglas, API y pantallas del modo digital, probadas con Vitest y una prueba manual en navegador (tele + dos móviles).
-- ⚠️ **El almacén de Supabase (salas, cuentas, invitaciones y ajustes) no se ha probado contra un proyecto real** todavía; las migraciones sí se aplican en Postgres 16 local, y el almacén en memoria sí está probado de extremo a extremo.
+- ✅ El almacén de Supabase (salas, cuentas, invitaciones y ajustes) pasa el e2e completo contra Postgres 16 + PostgREST local (la misma API REST que usa Supabase). ⚠️ Sin probar en un proyecto de Supabase real en la nube, ni Realtime.
 - Pruebas reales: [docs/pruebas/README.md](docs/pruebas/README.md).
 - ✅ **Batería de imágenes v1**: 150 ilustraciones de tinta en `public/cartas/` (640 px, WebP) con descripción y etiquetas en `src/data/imagenes.json`. El tablero evita repetir etiquetas. Al revelar una carta de imagen, la tele muestra su descripción sobre el color del equipo.
 - ⚠️ La sincronización funciona por sondeo (1,5 s); el aviso por Realtime es opcional y sin probar.

@@ -16,6 +16,7 @@ const OUT = process.env.E2E_OUT ?? "docs/evidencias/e2e";
 mkdirSync(OUT, { recursive: true });
 
 const OWN = !process.env.E2E_BASE;
+const STORE = process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY ? "Supabase (Postgres + PostgREST)" : "memoria";
 const PORT = process.env.E2E_PORT ?? "3199";
 const BASE = process.env.E2E_BASE ?? `http://localhost:${PORT}`;
 const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? (OWN ? "root@casa.test" : "");
@@ -148,7 +149,7 @@ const turnOf = async (p) => ((await p.getByText(/^Turno (Rojo|Azul)$/).first().i
 async function main() {
   if (OWN) await startServer();
   browser = await chromium.launch();
-  console.log(`E2E contra ${BASE}${OWN ? " (servidor propio, almacén en memoria)" : ""}`);
+  console.log(`E2E contra ${BASE}${OWN ? ` (servidor propio, almacén: ${STORE})` : ""}`);
 
   // ---------- 1. Público ----------
   sec("1 · Público y errores sin sesión");
@@ -572,7 +573,7 @@ async function main() {
   const lines = [
     "# Resultado de las pruebas e2e",
     "",
-    `Servidor: \`${BASE}\`${OWN ? " (propio, almacén en memoria)" : ""} · ${new Date().toISOString()} · **${ok}/${results.length} pasos correctos**`,
+    `Servidor: \`${BASE}\`${OWN ? ` (propio, almacén: ${STORE})` : ""} · ${new Date().toISOString()} · **${ok}/${results.length} pasos correctos**`,
     "",
     "| Sección | Paso | Resultado |",
     "|---|---|---|",

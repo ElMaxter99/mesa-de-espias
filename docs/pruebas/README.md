@@ -35,13 +35,19 @@ Navegador (tele / móvil / panel) ──fetch──▶ Next.js /api/*  ──▶
 
 Contra tu propio servidor (p. ej. con Supabase): `E2E_BASE=http://localhost:3000 E2E_ADMIN_EMAIL=… E2E_ADMIN_PASSWORD=… npm run e2e` (primera vez: `npx playwright install chromium`). Crea cuentas `e2e-…@prueba.test` y las borra al final; sin credenciales de superadmin se omite esa sección y quedarían cuentas de prueba que borrar a mano.
 
-**Fuera de alcance / no cubierto por el e2e:** el modo **cooperativo** no existe todavía en la app (no hay nada que probar); la caducidad del reloj en vivo (se cubre con Vitest, esperar 60 s por turno haría el e2e lento); Realtime; varios navegadores distintos de Chromium; móviles físicos; y la ejecución contra Supabase real, que debe lanzar Maxter con el comando de arriba.
+### E2E contra el almacén de Supabase (Postgres + PostgREST)
+
+Para validar `supabase-store.ts` de verdad (cuentas, invitaciones, ajustes, salas, borrado en cascada) sin tocar ningún proyecto real, `scripts/supabase-local/levantar.sh` monta: Postgres 16 con los roles de Supabase (`anon`, `authenticated`, `service_role` con BYPASSRLS), las 4 migraciones con `npm run db:migrate`, **PostgREST 12.2.3** (la capa REST que usa `supabase-js`) y una puerta de enlace mínima que imita `/rest/v1`. Después: `source /tmp/supabase-local.env && npm run build && npm run e2e`.
+Resultado: **49/49 pasos** → [e2e-supabase/resumen.md](../evidencias/e2e-supabase/resumen.md) y [estado de la base](../evidencias/e2e-supabase/estado-base-de-datos.txt) (inserciones, actualizaciones y borrados reales en `rooms`, `accounts`, `invites`, `app_settings`).
+Límites: no es un proyecto de Supabase real: **sin Realtime** (los clientes usan el sondeo), sin Kong/GoTrue, y las claves son de prueba.
+
+**Fuera de alcance / no cubierto por el e2e:** el modo **cooperativo** no existe todavía en la app (no hay nada que probar); la caducidad del reloj en vivo (se cubre con Vitest, esperar 60 s por turno haría el e2e lento); Realtime; varios navegadores distintos de Chromium; móviles físicos; y la ejecución contra un proyecto de Supabase real en la nube (Realtime incluido).
 
 ## Mocks y límites declarados
 
 - **Almacén en memoria** en lugar de Supabase (`ALLOW_MEMORY_STORE=true`) en las pruebas HTTP y de navegador.
 - En Postgres local se crearon a mano los roles `anon`, `authenticated` y `service_role` para imitar Supabase.
-- **No probado**: el almacén Supabase (`supabase-store.ts`) contra un proyecto real; Realtime; Vercel; varias instancias (el límite de peticiones es por proceso); el envío de contraseñas olvidadas (no existe); móviles físicos.
+- **No probado**: un proyecto de Supabase real en la nube (el almacén sí se probó contra Postgres + PostgREST local); Realtime; Vercel; varias instancias (el límite de peticiones es por proceso); el envío de contraseñas olvidadas (no existe); móviles físicos.
 
 ## Cómo repetirlo en tu máquina
 
