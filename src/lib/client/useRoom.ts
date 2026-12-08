@@ -11,12 +11,17 @@ export type RoomState =
 export function useRoom(code: string, token: string | null) {
   const [state, setState] = useState<RoomState>({ status: "loading" });
   const busy = useRef(false);
+  /** Última versión de la sala que se ha visto (para ignorar avisos de Realtime ya recibidos). */
+  const seen = useRef(0);
+  /** Con el canal de Realtime conectado el sondeo pasa a ser solo un respaldo lento. */
+  const live = useRef(false);
 
   const refresh = useCallback(async () => {
     if (!token || busy.current) return;
     busy.current = true;
     try {
       const view = await getRoom(code, token);
+      seen.current = view.version;
       setState({ status: "ready", view, skew: view.now - Date.now() });
     } catch (e) {
       const error = e instanceof ApiError ? e : new ApiError("interno", "Algo ha fallado.", 500);
@@ -33,7 +38,7 @@ export function useRoom(code: string, token: string | null) {
     let timer: ReturnType<typeof setTimeout>;
     const loop = async () => {
       await refresh();
-      if (!stop) timer = setTimeout(loop, document.hidden ? 5000 : 1500);
+      if (!stop) timer = setTimeout(loop, live.current ? (document.hidden ? 15000 : 6000) : document.hidden ? 5000 : 1500);
     };
     loop();
     return () => {
@@ -52,14 +57,36 @@ export function useRoom(code: string, token: string | null) {
     import("@supabase/supabase-js").then(({ createClient }) => {
       if (cancelled) return;
       const sb = createClient(url, anon, { auth: { persistSession: false } });
-      const ch = sb.channel(`room:${code}`).on("broadcast", { event: "version" }, () => void refresh()).subscribe();
-      cleanup = () => void sb.removeChannel(ch);
+      const ch = sb
+        .channel(`room:${code}`)
+        .on("broadcast", { event: "version" }, (m) => {
+          const v = Number((m.payload as { version?: number } | undefined)?.version);
+          if (!Number.isFinite(v) || v > seen.current) void refresh(); // el aviso solo lleva la versión; el estado se pide con permisos
+        })
+        .subscribe((status) => {
+          live.current = status === "SUBSCRIBED";
+          if (live.current) void refresh(); // por si algo cambió mientras se conectaba
+        });
+      cleanup = () => {
+        live.current = false;
+        void sb.removeChannel(ch);
+      };
     });
     return () => {
       cancelled = true;
       cleanup();
     };
   }, [code, token, refresh]);
+
+  // Al vencer el reloj del turno, se pide la sala justo entonces (el servidor pasa el turno al leer), aunque el sondeo vaya lento.
+  const turnEnd = state.status === "ready" ? (state.view.coop ?? state.view.game).turnEnd : null;
+  const skew = state.status === "ready" ? state.skew : 0;
+  useEffect(() => {
+    if (turnEnd === null || !token) return;
+    const wait = Math.max(0, turnEnd - (Date.now() + skew)) + 400;
+    const id = setTimeout(() => void refresh(), wait);
+    return () => clearTimeout(id);
+  }, [turnEnd, skew, token, refresh]);
 
   return { state, refresh };
 }

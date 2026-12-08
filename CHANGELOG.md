@@ -1,5 +1,10 @@
 # Cambios
 
+## Pendiente (hoja de ruta)
+- **Música y efectos de sonido**, como en Subasta Salvaje: para cuando acabe la lista de tareas actual. Irá con **diseño previo** en el lienzo y respetará una opción de **silenciar** en los ajustes. Sin empezar.
+- Personajes finales (avatares): a la espera de los ejemplos de Maxter.
+- Modo avanzado con fotos del tablero físico: fase 2, gratuita, a decidir.
+
 ## V0.3 · modo cooperativo (borrador)
 - Nuevo modo **cooperativo**: dos jefes (cara A y cara B), dos claves sobre las mismas 25 cartas con 9 agentes y 3 asesinos cada una (15 agentes distintos), turnos configurables (7, 9 u 11), reloj opcional, **muerte súbita** y cambio de papeles al gastar turno. Diseño: `design/canvas/Coop-V13…V22` (V-13…V-22).
 - Motor `src/lib/rules/coop.ts` con tests; el servicio filtra las claves (la tele nunca las recibe; cada jefe, solo la suya; al terminar, las dos). Sin migración: la sala guarda `coop` dentro de su JSON. Nueva ruta pública mínima `GET /api/rooms/[code]/info` (modo de la sala).
