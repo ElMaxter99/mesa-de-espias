@@ -49,11 +49,31 @@ async function startServer() {
 const results = [];
 let section = "";
 let shotN = 0;
+// Con E2E_DOCS=1 (npm run docs:capturas) las capturas de este mapa se guardan además en docs/img/ con nombre estable,
+// que es lo que usa el README. Para añadir una pantalla al README: nómbrala aquí y enlázala en README.md.
+const DOCS = process.env.E2E_DOCS === "1";
+const DOCS_DIR = process.env.E2E_DOCS_DIR ?? "docs/img";
+const DOCMAP = {
+  "inicio-tele": "inicio", "inicio-movil": "inicio-movil", "acceso-error": "acceso-error", "registro-clave-corta": "registro",
+  "panel-vacio": "panel-vacio", "asistente-1-contenido": "asistente-1", "asistente-2-ajustes": "asistente-2", "asistente-3-resumen": "asistente-3",
+  "sala-creada": "sala-creada", "panel-con-salas": "panel-salas",
+  "tele-lobby-con-equipos": "tele-lobby", "movil-anfitrion-lobby": "movil-anfitrion", "movil-agente-espera": "movil-agente-espera",
+  "tele-partida-inicio": "tele-partida", "movil-jefe-ve-la-clave": "movil-jefe", "movil-agente-sin-clave": "movil-agente",
+  "error-pista-en-tablero": "movil-error-pista", "tele-pista-dada": "tele-pista", "tele-carta-revelada": "tele-revelada",
+  "tele-fin-asesino": "tele-fin", "movil-fin-de-partida": "movil-fin",
+  "imagenes-tele-4x4": "modo-imagenes", "mixto-tele": "modo-mixto", "imagenes-fin-por-agentes": "tele-fin-agentes",
+  "admin-resumen": "admin-resumen", "admin-usuarios": "admin-usuarios", "admin-salas": "admin-salas", "admin-ajustes-limite": "admin-ajustes",
+  "gm-limite-de-salas": "gm-limite", "registro-cerrado-sin-invitacion": "registro-cerrado", "error-jefe-ocupado": "movil-error-jefe",
+};
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function shot(page, name) {
   const f = `${String(++shotN).padStart(2, "0")}-${name}.png`;
   await sleep(300);
   await page.screenshot({ path: `${OUT}/${f}` });
+  if (DOCS && DOCMAP[name]) {
+    mkdirSync(DOCS_DIR, { recursive: true });
+    await page.screenshot({ path: `${DOCS_DIR}/${DOCMAP[name]}.png` });
+  }
   return f;
 }
 async function step(name, fn, page) {
@@ -101,7 +121,8 @@ async function loginUI(page, email, pw = PW) {
 }
 
 /** Asistente de creación de sala. Devuelve el código. */
-async function crearSala(page, { content = "Palabras", size = "5×5", pack = "Cotidiano", pista = "Se escribe en el móvil", reloj = "90 s" } = {}) {
+async function crearSala(page, opts = {}) {
+  const { content = "Palabras", size = "5×5", pack = "Cotidiano", pista = "Se escribe en el móvil", reloj = "90 s" } = opts;
   await page.goto(`${BASE}/panel/nueva`);
   await txt(page, "¿Con qué jugáis?");
   await page.getByRole("radio", { name: new RegExp(`^${content}`) }).click();
@@ -110,8 +131,10 @@ async function crearSala(page, { content = "Palabras", size = "5×5", pack = "Co
   if (content !== "Imágenes") await page.getByRole("radio", { name: new RegExp(`^${pack}`) }).click();
   await page.getByRole("radio", { name: new RegExp(`^${pista}`) }).click();
   await page.getByRole("radio", { name: new RegExp(`^${reloj}`) }).click();
+  if (opts.fotos) await shot(page, "asistente-2-ajustes");
   await page.click("button:has-text('Siguiente')");
   await txt(page, "Todo listo");
+  if (opts.fotos) await shot(page, "asistente-3-resumen");
   await page.click("button:has-text('Crear sala')");
   await page.waitForSelector(".giant-code");
   return (await page.locator(".giant-code").innerText()).trim();
@@ -229,7 +252,7 @@ async function main() {
     await shot(gp, "asistente-1-contenido");
   }, gp);
   await step("Crear sala 1 · palabras, 5×5, pista escrita, reloj 90 s", async () => {
-    codes.palabras = await crearSala(gp, { content: "Palabras", pack: "Aventura", reloj: "90 s" });
+    codes.palabras = await crearSala(gp, { content: "Palabras", pack: "Aventura", reloj: "90 s", fotos: true });
     must(/^[A-Z0-9]{4}$/.test(codes.palabras), "código inválido");
     await shot(gp, "sala-creada");
   }, gp);

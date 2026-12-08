@@ -1,6 +1,6 @@
 # Resultado de las pruebas e2e
 
-Servidor: `http://localhost:3199` (propio, almacén en memoria) · 2026-12-08T20:58:27.853Z · **49/49 pasos correctos**
+Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-08T22:11:57.140Z · **49/49 pasos correctos**
 
 | Sección | Paso | Resultado |
 |---|---|---|

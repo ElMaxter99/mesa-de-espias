@@ -4,21 +4,142 @@ Acompañante **no oficial** de tele para juegos de mesa de espías por equipos (
 
 > Mesa de espías no tiene relación con Czech Games Edition ni con ningún juego comercial. No usa sus listas de palabras, cartas ni ilustraciones: las palabras son propias y las imágenes se generan aparte (ver «Pendiente»).
 
-![Inicio](docs/evidencias/01-inicio-tele.png)
-![Asistente de creación](docs/evidencias/07-asistente-2-ajustes.png)
-![Sala en la tele](docs/img/tele-sala.png)
-![Partida en la tele](docs/img/tele-partida.png)
-![Mando del jefe](docs/img/mando-jefe.png)
+<p align="center"><img src="docs/img/inicio.png" alt="Pantalla de inicio con el Comandante Lupa" width="760"></p>
 
-## Cómo se juega (modo digital)
+## Recorrido por la app
 
-1. El **Game Master** (cuenta propia) entra en `/acceso`, pulsa **Crear sala** y elige contenido y ajustes en un asistente de 3 pasos. Verá un código de 4 letras y abrirá la tele (con QR).
-2. Cada jugador entra desde el móvil **sin cuenta**, elige nombre, **avatar** (barajado o personalizado), equipo y rol. El **anfitrión** es el Game Master que creó la sala (cuando entra desde su móvil con la sesión iniciada).
-3. Cada equipo necesita un **jefe de espías**. El anfitrión ajusta tablero (5×5, 4×5, 4×4), contenido, pack de palabras, cómo se da la pista y el reloj, y empieza.
-4. El jefe del equipo en turno da la pista (escrita en su móvil con intentos automáticos, o dicha en voz alta) y toca las cartas que los agentes eligen. El anfitrión puede corregir con **Deshacer**.
-5. Si se destapa al asesino, gana el otro equipo. Si un equipo encuentra a todos sus agentes, gana.
+> Las capturas de esta sección se generan solas con `npm run docs:capturas` (ver [Mantener este README](#mantener-este-readme)).
+
+### 1. Quién hace qué
+
+| Rol | Dónde | Qué hace | ¿Cuenta? |
+|---|---|---|---|
+| **Tele** | pantalla grande (`/tele/CÓDIGO`) | Muestra el código, el tablero, el turno, la pista y el reloj. **Nunca** ve la clave. | No |
+| **Game Master** | `/panel` | Crea y gestiona salas (máx. 5 activas por defecto). Es el **anfitrión** de sus salas. | Sí |
+| **Jefe de espías** | su móvil (`/mando/CÓDIGO`) | Ve la clave y da las pistas. Uno por equipo. | No |
+| **Agente** | su móvil | Adivina con su equipo; ve el tablero pero no la clave. | No |
+| **Superadmin** | `/admin` | Controla todas las salas, usuarios y ajustes. Se define con `SUPERADMIN_EMAIL`. Para los demás, `/admin` da 404. | Sí |
+
+### 2. Entrar: jugador o Game Master
+
+Quien juega solo escribe el código de 4 letras que ve en la tele. Para **crear** una sala hace falta una cuenta de Game Master.
+
+<table><tr>
+<td><img src="docs/img/inicio-movil.png" alt="Inicio en el móvil" width="230"></td>
+<td><img src="docs/img/acceso-error.png" alt="Acceso con error" width="480"><br><sub>Acceso con aviso claro si los datos no valen.</sub></td>
+<td><img src="docs/img/registro.png" alt="Registro" width="480"><br><sub>Registro: mínimo 8 caracteres, validado al escribir.</sub></td>
+</tr></table>
+
+Si el superadmin cierra el registro, solo se puede crear cuenta **con invitación** (mismo correo que la invitación):
+
+<img src="docs/img/registro-cerrado.png" alt="Registro cerrado" width="460">
+
+### 3. Game Master: panel y asistente de sala
+
+El panel lista tus salas (con estado, jugadores y última actividad) y muestra un estado vacío cuando aún no hay ninguna. Crear una sala es un asistente de 3 pasos: **contenido** (palabras, imágenes o mixto), **ajustes** (tablero, pack, tipo de pista, reloj) y **resumen**.
+
+<table><tr>
+<td><img src="docs/img/panel-vacio.png" alt="Panel vacío" width="360"></td>
+<td><img src="docs/img/asistente-1.png" alt="Asistente, paso 1" width="360"></td>
+</tr><tr>
+<td><img src="docs/img/asistente-2.png" alt="Asistente, paso 2" width="360"></td>
+<td><img src="docs/img/asistente-3.png" alt="Asistente, paso 3" width="360"></td>
+</tr></table>
+
+Al crear la sala aparece el código en grande para abrir la tele o gestionarla desde el móvil. El panel muestra todas tus salas, y al llegar al límite de salas activas ofrece borrar una para crear otra.
+
+<table><tr>
+<td><img src="docs/img/sala-creada.png" alt="Sala creada" width="360"></td>
+<td><img src="docs/img/panel-salas.png" alt="Mis salas" width="360"></td>
+<td><img src="docs/img/gm-limite.png" alt="Límite de salas" width="360"></td>
+</tr></table>
+
+### 4. Sala de espera
+
+La tele enseña el código, el QR y los equipos según entran los jugadores. En el móvil cada uno elige nombre, **avatar** (barajado o personalizado), equipo y rol. El anfitrión no puede empezar hasta que cada equipo tenga jefe y, desde su móvil, ajusta la partida y empieza. Un segundo jefe en el mismo equipo se rechaza con un aviso claro.
+
+<table><tr>
+<td><img src="docs/img/tele-lobby.png" alt="Tele: sala de espera" width="520"></td>
+<td><img src="docs/img/movil-anfitrion.png" alt="Móvil del anfitrión" width="190"></td>
+<td><img src="docs/img/movil-agente-espera.png" alt="Móvil de un agente esperando" width="190"></td>
+<td><img src="docs/img/movil-error-jefe.png" alt="Aviso: el equipo ya tiene jefe" width="190"></td>
+</tr></table>
+
+### 5. La partida
+
+La tele muestra el tablero, el marcador de agentes que faltan, el turno, la pista y el reloj. **El jefe ve la clave en su móvil (el borde de color de cada carta); la tele y los agentes no la reciben nunca.**
+
+<table><tr>
+<td><img src="docs/img/tele-partida.png" alt="Tele: tablero" width="520"></td>
+<td><img src="docs/img/movil-jefe.png" alt="Móvil del jefe con la clave" width="190"></td>
+<td><img src="docs/img/movil-agente.png" alt="Móvil del agente sin clave" width="190"></td>
+</tr></table>
+
+- **Pista escrita en el móvil**: el jefe teclea una palabra y un número (o «ilimitadas»); los intentos se cuentan solos. Una palabra del tablero no vale como pista.
+- **Pista de viva voz**: el jefe la dice en voz alta y el móvil solo sirve para tocar cartas y pasar turno.
+- Al revelar una carta propia baja el marcador; una neutra pasa el turno; el anfitrión puede **deshacer** y **pasar turno**. Si hay reloj y se agota, el turno pasa solo.
+
+<table><tr>
+<td><img src="docs/img/tele-pista.png" alt="Tele: pista dada" width="400"></td>
+<td><img src="docs/img/tele-revelada.png" alt="Tele: carta revelada" width="400"></td>
+<td><img src="docs/img/movil-error-pista.png" alt="Aviso: pista en el tablero" width="170"></td>
+</tr></table>
+
+### 6. Modos de contenido
+
+<table><tr>
+<td><img src="docs/img/modo-imagenes.png" alt="Modo imágenes 4×4" width="400"><br><sub><b>Imágenes</b>: 150 ilustraciones de tinta, tablero 4×4.</sub></td>
+<td><img src="docs/img/modo-mixto.png" alt="Modo mixto con reloj" width="400"><br><sub><b>Mixto</b>: palabras e imágenes, tablero 4×5 y reloj de 60 s.</sub></td>
+</tr></table>
+
+Contenido por palabras: packs propios *Cotidiano*, *Aventura* y *Ciudad*. Tableros 5×5, 4×5 y 4×4.
+
+### 7. Fin de partida
+
+Gana el equipo que encuentra a todos sus agentes o aquel cuyo rival destapa al **asesino**. El anfitrión puede empezar **otra partida** con el mismo grupo.
+
+<table><tr>
+<td><img src="docs/img/tele-fin.png" alt="Tele: fin por asesino" width="400"></td>
+<td><img src="docs/img/tele-fin-agentes.png" alt="Tele: fin por agentes" width="400"></td>
+<td><img src="docs/img/movil-fin.png" alt="Móvil: fin de partida" width="170"></td>
+</tr></table>
+
+### 8. Superadmin
+
+Ve el resumen de todo (sin inventar datos de uso de Supabase: dice «no disponible»), gestiona usuarios (invitar, bloquear, borrar con confirmación escribiendo el correo, lo que borra también sus salas) y salas de cualquiera, y edita al momento los ajustes: registro abierto o solo con invitación, salas por Game Master, jugadores por sala, caducidad y un interruptor de emergencia para crear salas.
+
+<table><tr>
+<td><img src="docs/img/admin-resumen.png" alt="Admin: resumen" width="400"></td>
+<td><img src="docs/img/admin-usuarios.png" alt="Admin: usuarios" width="400"></td>
+</tr><tr>
+<td><img src="docs/img/admin-salas.png" alt="Admin: salas" width="400"></td>
+<td><img src="docs/img/admin-ajustes.png" alt="Admin: ajustes" width="400"></td>
+</tr></table>
+
+### Y todo está probado
+
+Cada pantalla de arriba sale de las pruebas e2e reales (`npm run e2e`: 49 pasos con una tele y varios móviles). Vídeo de una partida en la tele: [partida-tele.webm](docs/evidencias/e2e/partida-tele.webm). Detalle y evidencias en [docs/pruebas/README.md](docs/pruebas/README.md).
+
+## Cómo se juega (resumen)
+
+1. El **Game Master** entra en `/acceso`, crea una sala con el asistente y abre la tele.
+2. Los jugadores entran con el código **sin cuenta**; cada equipo necesita un **jefe de espías**.
+3. El jefe en turno da la pista, los agentes eligen cartas y el anfitrión corrige si hace falta.
+4. Gana quien encuentra a todos sus agentes; si se destapa al asesino, gana el otro equipo.
 
 Reglas completas: [docs/REGLAS.md](docs/REGLAS.md).
+
+## Mantener este README
+
+Las capturas de «Recorrido por la app» **no se hacen a mano**:
+
+```bash
+npm run docs:capturas   # lanza el e2e completo y regenera docs/img/*.png (y las evidencias en docs/evidencias/e2e)
+```
+
+- Cambias una pantalla o un flujo → ejecuta `npm run docs:capturas`, revisa el diff de `docs/img/` y **actualiza el texto** del apartado afectado. Si el e2e falla, la app o el guion están desfasados.
+- Pantalla nueva → añade el paso al e2e (`scripts/e2e.mjs`), dale un nombre estable en `DOCMAP` y enlázala aquí. Un test (`tests/readme.test.ts`) falla si el README enlaza una imagen que no existe o si hay una imagen en `docs/img/` que ningún texto usa.
+- Antes: diseño aprobado en el lienzo y copia en `design/canvas/` (ver [design/README.md](design/README.md)).
 
 ## Desarrollo
 

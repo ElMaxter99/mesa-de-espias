@@ -35,6 +35,8 @@ Navegador (tele / móvil / panel) ──fetch──▶ Next.js /api/*  ──▶
 
 Contra tu propio servidor (p. ej. con Supabase): `E2E_BASE=http://localhost:3000 E2E_ADMIN_EMAIL=… E2E_ADMIN_PASSWORD=… npm run e2e` (primera vez: `npx playwright install chromium`). Crea cuentas `e2e-…@prueba.test` y las borra al final; sin credenciales de superadmin se omite esa sección y quedarían cuentas de prueba que borrar a mano.
 
+`npm run docs:capturas` ejecuta este mismo e2e y además regenera las capturas del README (`docs/img/`), así la documentación visual siempre sale de una app que funciona.
+
 ### E2E contra el almacén de Supabase (Postgres + PostgREST)
 
 Para validar `supabase-store.ts` de verdad (cuentas, invitaciones, ajustes, salas, borrado en cascada) sin tocar ningún proyecto real, `scripts/supabase-local/levantar.sh` monta: Postgres 16 con los roles de Supabase (`anon`, `authenticated`, `service_role` con BYPASSRLS), las 4 migraciones con `npm run db:migrate`, **PostgREST 12.2.3** (la capa REST que usa `supabase-js`) y una puerta de enlace mínima que imita `/rest/v1`. Después: `source /tmp/supabase-local.env && npm run build && npm run e2e`.

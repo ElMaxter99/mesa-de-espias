@@ -17,7 +17,8 @@
     "contenido:build": "node scripts/build-palabras.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:status": "node scripts/db-migrate.mjs --status",
-    "e2e": "node scripts/e2e.mjs"
+    "e2e": "node scripts/e2e.mjs",
+    "docs:capturas": "E2E_DOCS=1 E2E_OUT=docs/evidencias/e2e node scripts/e2e.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
