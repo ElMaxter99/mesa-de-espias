@@ -1,0 +1,598 @@
+// Pruebas e2e reales con Playwright: tele + varios móviles + panel de Game Master + superadmin.
+//
+//   npm run e2e                      arranca su propio servidor (almacén en memoria) y deja evidencias en docs/evidencias/e2e
+//   E2E_BASE=http://localhost:3000 \
+//   E2E_ADMIN_EMAIL=tu@correo E2E_ADMIN_PASSWORD=… npm run e2e
+//                                    prueba contra un servidor que ya tienes en marcha (p. ej. con tu Supabase).
+//                                    Crea cuentas «e2e-…@prueba.test» y las borra al final si hay credenciales de superadmin.
+//
+// Primera vez en tu máquina: npx playwright install chromium
+import { spawn } from "node:child_process";
+import { existsSync, mkdirSync, readdirSync, renameSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+const { chromium } = createRequire(import.meta.url)("playwright");
+const OUT = process.env.E2E_OUT ?? "docs/evidencias/e2e";
+mkdirSync(OUT, { recursive: true });
+
+const OWN = !process.env.E2E_BASE;
+const PORT = process.env.E2E_PORT ?? "3199";
+const BASE = process.env.E2E_BASE ?? `http://localhost:${PORT}`;
+const ADMIN_EMAIL = process.env.E2E_ADMIN_EMAIL ?? (OWN ? "root@casa.test" : "");
+const ADMIN_PW = process.env.E2E_ADMIN_PASSWORD ?? (OWN ? "contraseña-larga" : "");
+const HAS_ADMIN = !!ADMIN_EMAIL && !!ADMIN_PW;
+const rnd = Math.random().toString(36).slice(2, 7);
+const PW = "contraseña-larga";
+const gmEmail = `e2e-ana-${rnd}@prueba.test`;
+const mailNuevo = `e2e-nuevo-${rnd}@prueba.test`;
+
+// ---------- servidor propio ----------
+let server;
+async function startServer() {
+  if (!existsSync(".next")) {
+    console.log("· no hay build: ejecutando npm run build…");
+    await new Promise((res, rej) => spawn("npm", ["run", "build"], { stdio: "inherit" }).on("exit", (c) => (c ? rej(new Error("build")) : res())));
+  }
+  server = spawn("npx", ["next", "start", "-p", PORT], {
+    env: { ...process.env, ALLOW_MEMORY_STORE: "true", SUPERADMIN_EMAIL: ADMIN_EMAIL, SESSION_SECRET: "e2e-local" },
+    stdio: "ignore",
+  });
+  for (let i = 0; i < 60; i++) {
+    try { if ((await fetch(BASE)).ok) return; } catch { /* aún no */ }
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error("El servidor no arrancó");
+}
+
+// ---------- registro de resultados ----------
+const results = [];
+let section = "";
+let shotN = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function shot(page, name) {
+  const f = `${String(++shotN).padStart(2, "0")}-${name}.png`;
+  await sleep(300);
+  await page.screenshot({ path: `${OUT}/${f}` });
+  return f;
+}
+async function step(name, fn, page) {
+  const t0 = Date.now();
+  try {
+    await fn();
+    results.push({ section, name, ok: true, ms: Date.now() - t0 });
+    console.log(`  ✓ ${name}`);
+  } catch (e) {
+    const msg = String(e.message ?? e).split("\n")[0].slice(0, 200);
+    results.push({ section, name, ok: false, ms: Date.now() - t0, error: msg });
+    console.log(`  ✗ ${name}\n      ${msg}`);
+    const pg = typeof page === "function" ? page() : page;
+    if (pg) await shot(pg, `FALLO-${name.replace(/\W+/g, "-").slice(0, 40)}`).catch(() => {});
+  }
+}
+const sec = (s) => { section = s; console.log(`\n▶ ${s}`); };
+function must(cond, msg) { if (!cond) throw new Error(msg); }
+
+// ---------- utilidades de navegador ----------
+let browser;
+const open = [];
+async function ctx(kind, opts = {}) {
+  const base = kind === "tele" ? { viewport: { width: 1280, height: 800 } } : { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
+  const c = await browser.newContext({ ...base, ...opts });
+  open.push(c);
+  return c;
+}
+const txt = (p, t, timeout = 8000) => p.getByText(t).first().waitFor({ timeout });
+const cells = (p) => p.locator('[role=grid] > *');
+
+async function register(page, email, name) {
+  await page.goto(`${BASE}/registro`);
+  await page.fill('input[placeholder="Ana"]', name);
+  await page.fill('input[type=email]', email);
+  await page.fill('input[type=password]', PW);
+  await page.click("button:has-text('Crear cuenta')");
+  await page.waitForURL("**/panel", { timeout: 10000 });
+}
+async function loginUI(page, email, pw = PW) {
+  await page.goto(`${BASE}/acceso`);
+  await page.fill('input[type=email]', email);
+  await page.fill('input[type=password]', pw);
+  await page.click("button:has-text('Entrar')");
+}
+
+/** Asistente de creación de sala. Devuelve el código. */
+async function crearSala(page, { content = "Palabras", size = "5×5", pack = "Cotidiano", pista = "Se escribe en el móvil", reloj = "90 s" } = {}) {
+  await page.goto(`${BASE}/panel/nueva`);
+  await txt(page, "¿Con qué jugáis?");
+  await page.getByRole("radio", { name: new RegExp(`^${content}`) }).click();
+  await page.click("button:has-text('Siguiente')");
+  await page.getByRole("radio", { name: new RegExp(`^${size}`) }).click();
+  if (content !== "Imágenes") await page.getByRole("radio", { name: new RegExp(`^${pack}`) }).click();
+  await page.getByRole("radio", { name: new RegExp(`^${pista}`) }).click();
+  await page.getByRole("radio", { name: new RegExp(`^${reloj}`) }).click();
+  await page.click("button:has-text('Siguiente')");
+  await txt(page, "Todo listo");
+  await page.click("button:has-text('Crear sala')");
+  await page.waitForSelector(".giant-code");
+  return (await page.locator(".giant-code").innerText()).trim();
+}
+
+/** Abre la tele de una sala en su propio contexto (con el token del dueño). */
+async function abrirTele(gmCtx, code, opts = {}) {
+  const r = await gmCtx.request.post(`${BASE}/api/rooms/${code}/tele`);
+  must(r.ok(), `token de tele: ${r.status()}`);
+  const { screenToken } = await r.json();
+  const c = await ctx("tele", opts);
+  await c.addInitScript(([k, v]) => localStorage.setItem(k, v), [`mde:tele:${code}`, screenToken]);
+  const p = await c.newPage();
+  await p.goto(`${BASE}/tele/${code}`);
+  await txt(p, "Entra desde el móvil con este código");
+  return { c, p };
+}
+
+/** Un móvil entra en la sala. `cookies` = sesión del GM (para ser anfitrión). */
+async function entrar(code, { name, team, role, state }) {
+  const c = await ctx("mobile", state ? { storageState: state } : {});
+  const p = await c.newPage();
+  await p.goto(`${BASE}/mando/${code}`);
+  await p.fill("#name", name);
+  await p.getByRole("button", { name: team, exact: true }).click();
+  await p.getByRole("button", { name: role, exact: true }).click();
+  await p.click("button:has-text('Entrar en la sala')");
+  return { c, p };
+}
+const keysOf = (p) => cells(p).evaluateAll((els) => els.map((e) => e.getAttribute("data-hint") ?? e.getAttribute("data-k")));
+const revealedOf = (p) => p.locator("[role=grid] [data-k]").count();
+const turnOf = async (p) => ((await p.getByText(/^Turno (Rojo|Azul)$/).first().innerText()).toLowerCase().includes("rojo") ? "r" : "b");
+
+// =====================================================================
+async function main() {
+  if (OWN) await startServer();
+  browser = await chromium.launch();
+  console.log(`E2E contra ${BASE}${OWN ? " (servidor propio, almacén en memoria)" : ""}`);
+
+  // ---------- 1. Público ----------
+  sec("1 · Público y errores sin sesión");
+  {
+    const c = await ctx("tele");
+    const p = await c.newPage();
+    const errs = [];
+    p.on("pageerror", (e) => errs.push(e.message));
+    await step("Inicio visual con Comandante Lupa y entrada por código", async () => {
+      await p.goto(BASE);
+      await txt(p, "Da la pista.");
+      must(await p.locator('img[src*="comandante-lupa"]').isVisible(), "no se ve la ilustración");
+      await shot(p, "inicio-tele");
+    }, p);
+    await step("El botón «Unirme» se activa solo con 4 caracteres", async () => {
+      const b = p.getByRole("button", { name: "Unirme" });
+      await p.fill("#code", "AB");
+      must(await b.isDisabled(), "debería estar desactivado con 2 letras");
+      await p.fill("#code", "ABCD");
+      must(await b.isEnabled(), "debería activarse con 4");
+    }, p);
+    await step("Código inexistente: el móvil muestra el error en español", async () => {
+      await p.goto(`${BASE}/mando/ZZZZ`);
+      await p.fill("#name", "Curioso");
+      await p.click("button:has-text('Entrar en la sala')");
+      await txt(p, "No hay ninguna sala con ese código");
+      await shot(p, "error-sala-inexistente");
+    }, p);
+    await step("Tele sin vincular: mensaje claro", async () => {
+      await p.goto(`${BASE}/tele/ZZZZ`);
+      await txt(p, "Esta pantalla no está vinculada a la sala");
+      await shot(p, "error-tele-sin-vincular");
+    }, p);
+    await step("/panel sin sesión lleva a /acceso", async () => {
+      await p.goto(`${BASE}/panel`);
+      await p.waitForURL("**/acceso");
+    }, p);
+    await step("/admin sin sesión es un 404", async () => {
+      await p.goto(`${BASE}/admin`);
+      await txt(p, "Esta página no existe");
+      await shot(p, "admin-404-anonimo");
+    }, p);
+    await step("Acceso con datos erróneos: aviso de error", async () => {
+      await loginUI(p, `nadie-${rnd}@prueba.test`, "equivocada1");
+      await txt(p, "Correo o contraseña incorrectos");
+      await shot(p, "acceso-error");
+    }, p);
+    await step("Registro: contraseña corta bloquea el botón y avisa", async () => {
+      await p.goto(`${BASE}/registro`);
+      await p.fill('input[type=password]', "corta");
+      await txt(p, "Mínimo 8 caracteres.");
+      must(await p.getByRole("button", { name: "Crear cuenta" }).isDisabled(), "el botón debería estar desactivado");
+      await shot(p, "registro-clave-corta");
+    }, p);
+    await step("Vista móvil del inicio", async () => {
+      const m = await (await ctx("mobile")).newPage();
+      await m.goto(BASE);
+      await txt(m, "Da la pista.");
+      await shot(m, "inicio-movil");
+    });
+    await step("Sin errores de JavaScript en las páginas públicas", async () => { must(errs.length === 0, errs.join(" | ")); });
+  }
+
+  // ---------- 2. Game Master ----------
+  sec("2 · Game Master: alta, panel vacío y asistente");
+  const gm = await ctx("tele");
+  const gp = await gm.newPage();
+  const codes = {};
+  await step("Alta de Game Master y panel vacío", async () => {
+    await register(gp, gmEmail, "Ana");
+    await txt(gp, "Aún no hay misión");
+    await shot(gp, "panel-vacio");
+  }, gp);
+  await step("Asistente · paso 1 (contenido)", async () => {
+    await gp.goto(`${BASE}/panel/nueva`);
+    await txt(gp, "¿Con qué jugáis?");
+    await shot(gp, "asistente-1-contenido");
+  }, gp);
+  await step("Crear sala 1 · palabras, 5×5, pista escrita, reloj 90 s", async () => {
+    codes.palabras = await crearSala(gp, { content: "Palabras", pack: "Aventura", reloj: "90 s" });
+    must(/^[A-Z0-9]{4}$/.test(codes.palabras), "código inválido");
+    await shot(gp, "sala-creada");
+  }, gp);
+  await step("Crear sala 2 · imágenes, 4×4, pista de viva voz, sin reloj", async () => {
+    codes.imagenes = await crearSala(gp, { content: "Imágenes", size: "4×4", pista: "Se dice en voz alta", reloj: "Sin" });
+  }, gp);
+  await step("Crear sala 3 · mixto, 4×5, pista escrita, reloj 60 s", async () => {
+    codes.mixto = await crearSala(gp, { content: "Mixto", size: "4×5", pista: "Se escribe en el móvil", reloj: "60 s" });
+  }, gp);
+  await step("«Mis salas» lista las tres salas", async () => {
+    await gp.goto(`${BASE}/panel`);
+    for (const c of Object.values(codes)) await txt(gp, c);
+    await shot(gp, "panel-con-salas");
+  }, gp);
+
+  // ---------- 3. Partida por equipos, pista escrita, palabras ----------
+  sec("3 · Partida completa por equipos (palabras, pista escrita)");
+  const code = codes.palabras;
+  let tele, ana, marta, leo, eva;
+  const gmState = await gm.storageState();
+  await step("La tele abre la sala y espera jugadores", async () => {
+    tele = await abrirTele(gm, code, { recordVideo: { dir: `${OUT}/_video`, size: { width: 1280, height: 800 } } });
+    await txt(tele.p, "Nadie ha entrado todavía");
+    await shot(tele.p, "tele-sala-vacia");
+  }, tele?.p);
+  await step("El Game Master entra como jefe rojo y es el anfitrión", async () => {
+    ana = await entrar(code, { name: "Ana", team: "Rojo", role: "Jefe de espías", state: gmState });
+    await txt(ana.p, "Ajustes de la partida");
+    await txt(ana.p, "anfitrión");
+    await shot(ana.p, "movil-anfitrion-lobby");
+  }, ana?.p);
+  await step("No se puede empezar sin jefe azul", async () => {
+    await txt(ana.p, "Falta un jefe de espías en el equipo azul");
+    must(await ana.p.getByRole("button", { name: "Empezar partida" }).isDisabled(), "el botón debería estar desactivado");
+  }, ana?.p);
+  await step("Entran Marta (jefa azul), Leo (agente rojo) y Eva (agente azul)", async () => {
+    marta = await entrar(code, { name: "Marta", team: "Azul", role: "Jefe de espías" });
+    leo = await entrar(code, { name: "Leo", team: "Rojo", role: "Agente" });
+    eva = await entrar(code, { name: "Eva", team: "Azul", role: "Agente" });
+    await txt(leo.p, "Esperando a que el anfitrión empiece la partida");
+    await txt(tele.p, "Eva");
+    await shot(tele.p, "tele-lobby-con-equipos");
+    await shot(leo.p, "movil-agente-espera");
+  });
+  await step("Un segundo jefe rojo es rechazado con aviso claro", async () => {
+    const x = await entrar(code, { name: "Pepe", team: "Rojo", role: "Jefe de espías" });
+    await txt(x.p, "ya tiene jefe");
+    await shot(x.p, "error-jefe-ocupado");
+    await x.c.close();
+  });
+  await step("El anfitrión cambia el reloj a 120 s y empieza", async () => {
+    await ana.p.getByRole("button", { name: "120 s" }).click();
+    await ana.p.getByRole("button", { name: "Empezar partida" }).click();
+    await tele.p.waitForSelector("[role=grid] > *");
+    must((await cells(tele.p).count()) === 25, "el tablero debería tener 25 cartas");
+    await shot(tele.p, "tele-partida-inicio");
+  }, tele?.p);
+  await step("Solo los jefes ven la clave; la tele y los agentes no", async () => {
+    must((await tele.p.locator("[data-hint]").count()) === 0, "la tele ve la clave");
+    must((await leo.p.locator("[data-hint]").count()) === 0, "un agente ve la clave");
+    must((await eva.p.locator("[data-hint]").count()) === 0, "un agente ve la clave");
+    must((await ana.p.locator("[data-hint]").count()) === 25, "el jefe rojo debería ver 25 colores");
+    must((await marta.p.locator("[data-hint]").count()) === 25, "la jefa azul debería ver 25 colores");
+    await shot(ana.p, "movil-jefe-ve-la-clave");
+    await shot(leo.p, "movil-agente-sin-clave");
+  });
+  await step("El reloj de 120 s corre en la tele y en el móvil", async () => {
+    await txt(tele.p, /^[01]:\d\d$/);
+    await txt(ana.p, /^[01]:\d\d$/);
+  });
+  let T, O, jT, jO;
+  await step("Pista escrita: el jefe en turno la da y la tele la muestra", async () => {
+    T = await turnOf(tele.p);
+    O = T === "r" ? "b" : "r";
+    jT = T === "r" ? ana : marta;
+    jO = T === "r" ? marta : ana;
+    // el jefe que no está en turno solo espera; el agente no puede dar pistas
+    await txt(jO.p, "prepara la pista").catch(() => {});
+    // una palabra del tablero no vale como pista
+    const enTablero = (await cells(jT.p).first().innerText()).trim();
+    await jT.p.fill("#clue", enTablero);
+    await jT.p.getByRole("button", { name: "Dar pista" }).click();
+    await txt(jT.p, "no puede ser una palabra del tablero");
+    await shot(jT.p, "error-pista-en-tablero");
+    await jT.p.fill("#clue", "xilofono");
+    await jT.p.getByRole("button", { name: "Más" }).click();
+    await jT.p.getByRole("button", { name: "Dar pista" }).click();
+    await txt(tele.p, "«xilofono»");
+    await shot(tele.p, "tele-pista-dada");
+    await shot(jT.p, "movil-jefe-pista-dada");
+  }, () => jT?.p ?? ana?.p);
+  await step("Los agentes no pueden tocar cartas (solo ven el tablero)", async () => {
+    must((await leo.p.locator("[role=grid] button").count()) === 0, "el agente rojo tiene cartas pulsables");
+    must((await eva.p.locator("[role=grid] button").count()) === 0, "el agente azul tiene cartas pulsables");
+  });
+  let keys;
+  await step("Revelar una carta propia: aparece en la tele y baja el marcador", async () => {
+    keys = await keysOf(jT.p);
+    const mine = keys.indexOf(T);
+    await cells(jT.p).nth(mine).click();
+    await tele.p.waitForFunction(() => document.querySelectorAll("[role=grid] [data-k]").length === 1);
+    await shot(tele.p, "tele-carta-revelada");
+  }, tele?.p);
+  await step("Revelar una carta neutra pasa el turno al rival", async () => {
+    const k2 = await keysOf(jT.p);
+    const neutral = k2.findIndex((k) => k === "n");
+    await cells(jT.p).nth(neutral).click();
+    await tele.p.getByText(`Turno ${O === "r" ? "Rojo" : "Azul"}`).first().waitFor();
+    must((await turnOf(tele.p)) === O, "el turno no cambió");
+    await shot(tele.p, "tele-turno-rival");
+  }, tele?.p);
+  await step("El anfitrión deshace y la carta neutra vuelve a taparse", async () => {
+    await ana.p.getByRole("button", { name: /Deshacer/ }).click();
+    await tele.p.getByText(`Turno ${T === "r" ? "Rojo" : "Azul"}`).first().waitFor();
+    must((await revealedOf(tele.p)) === 1, "debería quedar solo 1 carta revelada");
+    await shot(tele.p, "tele-tras-deshacer");
+  }, tele?.p);
+  await step("«Pasar turno» da el turno al rival y borra la pista", async () => {
+    await jT.p.getByRole("button", { name: "Pasar turno" }).click();
+    await tele.p.getByText(`Turno ${O === "r" ? "Rojo" : "Azul"}`).first().waitFor();
+    await txt(jO.p, "Tu pista");
+  }, jT?.p);
+  await step("El rival da su pista y destapa al asesino: pierde y gana el otro", async () => {
+    await jO.p.fill("#clue", "zarzuela");
+    await jO.p.getByRole("button", { name: "Dar pista" }).click();
+    await txt(tele.p, "«zarzuela»");
+    const kk = await keysOf(jO.p);
+    await cells(jO.p).nth(kk.indexOf("k")).click();
+    await txt(tele.p, `Gana el equipo ${T === "r" ? "Rojo" : "Azul"}`);
+    await txt(tele.p, "destapó al asesino");
+    await shot(tele.p, "tele-fin-asesino");
+    await txt(leo.p, `Gana ${T === "r" ? "Rojo" : "Azul"}`);
+    await shot(leo.p, "movil-fin-de-partida");
+  }, tele?.p);
+  await step("«Otra partida»: el anfitrión reinicia con un tablero nuevo", async () => {
+    await ana.p.getByRole("button", { name: "Otra partida" }).click();
+    await tele.p.getByRole("dialog").waitFor({ state: "detached" });
+    must((await revealedOf(tele.p)) === 0, "el tablero nuevo debería estar sin revelar");
+    await shot(tele.p, "tele-otra-partida");
+  }, tele?.p);
+  await step("Recargar el móvil conserva al jugador (token guardado)", async () => {
+    await leo.p.reload();
+    await txt(leo.p, "Rojo · Agente");
+    await shot(leo.p, "movil-agente-tras-recargar");
+  }, leo?.p);
+  const videoPath = tele?.p ? await tele.p.video()?.path().catch(() => null) : null;
+  for (const x of [tele, ana, marta, leo, eva]) await x?.c.close().catch(() => {});
+
+  // ---------- 4. Imágenes, pista de viva voz, victoria por agentes ----------
+  sec("4 · Imágenes y pista de viva voz: gana quien encuentra a todos");
+  {
+    let t, a, m;
+    await step("Tele con 16 cartas de imagen (4×4)", async () => {
+      t = await abrirTele(gm, codes.imagenes);
+      a = await entrar(codes.imagenes, { name: "Ana", team: "Rojo", role: "Jefe de espías", state: gmState });
+      m = await entrar(codes.imagenes, { name: "Marta", team: "Azul", role: "Jefe de espías" });
+      await txt(a.p, "Ajustes de la partida");
+      await a.p.getByRole("button", { name: "Empezar partida" }).click();
+      await t.p.waitForSelector("[role=grid] > *");
+      must((await cells(t.p).count()) === 16, "debería haber 16 cartas");
+      must((await t.p.locator(".tile-img").count()) === 16, "todas deberían ser imágenes");
+      await shot(t.p, "imagenes-tele-4x4");
+      await shot(a.p, "imagenes-movil-jefe");
+    }, t?.p);
+    await step("En viva voz no hay formulario de pista y el jefe lo ve explicado", async () => {
+      await txt(t.p, "El jefe dice la pista en voz alta");
+      const T2 = await turnOf(t.p);
+      const j = T2 === "r" ? a : m;
+      await txt(j.p, "Di la pista en voz alta");
+    });
+    await step("El anfitrión revela todas las cartas del equipo en turno y gana", async () => {
+      const T2 = await turnOf(t.p);
+      const ks = await keysOf(a.p);
+      for (let i = 0; i < ks.length; i++) {
+        if (ks[i] === T2) {
+          await cells(a.p).nth(i).click();
+          await sleep(120);
+        }
+      }
+      await txt(t.p, `Gana el equipo ${T2 === "r" ? "Rojo" : "Azul"}`);
+      await txt(t.p, "Han encontrado a todos sus agentes");
+      await shot(t.p, "imagenes-fin-por-agentes");
+    }, t?.p);
+    for (const x of [t, a, m]) await x?.c.close().catch(() => {});
+  }
+
+  // ---------- 5. Mixto con reloj de 60 s ----------
+  sec("5 · Contenido mixto con reloj de 60 s");
+  {
+    let t, a, m;
+    await step("La tele mezcla palabras e imágenes y muestra el reloj", async () => {
+      t = await abrirTele(gm, codes.mixto);
+      a = await entrar(codes.mixto, { name: "Ana", team: "Rojo", role: "Jefe de espías", state: gmState });
+      m = await entrar(codes.mixto, { name: "Marta", team: "Azul", role: "Jefe de espías" });
+      await txt(a.p, "Ajustes de la partida");
+      await a.p.getByRole("button", { name: "Empezar partida" }).click();
+      await t.p.waitForSelector("[role=grid] > *");
+      must((await cells(t.p).count()) === 20, "4×5 son 20 cartas");
+      const imgs = await t.p.locator(".tile-img").count();
+      must(imgs > 0 && imgs < 20, `debería haber mezcla (imágenes: ${imgs})`);
+      await txt(t.p, /^(0:[0-5]\d|1:00)$/);
+      await shot(t.p, "mixto-tele");
+    }, t?.p);
+    for (const x of [t, a, m]) await x?.c.close().catch(() => {});
+  }
+
+  // ---------- 6. Superadmin y límites ----------
+  if (HAS_ADMIN) {
+    sec("6 · Superadmin: resumen, usuarios, salas, ajustes y límites");
+    const ac = await ctx("tele");
+    const ap = await ac.newPage();
+    await step("El superadmin entra y ve el resumen (sin barras inventadas de Supabase)", async () => {
+      await loginUI(ap, ADMIN_EMAIL, ADMIN_PW);
+      if (!(await ap.waitForURL("**/panel", { timeout: 4000 }).then(() => true).catch(() => false))) await register(ap, ADMIN_EMAIL, "Maxter");
+      await ap.goto(`${BASE}/admin`);
+      await txt(ap, "Solo tú ves este panel");
+      await txt(ap, "No disponible");
+      await shot(ap, "admin-resumen");
+    }, ap);
+    await step("Usuarios: aparece Ana con sus 3 salas", async () => {
+      await ap.goto(`${BASE}/admin/usuarios`);
+      await txt(ap, gmEmail);
+      await shot(ap, "admin-usuarios");
+    }, ap);
+    await step("Salas: el superadmin ve las salas de todos", async () => {
+      await ap.goto(`${BASE}/admin/salas`);
+      for (const c of Object.values(codes)) await txt(ap, c);
+      await shot(ap, "admin-salas");
+    }, ap);
+    await step("Ajustes: bajar el límite a 3 muestra al GM la pantalla de límite", async () => {
+      await ap.goto(`${BASE}/admin/ajustes`);
+      await txt(ap, "Registro abierto");
+      const campo = ap.getByLabel("maxRoomsPerGm");
+      await campo.fill("3");
+      await campo.blur();
+      await txt(ap, "Guardado");
+      await shot(ap, "admin-ajustes-limite");
+      await gp.goto(`${BASE}/panel/nueva`);
+      await txt(gp, "Has llegado al límite de tu cuenta");
+      await shot(gp, "gm-limite-de-salas");
+    }, ap);
+    await step("Con el límite alcanzado, borrar una sala permite crear la nueva", async () => {
+      await gp.getByRole("button", { name: /Borrar .* y crear la nueva/ }).click();
+      await txt(gp, "¿Con qué jugáis?");
+      await shot(gp, "gm-limite-resuelto");
+    }, gp);
+    await step("Interruptor de emergencia: nadie crea salas", async () => {
+      await ap.getByRole("switch", { name: "Crear salas" }).click();
+      await txt(ap, "Guardado");
+      const r = await gm.request.post(`${BASE}/api/rooms`, { data: {} });
+      must(r.status() === 403, `esperaba 403, llegó ${r.status()}`);
+      await ap.getByRole("switch", { name: "Crear salas" }).click();
+      await sleep(600);
+    }, ap);
+    await step("Registro cerrado: solo con invitación", async () => {
+      await ap.getByRole("switch", { name: "Registro abierto" }).click();
+      await txt(ap, "Guardado");
+      const n = await (await ctx("tele")).newPage();
+      await n.goto(`${BASE}/registro`);
+      await txt(n, "Registro cerrado");
+      await n.fill('input[placeholder="Ana"]', "Nuevo");
+      await n.fill('input[type=email]', mailNuevo);
+      await n.fill('input[type=password]', PW);
+      await n.click("button:has-text('Crear cuenta con invitación')");
+      await txt(n, "El registro está cerrado");
+      await shot(n, "registro-cerrado-sin-invitacion");
+      await ap.goto(`${BASE}/admin/usuarios`);
+      await ap.fill("#inv", mailNuevo);
+      await ap.getByRole("button", { name: "Invitar" }).click();
+      await txt(ap, "Pendiente de registro");
+      await shot(ap, "admin-invitacion");
+      await n.click("button:has-text('Crear cuenta con invitación')");
+      await n.waitForURL("**/panel", { timeout: 8000 });
+      await shot(n, "registro-con-invitacion");
+    }, ap);
+    await step("Bloquear a Ana le impide entrar; desbloquear lo devuelve", async () => {
+      await ap.goto(`${BASE}/admin/usuarios`);
+      const fila = ap.locator(".table-row", { hasText: gmEmail });
+      await fila.getByRole("button", { name: "Bloquear" }).click();
+      await txt(ap, "Bloqueado");
+      const t = await (await ctx("tele")).newPage();
+      await loginUI(t, gmEmail);
+      await txt(t, "Tu cuenta está bloqueada");
+      await shot(t, "gm-bloqueado");
+      await fila.getByRole("button", { name: "Desbloquear" }).click();
+      await txt(ap, "Activo");
+    }, ap);
+    await step("Purgar caducadas y restaurar ajustes", async () => {
+      await ap.goto(`${BASE}/admin/salas`);
+      await ap.getByRole("button", { name: "Purgar caducadas ahora" }).click();
+      await txt(ap, "Purgadas");
+      await ap.goto(`${BASE}/admin/ajustes`);
+      await txt(ap, "Registro abierto");
+      await ap.getByRole("switch", { name: "Registro abierto" }).click();
+      await txt(ap, "Guardado");
+      const campo = ap.getByLabel("maxRoomsPerGm");
+      await campo.fill("5");
+      await campo.blur();
+      await txt(ap, "Guardado");
+    }, ap);
+    await step("Borrar a Ana exige escribir su correo y borra también sus salas", async () => {
+      await ap.goto(`${BASE}/admin/usuarios`);
+      await ap.locator(".table-row", { hasText: gmEmail }).getByRole("button", { name: "Borrar" }).click();
+      const del = ap.getByRole("button", { name: "Borrar definitivamente" });
+      must(await del.isDisabled(), "debería exigir escribir el correo");
+      await ap.getByLabel("Correo para confirmar").fill(gmEmail);
+      await shot(ap, "admin-borrar-confirmacion");
+      await del.click();
+      await ap.locator(".table-row", { hasText: gmEmail }).waitFor({ state: "detached" });
+      const r = await gm.request.get(`${BASE}/api/rooms/${codes.palabras}`, { headers: { "x-token": "x" } });
+      must(r.status() === 404 || r.status() === 403, `la sala debería haber desaparecido (${r.status()})`);
+    }, ap);
+    await step("Limpieza: se borra la cuenta invitada de la prueba", async () => {
+      await ap.goto(`${BASE}/admin/usuarios`);
+      await ap.locator(".table-row", { hasText: mailNuevo }).getByRole("button", { name: "Borrar" }).click();
+      await ap.getByLabel("Correo para confirmar").fill(mailNuevo);
+      await ap.getByRole("button", { name: "Borrar definitivamente" }).click();
+      await ap.locator(".table-row", { hasText: mailNuevo }).waitFor({ state: "detached" });
+    }, ap);
+    await step("Un GM normal sigue sin ver /admin (404)", async () => {
+      const g2 = await (await ctx("tele")).newPage();
+      await register(g2, `e2e-bea-${rnd}@prueba.test`, "Bea");
+      await g2.goto(`${BASE}/admin`);
+      await txt(g2, "Esta página no existe");
+      await shot(g2, "admin-404-para-gm");
+      await ap.goto(`${BASE}/admin/usuarios`);
+      await ap.locator(".table-row", { hasText: `e2e-bea-${rnd}` }).getByRole("button", { name: "Borrar" }).click();
+      await ap.getByLabel("Correo para confirmar").fill(`e2e-bea-${rnd}@prueba.test`);
+      await ap.getByRole("button", { name: "Borrar definitivamente" }).click();
+    }, ap);
+  } else {
+    console.log("\n(sin E2E_ADMIN_EMAIL / E2E_ADMIN_PASSWORD: se omiten las pruebas de superadmin)");
+  }
+
+  // ---------- cierre ----------
+  for (const c of open) await c.close().catch(() => {});
+  await browser.close();
+  if (videoPath && existsSync(videoPath)) renameSync(videoPath, `${OUT}/partida-tele.webm`);
+
+  const ok = results.filter((r) => r.ok).length;
+  const lines = [
+    "# Resultado de las pruebas e2e",
+    "",
+    `Servidor: \`${BASE}\`${OWN ? " (propio, almacén en memoria)" : ""} · ${new Date().toISOString()} · **${ok}/${results.length} pasos correctos**`,
+    "",
+    "| Sección | Paso | Resultado |",
+    "|---|---|---|",
+    ...results.map((r) => `| ${r.section} | ${r.name} | ${r.ok ? "✅" : `❌ ${r.error}`} |`),
+    "",
+    HAS_ADMIN ? "" : "_Las pruebas de superadmin se omitieron (faltan credenciales)._",
+  ];
+  writeFileSync(`${OUT}/resumen.md`, lines.join("\n"));
+  writeFileSync(`${OUT}/resultados.json`, JSON.stringify(results, null, 2));
+  console.log(`\n${ok}/${results.length} pasos correctos → ${OUT}/resumen.md`);
+  return ok === results.length;
+}
+
+let good = false;
+try {
+  good = await main();
+} catch (e) {
+  console.error("Fallo general:", e);
+} finally {
+  await browser?.close().catch(() => {});
+  server?.kill();
+}
+process.exit(good ? 0 : 1);

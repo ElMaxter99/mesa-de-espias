@@ -16,7 +16,8 @@
     "scan:secrets": "node scripts/scan-secrets.mjs",
     "contenido:build": "node scripts/build-palabras.mjs",
     "db:migrate": "node scripts/db-migrate.mjs",
-    "db:status": "node scripts/db-migrate.mjs --status"
+    "db:status": "node scripts/db-migrate.mjs --status",
+    "e2e": "node scripts/e2e.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
@@ -32,6 +33,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "pg": "^8.23.1",
+    "playwright": "1.63.0",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.0",
     "vitest": "^4.0.0"

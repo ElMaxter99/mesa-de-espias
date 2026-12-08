@@ -15,9 +15,27 @@ Navegador (tele / móvil / panel) ──fetch──▶ Next.js /api/*  ──▶
 | Qué | Cómo | Evidencia |
 |---|---|---|
 | Reglas, cuentas, límites, regla de anfitrión | Vitest (51 tests) | `npm test` |
+| Flujo completo en navegador | `npm run e2e` (49 pasos) | [e2e/resumen.md](../evidencias/e2e/resumen.md) |
 | API completa con sesiones y permisos | `scripts/prueba-http.mjs` contra `next start` (build de producción, 26 comprobaciones) | [prueba-http.txt](../evidencias/prueba-http.txt) |
 | Interfaz | `scripts/prueba-navegador.mjs` (Chromium real): registro, asistente, sala creada, tele, panel, admin | capturas `docs/evidencias/*.png` |
 | Migraciones | `npm run db:migrate` contra PostgreSQL 16.15 local, base vacía, repetido | [db-migrate.txt](../evidencias/db-migrate.txt) |
+
+## E2E completo (`npm run e2e`)
+
+`scripts/e2e.mjs` usa Playwright con varios contextos a la vez: una **tele** (1280×800) y varios **móviles** (390×844) además del navegador del Game Master y del superadmin. Arranca su propio servidor (`next start`, almacén en memoria) y deja capturas, un vídeo de la tele, `resumen.md` y `resultados.json` en `docs/evidencias/e2e/`. Última ejecución: **49/49 pasos** → [resumen.md](../evidencias/e2e/resumen.md) · [vídeo de la tele](../evidencias/e2e/partida-tele.webm).
+
+| Área | Qué comprueba |
+|---|---|
+| Público | inicio con la Lupa, código de 4 letras, sala inexistente, tele sin vincular, `/panel` sin sesión, `/admin` 404, acceso erróneo, clave corta, inicio en móvil, sin errores de JS |
+| Game Master | alta, panel vacío, asistente de 3 pasos, crear 3 salas (palabras · imágenes · mixto; 5×5 · 4×4 · 4×5; pista escrita y de viva voz; reloj 90 s · sin reloj · 60 s), «Mis salas» |
+| Partida por equipos | tele + 4 móviles (2 jefes, 2 agentes); el GM es anfitrión; sin jefe azul no se empieza; segundo jefe rojo rechazado; la clave solo la ven los jefes (tele y agentes: 0 colores); reloj; pista en tablero rechazada; pista escrita; agentes sin cartas pulsables; revelar carta propia; neutra pasa turno; deshacer; pasar turno; asesino → fin; «Otra partida»; recargar conserva al jugador |
+| Imágenes + viva voz | 16 cartas de imagen, texto de viva voz, victoria al encontrar a todos los agentes |
+| Mixto + reloj | mezcla de palabras e imágenes y cuenta atrás de 60 s |
+| Superadmin | resumen (honesto sobre Supabase), usuarios, salas, ajustes, límite por GM y pantalla de límite, interruptor «Crear salas», registro cerrado + invitación, bloqueo/desbloqueo, purga, borrado con confirmación de correo en cascada, `/admin` 404 para un GM |
+
+Contra tu propio servidor (p. ej. con Supabase): `E2E_BASE=http://localhost:3000 E2E_ADMIN_EMAIL=… E2E_ADMIN_PASSWORD=… npm run e2e` (primera vez: `npx playwright install chromium`). Crea cuentas `e2e-…@prueba.test` y las borra al final; sin credenciales de superadmin se omite esa sección y quedarían cuentas de prueba que borrar a mano.
+
+**Fuera de alcance / no cubierto por el e2e:** el modo **cooperativo** no existe todavía en la app (no hay nada que probar); la caducidad del reloj en vivo (se cubre con Vitest, esperar 60 s por turno haría el e2e lento); Realtime; varios navegadores distintos de Chromium; móviles físicos; y la ejecución contra Supabase real, que debe lanzar Maxter con el comando de arriba.
 
 ## Mocks y límites declarados
 

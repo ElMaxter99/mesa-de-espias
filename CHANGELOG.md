@@ -1,5 +1,8 @@
 # Cambios
 
+## Pruebas e2e
+- `npm run e2e`: recorrido completo con Playwright (tele + móviles + panel + admin), 49 pasos, con capturas, vídeo y resumen en `docs/evidencias/e2e/`.
+
 ## V0.2 (borrador)
 - Inicio visual con el Comandante Lupa; acceso y registro de Game Masters; panel «Mis salas»; asistente de creación en 3 pasos; panel de superadmin (resumen, usuarios, salas, ajustes). Diseño: `design/canvas/` (V-01…V-12).
 - Solo una cuenta puede crear salas (5 activas por GM por defecto, configurable). El anfitrión es el dueño de la sala. Sin cuenta se puede jugar.
