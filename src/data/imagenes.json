@@ -1,122 +1,1352 @@
 [
  {
   "id": "001",
-  "caption": "huevo con gafas de sol"
+  "caption": "huevo con gafas de sol",
+  "tags": [
+   "huevo",
+   "gafas",
+   "verano"
+  ]
  },
  {
   "id": "002",
-  "caption": "paraguas hecho de hojas"
+  "caption": "paraguas hecho de hojas",
+  "tags": [
+   "paraguas",
+   "hojas",
+   "lluvia"
+  ]
  },
  {
   "id": "003",
-  "caption": "reloj de arena con un pez"
+  "caption": "reloj de arena con un pez dentro",
+  "tags": [
+   "tiempo",
+   "pez",
+   "arena"
+  ]
  },
  {
   "id": "004",
-  "caption": "pez en bicicleta"
+  "caption": "pez en bicicleta",
+  "tags": [
+   "pez",
+   "bicicleta",
+   "deporte"
+  ]
  },
  {
   "id": "005",
-  "caption": "casa con forma de zapato"
+  "caption": "casa con forma de zapato",
+  "tags": [
+   "casa",
+   "zapato",
+   "refugio"
+  ]
  },
  {
   "id": "006",
-  "caption": "luna con bufanda"
+  "caption": "luna con bufanda",
+  "tags": [
+   "luna",
+   "bufanda",
+   "frío"
+  ]
  },
  {
   "id": "007",
-  "caption": "llave con alas de mariposa"
+  "caption": "llave con alas de mariposa",
+  "tags": [
+   "llave",
+   "mariposa",
+   "vuelo"
+  ]
  },
  {
   "id": "008",
-  "caption": "gato astronauta"
+  "caption": "gato con casco de astronauta",
+  "tags": [
+   "gato",
+   "espacio",
+   "casco"
+  ]
  },
  {
   "id": "009",
-  "caption": "pan con alas"
+  "caption": "pan con alas",
+  "tags": [
+   "pan",
+   "alas",
+   "vuelo"
+  ]
  },
  {
   "id": "010",
-  "caption": "faro que sirve té"
+  "caption": "faro que sirve té",
+  "tags": [
+   "faro",
+   "té",
+   "costa"
+  ]
  },
  {
   "id": "011",
-  "caption": "escalera a una nube"
+  "caption": "escalera que sube a una nube",
+  "tags": [
+   "escalera",
+   "nube",
+   "altura"
+  ]
  },
  {
   "id": "012",
-  "caption": "tren con concha de caracol"
+  "caption": "tren con concha de caracol",
+  "tags": [
+   "tren",
+   "caracol",
+   "viaje"
+  ]
  },
  {
   "id": "013",
-  "caption": "nube que llueve hacia arriba"
+  "caption": "nube que llueve hacia arriba",
+  "tags": [
+   "nube",
+   "lluvia",
+   "gravedad"
+  ]
  },
  {
   "id": "014",
-  "caption": "ojo en una cerradura"
+  "caption": "ojo en una cerradura",
+  "tags": [
+   "ojo",
+   "cerradura",
+   "misterio"
+  ]
  },
  {
   "id": "015",
-  "caption": "barco de papel en una bañera"
+  "caption": "barco de papel en una bañera de mar",
+  "tags": [
+   "barco",
+   "bañera",
+   "mar"
+  ]
  },
  {
   "id": "016",
-  "caption": "mano con un árbol por dedos"
+  "caption": "mano con un árbol por dedos",
+  "tags": [
+   "mano",
+   "árbol",
+   "naturaleza"
+  ]
  },
  {
   "id": "017",
-  "caption": "tetera lámpara"
+  "caption": "tetera con pantalla de lámpara",
+  "tags": [
+   "tetera",
+   "lámpara",
+   "luz"
+  ]
  },
  {
   "id": "018",
-  "caption": "pájaro llave"
+  "caption": "pájaro con cuerpo de llave",
+  "tags": [
+   "pájaro",
+   "llave",
+   "vuelo"
+  ]
  },
  {
   "id": "019",
-  "caption": "sol dormido en una cama"
+  "caption": "sol dormido en una cama",
+  "tags": [
+   "sol",
+   "cama",
+   "sueño"
+  ]
  },
  {
   "id": "020",
-  "caption": "puente con teclas de piano"
+  "caption": "puente con teclas de piano",
+  "tags": [
+   "puente",
+   "piano",
+   "música"
+  ]
  },
  {
   "id": "021",
-  "caption": "paraguas de medusa"
+  "caption": "taza convertida en globo aerostático",
+  "tags": [
+   "taza",
+   "globo",
+   "aire"
+  ]
  },
  {
   "id": "022",
-  "caption": "zapato maceta"
+  "caption": "ballena que vuela entre nubes",
+  "tags": [
+   "ballena",
+   "nubes",
+   "vuelo"
+  ]
  },
  {
   "id": "023",
-  "caption": "reloj de sol con gafas"
+  "caption": "cactus con auriculares",
+  "tags": [
+   "cactus",
+   "auriculares",
+   "música"
+  ]
  },
  {
   "id": "024",
-  "caption": "pez globo con globos"
+  "caption": "tortuga con libros sobre el caparazón",
+  "tags": [
+   "tortuga",
+   "libros",
+   "lectura"
+  ]
  },
  {
   "id": "025",
-  "caption": "casa con patas"
+  "caption": "reloj despertador con alas",
+  "tags": [
+   "reloj",
+   "alas",
+   "tiempo"
+  ]
  },
  {
   "id": "026",
-  "caption": "sombrero de faro"
+  "caption": "sombrero de copa del que brotan flores",
+  "tags": [
+   "sombrero",
+   "flores",
+   "magia"
+  ]
  },
  {
   "id": "027",
-  "caption": "escalera de caracol de verdad"
+  "caption": "manzana con ventanas y puerta",
+  "tags": [
+   "manzana",
+   "casa",
+   "fruta"
+  ]
  },
  {
   "id": "028",
-  "caption": "mariposa de teclado"
+  "caption": "ballena convertida en isla con palmera",
+  "tags": [
+   "ballena",
+   "isla",
+   "palmera"
+  ]
  },
  {
   "id": "029",
-  "caption": "barco de cucharas"
+  "caption": "bicicleta con ruedas de cítricos",
+  "tags": [
+   "bicicleta",
+   "cítricos",
+   "ruedas"
+  ]
  },
  {
   "id": "030",
-  "caption": "nube con paraguas"
+  "caption": "telescopio apoyado sobre un tronco",
+  "tags": [
+   "telescopio",
+   "tronco",
+   "observación"
+  ]
+ },
+ {
+  "id": "031",
+  "caption": "vela que se derrite como una cascada",
+  "tags": [
+   "vela",
+   "cascada",
+   "roca"
+  ]
+ },
+ {
+  "id": "032",
+  "caption": "jirafa con bufanda",
+  "tags": [
+   "jirafa",
+   "bufanda",
+   "cuello"
+  ]
+ },
+ {
+  "id": "033",
+  "caption": "cámara fotográfica de la que brotan hojas",
+  "tags": [
+   "cámara",
+   "hojas",
+   "fotografía"
+  ]
+ },
+ {
+  "id": "034",
+  "caption": "barco de vela dentro de una pecera",
+  "tags": [
+   "barco",
+   "pecera",
+   "agua"
+  ]
+ },
+ {
+  "id": "035",
+  "caption": "erizo que lleva un molino de viento",
+  "tags": [
+   "erizo",
+   "molino",
+   "viento"
+  ]
+ },
+ {
+  "id": "036",
+  "caption": "silla sobre una isla flotante",
+  "tags": [
+   "silla",
+   "isla",
+   "altura"
+  ]
+ },
+ {
+  "id": "037",
+  "caption": "helado con anillos de planeta",
+  "tags": [
+   "helado",
+   "planeta",
+   "espacio"
+  ]
+ },
+ {
+  "id": "038",
+  "caption": "zorro dormido sobre un libro abierto",
+  "tags": [
+   "zorro",
+   "libro",
+   "sueño"
+  ]
+ },
+ {
+  "id": "039",
+  "caption": "tormenta encerrada en un tarro",
+  "tags": [
+   "tormenta",
+   "tarro",
+   "rayo"
+  ]
+ },
+ {
+  "id": "040",
+  "caption": "pulpo que escribe a máquina",
+  "tags": [
+   "pulpo",
+   "teclado",
+   "escritura"
+  ]
+ },
+ {
+  "id": "041",
+  "caption": "piña convertida en casa",
+  "tags": [
+   "piña",
+   "casa",
+   "fruta"
+  ]
+ },
+ {
+  "id": "042",
+  "caption": "gramófono con bocina de flor",
+  "tags": [
+   "gramófono",
+   "flor",
+   "música"
+  ]
+ },
+ {
+  "id": "043",
+  "caption": "pulpo dentro de una taza",
+  "tags": [
+   "pulpo",
+   "taza",
+   "café"
+  ]
+ },
+ {
+  "id": "044",
+  "caption": "bombilla con una planta dentro",
+  "tags": [
+   "bombilla",
+   "planta",
+   "luz"
+  ]
+ },
+ {
+  "id": "045",
+  "caption": "ciervo con faroles colgados de las astas",
+  "tags": [
+   "ciervo",
+   "faroles",
+   "bosque"
+  ]
+ },
+ {
+  "id": "046",
+  "caption": "barco de papel dentro de una botella",
+  "tags": [
+   "barco",
+   "botella",
+   "papel"
+  ]
+ },
+ {
+  "id": "047",
+  "caption": "hucha de cerdito con alas",
+  "tags": [
+   "cerdo",
+   "hucha",
+   "vuelo"
+  ]
+ },
+ {
+  "id": "048",
+  "caption": "volcán sobre una pila de libros",
+  "tags": [
+   "volcán",
+   "libros",
+   "lectura"
+  ]
+ },
+ {
+  "id": "049",
+  "caption": "pingüino con mochila de excursionista",
+  "tags": [
+   "pingüino",
+   "mochila",
+   "viaje"
+  ]
+ },
+ {
+  "id": "050",
+  "caption": "taza convertida en tambor",
+  "tags": [
+   "taza",
+   "tambor",
+   "música"
+  ]
+ },
+ {
+  "id": "051",
+  "caption": "cometa voladora con forma de pez",
+  "tags": [
+   "cometa",
+   "pez",
+   "viento"
+  ]
+ },
+ {
+  "id": "052",
+  "caption": "oso en bicicleta",
+  "tags": [
+   "oso",
+   "bicicleta",
+   "deporte"
+  ]
+ },
+ {
+  "id": "053",
+  "caption": "globo terráqueo dentro de una jaula",
+  "tags": [
+   "globo",
+   "jaula",
+   "mundo"
+  ]
+ },
+ {
+  "id": "054",
+  "caption": "taza con puerta y escalones",
+  "tags": [
+   "taza",
+   "puerta",
+   "casa"
+  ]
+ },
+ {
+  "id": "055",
+  "caption": "pirámide de cartas de naipes",
+  "tags": [
+   "cartas",
+   "pirámide",
+   "equilibrio"
+  ]
+ },
+ {
+  "id": "056",
+  "caption": "caracol con una casa como caparazón",
+  "tags": [
+   "caracol",
+   "casa",
+   "refugio"
+  ]
+ },
+ {
+  "id": "057",
+  "caption": "cesta suspendida de un paraguas",
+  "tags": [
+   "cesta",
+   "paraguas",
+   "vuelo"
+  ]
+ },
+ {
+  "id": "058",
+  "caption": "gato acurrucado en una taza",
+  "tags": [
+   "gato",
+   "taza",
+   "descanso"
+  ]
+ },
+ {
+  "id": "059",
+  "caption": "tren que sale de un libro abierto",
+  "tags": [
+   "tren",
+   "libro",
+   "viaje"
+  ]
+ },
+ {
+  "id": "060",
+  "caption": "brújula con aguja en forma de hojas",
+  "tags": [
+   "brújula",
+   "hojas",
+   "rumbo"
+  ]
+ },
+ {
+  "id": "061",
+  "caption": "pez dentro de una campana de cristal",
+  "tags": [
+   "pez",
+   "cristal",
+   "campana"
+  ]
+ },
+ {
+  "id": "062",
+  "caption": "árbol que crece dentro de una taza",
+  "tags": [
+   "árbol",
+   "taza",
+   "maceta"
+  ]
+ },
+ {
+  "id": "063",
+  "caption": "nube de palomitas sobre un envase",
+  "tags": [
+   "nube",
+   "palomitas",
+   "cine"
+  ]
+ },
+ {
+  "id": "064",
+  "caption": "serpiente enroscada en un timón",
+  "tags": [
+   "serpiente",
+   "timón",
+   "barco"
+  ]
+ },
+ {
+  "id": "065",
+  "caption": "guitarra con ramas y hojas",
+  "tags": [
+   "guitarra",
+   "hojas",
+   "música"
+  ]
+ },
+ {
+  "id": "066",
+  "caption": "castillo de arena con pala",
+  "tags": [
+   "castillo",
+   "arena",
+   "playa"
+  ]
+ },
+ {
+  "id": "067",
+  "caption": "erizo con gafas de aviador",
+  "tags": [
+   "erizo",
+   "gafas",
+   "aviación"
+  ]
+ },
+ {
+  "id": "068",
+  "caption": "tornado de hojas",
+  "tags": [
+   "tornado",
+   "hojas",
+   "viento"
+  ]
+ },
+ {
+  "id": "069",
+  "caption": "paraguas con tentáculos de medusa",
+  "tags": [
+   "paraguas",
+   "medusa",
+   "mar"
+  ]
+ },
+ {
+  "id": "070",
+  "caption": "búho con gafas de aviador y bufanda",
+  "tags": [
+   "búho",
+   "gafas",
+   "bufanda"
+  ]
+ },
+ {
+  "id": "071",
+  "caption": "concha marina abierta con perla",
+  "tags": [
+   "concha",
+   "perla",
+   "tesoro"
+  ]
+ },
+ {
+  "id": "072",
+  "caption": "cascada que atraviesa un arco de roca",
+  "tags": [
+   "cascada",
+   "arco",
+   "roca"
+  ]
+ },
+ {
+  "id": "073",
+  "caption": "pastel con un planeta orbitando encima",
+  "tags": [
+   "pastel",
+   "planeta",
+   "órbita"
+  ]
+ },
+ {
+  "id": "074",
+  "caption": "esfera armilar de anillos cruzados",
+  "tags": [
+   "esfera",
+   "anillos",
+   "astronomía"
+  ]
+ },
+ {
+  "id": "075",
+  "caption": "lobo que aúlla a una luna de queso",
+  "tags": [
+   "lobo",
+   "luna",
+   "queso"
+  ]
+ },
+ {
+  "id": "076",
+  "caption": "camaleón sobre un lápiz",
+  "tags": [
+   "camaleón",
+   "lápiz",
+   "dibujo"
+  ]
+ },
+ {
+  "id": "077",
+  "caption": "colador que recoge estrellas",
+  "tags": [
+   "colador",
+   "estrellas",
+   "cocina"
+  ]
+ },
+ {
+  "id": "078",
+  "caption": "tetera con manchas de vaca",
+  "tags": [
+   "tetera",
+   "vaca",
+   "leche"
+  ]
+ },
+ {
+  "id": "079",
+  "caption": "reloj de arena con un árbol dentro",
+  "tags": [
+   "reloj",
+   "árbol",
+   "tiempo"
+  ]
+ },
+ {
+  "id": "080",
+  "caption": "botella con un bosque de abetos",
+  "tags": [
+   "botella",
+   "bosque",
+   "abeto"
+  ]
+ },
+ {
+  "id": "081",
+  "caption": "elefante que riega una flor con la trompa",
+  "tags": [
+   "elefante",
+   "flor",
+   "agua"
+  ]
+ },
+ {
+  "id": "082",
+  "caption": "platillo volante que levanta un pez",
+  "tags": [
+   "platillo",
+   "pez",
+   "espacio"
+  ]
+ },
+ {
+  "id": "083",
+  "caption": "seta sobre un dado",
+  "tags": [
+   "seta",
+   "dado",
+   "juego"
+  ]
+ },
+ {
+  "id": "084",
+  "caption": "violín que echa ramas",
+  "tags": [
+   "violín",
+   "ramas",
+   "música"
+  ]
+ },
+ {
+  "id": "085",
+  "caption": "casa con patas de gallina",
+  "tags": [
+   "casa",
+   "patas",
+   "gallina"
+  ]
+ },
+ {
+  "id": "086",
+  "caption": "faro dentro de una bola de nieve",
+  "tags": [
+   "faro",
+   "nieve",
+   "cristal"
+  ]
+ },
+ {
+  "id": "087",
+  "caption": "cuervo que sostiene una llave",
+  "tags": [
+   "cuervo",
+   "llave",
+   "misterio"
+  ]
+ },
+ {
+  "id": "088",
+  "caption": "tijeras con alas",
+  "tags": [
+   "tijeras",
+   "alas",
+   "vuelo"
+  ]
+ },
+ {
+  "id": "089",
+  "caption": "tortuga que lleva un árbol frondoso",
+  "tags": [
+   "tortuga",
+   "árbol",
+   "caparazón"
+  ]
+ },
+ {
+  "id": "090",
+  "caption": "dirigible con forma de pez",
+  "tags": [
+   "pez",
+   "dirigible",
+   "aire"
+  ]
+ },
+ {
+  "id": "091",
+  "caption": "flor con un balón de fútbol por corola",
+  "tags": [
+   "flor",
+   "balón",
+   "fútbol"
+  ]
+ },
+ {
+  "id": "092",
+  "caption": "corona sobre una almohada",
+  "tags": [
+   "corona",
+   "almohada",
+   "realeza"
+  ]
+ },
+ {
+  "id": "093",
+  "caption": "imán que atrae hojas",
+  "tags": [
+   "imán",
+   "hojas",
+   "atracción"
+  ]
+ },
+ {
+  "id": "094",
+  "caption": "foca que equilibra la luna en el hocico",
+  "tags": [
+   "foca",
+   "luna",
+   "equilibrio"
+  ]
+ },
+ {
+  "id": "095",
+  "caption": "flor que crece de un yunque",
+  "tags": [
+   "flor",
+   "yunque",
+   "metal"
+  ]
+ },
+ {
+  "id": "096",
+  "caption": "sobre de carta con alas",
+  "tags": [
+   "sobre",
+   "alas",
+   "mensaje"
+  ]
+ },
+ {
+  "id": "097",
+  "caption": "pavo real con engranajes en la cola",
+  "tags": [
+   "pavo",
+   "engranajes",
+   "cola"
+  ]
+ },
+ {
+  "id": "098",
+  "caption": "cisne con sombrero de copa",
+  "tags": [
+   "cisne",
+   "sombrero",
+   "agua"
+  ]
+ },
+ {
+  "id": "099",
+  "caption": "bota de la que brotan flores",
+  "tags": [
+   "bota",
+   "flores",
+   "jardín"
+  ]
+ },
+ {
+  "id": "100",
+  "caption": "mapache leyendo un libro",
+  "tags": [
+   "mapache",
+   "libro",
+   "lectura"
+  ]
+ },
+ {
+  "id": "101",
+  "caption": "taza que navega con una vela",
+  "tags": [
+   "taza",
+   "vela",
+   "barco"
+  ]
+ },
+ {
+  "id": "102",
+  "caption": "reloj de arena con escalera de caracol",
+  "tags": [
+   "reloj",
+   "escalera",
+   "tiempo"
+  ]
+ },
+ {
+  "id": "103",
+  "caption": "cometa de rombo con una llave colgante",
+  "tags": [
+   "cometa",
+   "llave",
+   "viento"
+  ]
+ },
+ {
+  "id": "104",
+  "caption": "girasol con esfera de reloj sin números",
+  "tags": [
+   "girasol",
+   "reloj",
+   "tiempo"
+  ]
+ },
+ {
+  "id": "105",
+  "caption": "torre de ajedrez coronada por un árbol",
+  "tags": [
+   "torre",
+   "árbol",
+   "ajedrez"
+  ]
+ },
+ {
+  "id": "106",
+  "caption": "bañera convertida en isla con palmera",
+  "tags": [
+   "bañera",
+   "isla",
+   "palmera"
+  ]
+ },
+ {
+  "id": "107",
+  "caption": "sillón con alas",
+  "tags": [
+   "sillón",
+   "alas",
+   "vuelo"
+  ]
+ },
+ {
+  "id": "108",
+  "caption": "lobo con constelaciones en el pelaje",
+  "tags": [
+   "lobo",
+   "estrellas",
+   "noche"
+  ]
+ },
+ {
+  "id": "109",
+  "caption": "globo terráqueo sobre maletas apiladas",
+  "tags": [
+   "globo",
+   "maletas",
+   "viaje"
+  ]
+ },
+ {
+  "id": "110",
+  "caption": "castillo dentro de una nube de pensamiento",
+  "tags": [
+   "castillo",
+   "nube",
+   "imaginación"
+  ]
+ },
+ {
+  "id": "111",
+  "caption": "torre construida sobre una caracola",
+  "tags": [
+   "torre",
+   "caracola",
+   "mar"
+  ]
+ },
+ {
+  "id": "112",
+  "caption": "hormiga con paraguas de hoja",
+  "tags": [
+   "hormiga",
+   "hoja",
+   "paraguas"
+  ]
+ },
+ {
+  "id": "113",
+  "caption": "farol que contiene un pez",
+  "tags": [
+   "farol",
+   "pez",
+   "luz"
+  ]
+ },
+ {
+  "id": "114",
+  "caption": "botas de agua sobre un charco",
+  "tags": [
+   "botas",
+   "charco",
+   "lluvia"
+  ]
+ },
+ {
+  "id": "115",
+  "caption": "colmena convertida en casa entre hojas",
+  "tags": [
+   "colmena",
+   "casa",
+   "abejas"
+  ]
+ },
+ {
+  "id": "116",
+  "caption": "zanahoria despegando como un cohete",
+  "tags": [
+   "zanahoria",
+   "cohete",
+   "espacio"
+  ]
+ },
+ {
+  "id": "117",
+  "caption": "pato marinero con catalejo",
+  "tags": [
+   "pato",
+   "catalejo",
+   "mar"
+  ]
+ },
+ {
+  "id": "118",
+  "caption": "noria con cabinas hechas de libros",
+  "tags": [
+   "noria",
+   "libros",
+   "feria"
+  ]
+ },
+ {
+  "id": "119",
+  "caption": "reloj blando colgado de una rama",
+  "tags": [
+   "reloj",
+   "rama",
+   "tiempo"
+  ]
+ },
+ {
+  "id": "120",
+  "caption": "árbol con una nube por copa",
+  "tags": [
+   "árbol",
+   "nube",
+   "cielo"
+  ]
+ },
+ {
+  "id": "121",
+  "caption": "grulla de origami cubierta de estrellas",
+  "tags": [
+   "grulla",
+   "papel",
+   "estrellas"
+  ]
+ },
+ {
+  "id": "122",
+  "caption": "faro dentro de una concha abierta",
+  "tags": [
+   "faro",
+   "concha",
+   "mar"
+  ]
+ },
+ {
+  "id": "123",
+  "caption": "copa que contiene un paisaje montañoso",
+  "tags": [
+   "copa",
+   "montaña",
+   "paisaje"
+  ]
+ },
+ {
+  "id": "124",
+  "caption": "erizo sobre un monopatín",
+  "tags": [
+   "erizo",
+   "monopatín",
+   "deporte"
+  ]
+ },
+ {
+  "id": "125",
+  "caption": "paraguas estampado de copos de nieve",
+  "tags": [
+   "paraguas",
+   "nieve",
+   "invierno"
+  ]
+ },
+ {
+  "id": "126",
+  "caption": "tostadora con alas",
+  "tags": [
+   "tostadora",
+   "alas",
+   "desayuno"
+  ]
+ },
+ {
+  "id": "127",
+  "caption": "oso polar con bufanda",
+  "tags": [
+   "oso",
+   "bufanda",
+   "invierno"
+  ]
+ },
+ {
+  "id": "128",
+  "caption": "tiovivo con peces colgantes",
+  "tags": [
+   "tiovivo",
+   "peces",
+   "feria"
+  ]
+ },
+ {
+  "id": "129",
+  "caption": "calamar con sombrero de copa",
+  "tags": [
+   "calamar",
+   "sombrero",
+   "mar"
+  ]
+ },
+ {
+  "id": "130",
+  "caption": "flamenco sobre un monociclo",
+  "tags": [
+   "flamenco",
+   "monociclo",
+   "equilibrio"
+  ]
+ },
+ {
+  "id": "131",
+  "caption": "invernadero de cúpula lleno de plantas",
+  "tags": [
+   "invernadero",
+   "cúpula",
+   "jardín"
+  ]
+ },
+ {
+  "id": "132",
+  "caption": "piano de cola cubierto de enredaderas",
+  "tags": [
+   "piano",
+   "enredaderas",
+   "música"
+  ]
+ },
+ {
+  "id": "133",
+  "caption": "armadillo con libros sobre el lomo",
+  "tags": [
+   "armadillo",
+   "libros",
+   "lectura"
+  ]
+ },
+ {
+  "id": "134",
+  "caption": "faro que emerge de una taza",
+  "tags": [
+   "faro",
+   "taza",
+   "luz"
+  ]
+ },
+ {
+  "id": "135",
+  "caption": "pez con sombrero de copa y monóculo",
+  "tags": [
+   "pez",
+   "sombrero",
+   "monóculo"
+  ]
+ },
+ {
+  "id": "136",
+  "caption": "frasco con una galaxia en espiral",
+  "tags": [
+   "frasco",
+   "galaxia",
+   "espacio"
+  ]
+ },
+ {
+  "id": "137",
+  "caption": "tortuga con montañas por caparazón",
+  "tags": [
+   "tortuga",
+   "montañas",
+   "viaje"
+  ]
+ },
+ {
+  "id": "138",
+  "caption": "farol con una luciérnaga luminosa",
+  "tags": [
+   "farol",
+   "luciérnaga",
+   "luz"
+  ]
+ },
+ {
+  "id": "139",
+  "caption": "regadera decorada con luna y estrellas",
+  "tags": [
+   "regadera",
+   "luna",
+   "estrellas"
+  ]
+ },
+ {
+  "id": "140",
+  "caption": "pato de goma con corona",
+  "tags": [
+   "pato",
+   "corona",
+   "baño"
+  ]
+ },
+ {
+  "id": "141",
+  "caption": "molino de viento en una isla flotante",
+  "tags": [
+   "molino",
+   "isla",
+   "viento"
+  ]
+ },
+ {
+  "id": "142",
+  "caption": "pez encerrado en una jaula de pájaros",
+  "tags": [
+   "pez",
+   "jaula",
+   "libertad"
+  ]
+ },
+ {
+  "id": "143",
+  "caption": "bombilla con forma de medusa",
+  "tags": [
+   "bombilla",
+   "medusa",
+   "luz"
+  ]
+ },
+ {
+  "id": "144",
+  "caption": "maleta abierta que contiene montañas",
+  "tags": [
+   "maleta",
+   "montañas",
+   "viaje"
+  ]
+ },
+ {
+  "id": "145",
+  "caption": "nube que vierte estrellas en un tarro",
+  "tags": [
+   "nube",
+   "estrellas",
+   "tarro"
+  ]
+ },
+ {
+  "id": "146",
+  "caption": "molinillo de café con luna por manivela",
+  "tags": [
+   "molinillo",
+   "luna",
+   "café"
+  ]
+ },
+ {
+  "id": "147",
+  "caption": "cristales que brotan de un libro abierto",
+  "tags": [
+   "cristales",
+   "libro",
+   "minerales"
+  ]
+ },
+ {
+  "id": "148",
+  "caption": "erizo con flores en el lomo",
+  "tags": [
+   "erizo",
+   "flores",
+   "jardín"
+  ]
+ },
+ {
+  "id": "149",
+  "caption": "sombrero flotante con mástil y vela",
+  "tags": [
+   "sombrero",
+   "vela",
+   "barco"
+  ]
+ },
+ {
+  "id": "150",
+  "caption": "casa en un árbol con escalera",
+  "tags": [
+   "casa",
+   "árbol",
+   "escalera"
+  ]
  }
 ]
