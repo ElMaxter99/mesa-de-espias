@@ -1,0 +1,300 @@
+"use client";
+import Link from "next/link";
+import { use, useEffect, useState } from "react";
+import { Avatar } from "@/components/Avatar";
+import { Board, ErrorBox, LegalNote, Logo, Skeleton, TEAM_NAME, TEAM_VAR, colsOf } from "@/components/ui";
+import { actRoom, ApiError, clearToken, joinRoom, loadToken, saveToken } from "@/lib/client/api";
+import { useCountdown, useRoom } from "@/lib/client/useRoom";
+import { randomAvatar, type AvatarConfig } from "@/lib/avatar/config";
+import { L, O } from "@/lib/avatar/render";
+import { PACKS } from "@/lib/rules/content";
+import type { Config } from "@/lib/rules/types";
+import type { RoomView } from "@/lib/server/service";
+import type { Act } from "@/lib/server/schemas";
+
+export default function MandoPage({ params }: { params: Promise<{ code: string }> }) {
+  const code = use(params).code.toUpperCase();
+  const [token, setToken] = useState<string | null | undefined>(undefined);
+  useEffect(() => setToken(loadToken("mando", code)), [code]);
+  const { state, refresh } = useRoom(code, token ?? null);
+
+  if (token === undefined) return <main className="p-6"><Skeleton h={300} /></main>;
+  if (token === null) return <Join code={code} onJoined={(t) => { saveToken("mando", code, t); setToken(t); }} />;
+  if (state.status === "loading")
+    return <main className="grid gap-3 p-4" aria-busy="true" aria-label="Cargando"><Skeleton h={60} /><Skeleton h={320} /></main>;
+  if (state.status === "error") {
+    const lost = state.error.status === 403 || state.error.status === 404;
+    return (
+      <ErrorBox
+        message={state.error.message}
+        retrying={state.retrying}
+        action={lost ? <button className="btn btn-primary" onClick={() => { clearToken("mando", code); setToken(null); }}>Volver a entrar</button> : <Link className="btn" href="/">Inicio</Link>}
+      />
+    );
+  }
+  return <Controller code={code} token={token} view={state.view} skew={state.skew} refresh={refresh} />;
+}
+
+/* ---------- Entrar ---------- */
+function Join({ code, onJoined }: { code: string; onJoined: (token: string) => void }) {
+  const [name, setName] = useState("");
+  const [team, setTeam] = useState<"r" | "b">("r");
+  const [role, setRole] = useState<"jefe" | "jugador">("jugador");
+  const [avatar, setAvatar] = useState<AvatarConfig | null>(null);
+  const [custom, setCustom] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => setAvatar(randomAvatar("red")), []);
+  const teamKey: "red" | "blue" = team === "r" ? "red" : "blue";
+  const av = avatar ? { ...avatar, team: teamKey } : null;
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!av) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await joinRoom(code, { name: name.trim(), team, role, avatar: av });
+      onJoined(r.token);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo entrar.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <main className="mx-auto flex max-w-md flex-col gap-5 p-5">
+      <Logo size={24} />
+      <h1 className="display text-4xl">Sala {code}</h1>
+      <form onSubmit={submit} className="grid gap-5">
+        <div className="flex items-center gap-4">
+          {av && <Avatar config={av} view="face" size={96} label="Tu avatar" />}
+          <div className="grid gap-2">
+            <button type="button" className="btn" onClick={() => setAvatar(randomAvatar(teamKey))}>🎲 Barajar</button>
+            <button type="button" className="btn" aria-expanded={custom} onClick={() => setCustom((c) => !c)}>Personalizar</button>
+          </div>
+        </div>
+        {custom && av && <AvatarEditor value={av} onChange={setAvatar} />}
+
+        <div>
+          <label htmlFor="name" className="text-muted">Tu nombre</label>
+          <input id="name" className="input mt-1" maxLength={20} value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" required />
+        </div>
+
+        <fieldset>
+          <legend className="text-muted">Equipo</legend>
+          <div className="mt-1 grid grid-cols-2 gap-3">
+            {(["r", "b"] as const).map((t) => (
+              <button type="button" key={t} aria-pressed={team === t} onClick={() => setTeam(t)} className="btn"
+                style={{ background: team === t ? TEAM_VAR[t] : undefined, borderColor: TEAM_VAR[t], color: team === t ? "#fff" : undefined }}>
+                {TEAM_NAME[t]}
+              </button>
+            ))}
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="text-muted">Rol</legend>
+          <div className="mt-1 grid grid-cols-2 gap-3">
+            <button type="button" className="btn" aria-pressed={role === "jugador"} onClick={() => setRole("jugador")} style={{ background: role === "jugador" ? "var(--ink)" : undefined, color: role === "jugador" ? "var(--bg)" : undefined }}>Agente</button>
+            <button type="button" className="btn" aria-pressed={role === "jefe"} onClick={() => setRole("jefe")} style={{ background: role === "jefe" ? "var(--ink)" : undefined, color: role === "jefe" ? "var(--bg)" : undefined }}>Jefe de espías</button>
+          </div>
+          <p className="mt-2 text-sm text-muted">El jefe ve la clave en su móvil y da las pistas. Solo hay uno por equipo.</p>
+        </fieldset>
+
+        {error && <p role="alert" className="rounded-lg border border-red p-3 text-red">{error}</p>}
+        <button className="btn btn-primary" disabled={busy || !name.trim() || !av}>{busy ? "Entrando…" : "Entrar en la sala"}</button>
+      </form>
+      <LegalNote />
+    </main>
+  );
+}
+
+function AvatarEditor({ value, onChange }: { value: AvatarConfig; onChange: (a: AvatarConfig) => void }) {
+  const fields: (keyof typeof O & keyof AvatarConfig)[] = ["g", "skin", "hair", "hc", "fh", "gl", "hat", "acc", "ex"];
+  return (
+    <div className="card-panel grid gap-3">
+      {fields.map((f) => {
+        const opts = O[f] as (string | number)[];
+        return (
+          <div key={f}>
+            <p className="text-sm text-muted">{L[f]}</p>
+            <div className="mt-1 flex flex-wrap gap-2">
+              {opts.map((o) => (
+                <button type="button" key={String(o)} className="btn" style={{ minHeight: 40, padding: "0 12px", fontSize: 14 }}
+                  aria-pressed={value[f] === o}
+                  data-on={value[f] === o}
+                  onClick={() => onChange({ ...value, [f]: o, ...(f === "g" && o === "chica" ? { fh: "ninguno" } : {}) })}>
+                  {typeof o === "number" ? `#${o + 1}` : String(o)}{value[f] === o ? " ✓" : ""}
+                </button>
+              ))}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- Mando ---------- */
+type Run = (a: Act) => Promise<boolean>;
+
+function Controller({ code, token, view, skew, refresh }: { code: string; token: string; view: RoomView; skew: number; refresh: () => Promise<void> }) {
+  const [err, setErr] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const run: Run = async (a) => {
+    setPending(true);
+    setErr(null);
+    try {
+      await actRoom(code, token, a);
+      await refresh();
+      return true;
+    } catch (e) {
+      setErr(e instanceof ApiError ? e.message : "Algo ha fallado.");
+      await refresh();
+      return false;
+    } finally {
+      setPending(false);
+    }
+  };
+  if (view.you.kind !== "player") return null;
+  const me = view.you;
+  return (
+    <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 p-4">
+      <header className="flex items-center justify-between gap-3">
+        <span className="display text-2xl" style={{ color: TEAM_VAR[me.team] }}>
+          {TEAM_NAME[me.team]} · {me.role === "jefe" ? "Jefe" : "Agente"}
+        </span>
+        <span className="text-sm text-muted">Sala {code}</span>
+      </header>
+      {err && <p role="alert" className="rounded-lg border border-red p-3 text-red">{err}</p>}
+      {view.game.phase === "lobby" ? (
+        <MobileLobby view={view} run={run} pending={pending} />
+      ) : (
+        <MobilePlay view={view} skew={skew} run={run} pending={pending} />
+      )}
+      <LegalNote />
+    </main>
+  );
+}
+
+function MobileLobby({ view, run, pending }: { view: RoomView; run: Run; pending: boolean }) {
+  const me = view.you as Extract<RoomView["you"], { kind: "player" }>;
+  const cfg = view.game.config;
+  const set = (patch: Partial<Config>) => run({ type: "config", config: { ...cfg, ...patch } });
+  const jefe = (t: "r" | "b") => view.players.find((p) => p.team === t && p.role === "jefe");
+  const ready = !!jefe("r") && !!jefe("b");
+  return (
+    <>
+      <section className="card-panel">
+        <h2 className="display text-2xl">Jugadores ({view.players.length})</h2>
+        <ul className="mt-3 grid gap-2">
+          {view.players.map((p) => (
+            <li key={p.id} className="flex items-center gap-3">
+              <Avatar config={p.avatar} size={40} label={`Avatar de ${p.name}`} />
+              <span className="font-bold" style={{ color: TEAM_VAR[p.team] }}>{p.name}</span>
+              <span className="text-xs text-muted">{p.role === "jefe" ? "Jefe" : "Agente"}{p.host ? " · anfitrión" : ""}</span>
+              {me.host && p.id !== me.id && (
+                <button className="btn ml-auto" style={{ minHeight: 36, padding: "0 10px", fontSize: 13 }} disabled={pending}
+                  onClick={() => run({ type: "setRole", playerId: p.id, team: p.team, role: p.role === "jefe" ? "jugador" : "jefe" })}>
+                  {p.role === "jefe" ? "Quitar jefe" : "Hacer jefe"}
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {me.host ? (
+        <section className="card-panel grid gap-4">
+          <h2 className="display text-2xl">Ajustes de la partida</h2>
+          <Pick label="Tablero" value={cfg.size} opts={[["5x5", "5×5 (25)"], ["4x5", "4×5 (20)"], ["4x4", "4×4 (16)"]]} onPick={(v) => set({ size: v as Config["size"] })} />
+          <Pick label="Contenido" value={cfg.content} opts={[["words", "Palabras"], ["images", "Imágenes"], ["mixed", "Mixto"]]} onPick={(v) => set({ content: v as Config["content"] })} />
+          {cfg.content !== "images" && <Pick label="Pack de palabras" value={cfg.pack} opts={PACKS.map((p) => [p.id, p.name] as [string, string])} onPick={(v) => set({ pack: v })} />}
+          <Pick label="La pista" value={cfg.clueMode} opts={[["typed", "Se escribe en el móvil"], ["voice", "Se dice en voz alta"]]} onPick={(v) => set({ clueMode: v as Config["clueMode"] })} />
+          <Pick label="Reloj por turno" value={String(cfg.turnSeconds)} opts={[["0", "Sin reloj"], ["60", "60 s"], ["90", "90 s"], ["120", "120 s"]]} onPick={(v) => set({ turnSeconds: Number(v) as Config["turnSeconds"] })} />
+          {cfg.content !== "words" && <p className="text-sm text-muted">Las imágenes propias están en preparación: de momento se muestran como una descripción.</p>}
+          {!ready && <p className="text-sm text-muted" role="status">Falta un jefe de espías en {!jefe("r") ? "el equipo rojo" : "el equipo azul"}.</p>}
+          <button className="btn btn-primary" disabled={!ready || pending} onClick={() => run({ type: "start" })}>{pending ? "Un momento…" : "Empezar partida"}</button>
+        </section>
+      ) : (
+        <p className="pulse text-center text-muted" role="status">Esperando a que el anfitrión empiece la partida…</p>
+      )}
+    </>
+  );
+}
+
+function Pick({ label, value, opts, onPick }: { label: string; value: string; opts: [string, string][]; onPick: (v: string) => void }) {
+  return (
+    <fieldset>
+      <legend className="text-sm text-muted">{label}</legend>
+      <div className="mt-1 flex flex-wrap gap-2">
+        {opts.map(([v, t]) => (
+          <button key={v} type="button" className="btn" aria-pressed={value === v} onClick={() => onPick(v)}
+            style={{ minHeight: 40, padding: "0 14px", fontSize: 14, background: value === v ? "var(--ink)" : undefined, color: value === v ? "var(--bg)" : undefined }}>
+            {t}
+          </button>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
+
+function MobilePlay({ view, skew, run, pending }: { view: RoomView; skew: number; run: Run; pending: boolean }) {
+  const me = view.you as Extract<RoomView["you"], { kind: "player" }>;
+  const g = view.game;
+  const left = useCountdown(g.phase === "playing" ? g.turnEnd : null, skew);
+  const [word, setWord] = useState("");
+  const [n, setN] = useState(1);
+  const isJefe = me.role === "jefe";
+  const myTurn = g.turn === me.team;
+  const canDrive = me.host || (isJefe && myTurn);
+  const needClue = g.phase === "playing" && !g.clue;
+  const typed = g.config.clueMode === "typed";
+  const turnColor = TEAM_VAR[g.turn];
+
+  return (
+    <>
+      <div className="card-panel flex flex-wrap items-center gap-3" style={{ borderColor: g.over ? "var(--line)" : turnColor }} aria-live="polite">
+        {g.over ? (
+          <span className="display text-3xl" style={{ color: TEAM_VAR[g.over.win] }}>Gana {TEAM_NAME[g.over.win]}</span>
+        ) : (
+          <span className="display text-2xl" style={{ color: turnColor }}>Turno {TEAM_NAME[g.turn]}</span>
+        )}
+        {g.clue && <span className="text-lg font-bold">«{g.clue.word}» · {g.clue.n === 99 ? "∞" : g.clue.n}{g.guesses !== null && ` (${g.guesses})`}</span>}
+        {left !== null && <span className="display ml-auto text-2xl" style={{ color: left <= 10 ? "var(--red)" : undefined }}>{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span>}
+      </div>
+
+      {needClue && canDrive && typed && (
+        <form className="card-panel grid gap-3" onSubmit={async (e) => { e.preventDefault(); if (await run({ type: "giveClue", word: word.trim(), n })) setWord(""); }}>
+          <label htmlFor="clue" className="text-muted">Tu pista (una palabra) y cuántas cartas</label>
+          <input id="clue" className="input" value={word} maxLength={40} onChange={(e) => setWord(e.target.value)} autoComplete="off" required />
+          <div className="flex items-center gap-3">
+            <button type="button" className="btn" aria-label="Menos" onClick={() => setN((x) => Math.max(0, x - 1))}>−</button>
+            <span className="display w-14 text-center text-4xl" aria-live="polite">{n === 99 ? "∞" : n}</span>
+            <button type="button" className="btn" aria-label="Más" onClick={() => setN((x) => (x >= 9 ? 9 : x + 1))}>+</button>
+            <button type="button" className="btn" aria-pressed={n === 99} onClick={() => setN(n === 99 ? 1 : 99)}>Ilimitadas</button>
+          </div>
+          <button className="btn btn-primary" disabled={pending || !word.trim()}>Dar pista</button>
+        </form>
+      )}
+      {needClue && !canDrive && !g.over && <p className="pulse text-center text-muted" role="status">El jefe {TEAM_NAME[g.turn].toLowerCase()} prepara la pista…</p>}
+      {needClue && canDrive && !typed && (
+        <div className="card-panel grid gap-3">
+          <p>Di la pista en voz alta. Cuando los agentes elijan una carta, tócala aquí. Al terminar, pulsa «Pasar turno».</p>
+        </div>
+      )}
+
+      {isJefe && !g.over && <p className="text-sm text-muted">Ves la clave: el borde de color de cada carta es su identidad. No la enseñes.</p>}
+      <Board cards={g.cards} cols={colsOf(g.config.size)} showKey={isJefe} onPick={canDrive && !g.over && (g.clue || !typed) ? (i) => void run({ type: "reveal", index: i }) : undefined} disabled={pending} />
+
+      <div className="flex flex-wrap gap-3">
+        {canDrive && !g.over && <button className="btn" disabled={pending} onClick={() => run({ type: "pass" })}>Pasar turno</button>}
+        {me.host && g.canUndo && <button className="btn" disabled={pending} onClick={() => run({ type: "undo" })}>↶ Deshacer</button>}
+        {me.host && g.over && <button className="btn btn-primary" disabled={pending} onClick={() => run({ type: "restart" })}>Otra partida</button>}
+      </div>
+      <p className="text-sm text-muted">Quedan: <b style={{ color: "var(--red)" }}>{g.left.r}</b> rojos · <b style={{ color: "var(--blue)" }}>{g.left.b}</b> azules</p>
+    </>
+  );
+}
