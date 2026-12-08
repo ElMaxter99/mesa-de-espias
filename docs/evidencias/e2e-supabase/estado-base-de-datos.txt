@@ -1,0 +1,14 @@
+# Estado de Postgres tras el e2e (la prueba limpia sus datos; solo queda el superadmin)
+     email      |  rol  
+----------------+-------
+ root@casa.test | super
+(1 row)
+
+   relname    | inserciones | actualizaciones | borrados 
+--------------+-------------+-----------------+----------
+ accounts     |           4 |               2 |        2
+ app_settings |           1 |               5 |        0
+ invites      |           1 |               0 |        1
+ rooms        |           3 |              26 |        3
+(4 rows)
+
