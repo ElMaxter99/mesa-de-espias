@@ -1,7 +1,7 @@
 # Cambios
 
 ## Pendiente (hoja de ruta)
-- **Música y efectos de sonido**, como en Subasta Salvaje: para cuando acabe la lista de tareas actual. Irá con **diseño previo** en el lienzo y respetará una opción de **silenciar** en los ajustes. Sin empezar.
+- **Música y efectos de sonido** (V0.5): motor y reglas de «qué suena» hechos (`src/lib/audio`); diseño V-34 a V-36 en el lienzo **pendiente de aprobación**; los controles en pantalla se programan cuando se apruebe.
 - Más poses de los personajes (Carmín y Cobalto celebrando o decepcionados, Lupa con megáfono, etc.): una pose por personaje por ahora.
 - Modo avanzado con fotos del tablero físico: fase 2, gratuita, a decidir.
 
@@ -9,7 +9,12 @@
 - La tele muestra a **Carmín** (rojo) y **Cobalto** (azul) junto al marcador, al **Comandante Lupa** en la barra de turno, a la **Vecina Arena** 4 s al revelar una carta civil y a **La Sombra** al destapar al asesino; en el fin de partida por agentes sale el personaje del equipo ganador. Si una imagen no carga, se oculta y queda el texto. Solo presentación (`src/components/personajes.tsx`): ninguna regla nueva.
 - Las cartas reveladas muestran su insignia de equipo (● rojo, ▲ azul, ◼ civil, ✕ asesino), también en el móvil, para no depender solo del color.
 - Ilustraciones aportadas por el propietario (`public/personajes/*.webp`, fondo transparente). Los avatares de jugador siguen siendo los vectoriales actuales.
-- Diseño: `design/canvas/Personajes-V40…V42` (V-40 a V-42). Evidencias reales: `docs/evidencias/personajes/` (e2e de 79 pasos con comprobaciones nuevas de Arena, La Sombra y el personaje ganador).
+- Diseño: `design/canvas/Personajes-V40…V42` (V-40 a V-42). Evidencias reales: `docs/evidencias/personajes/` (e2e de 82 pasos con comprobaciones nuevas de Arena, La Sombra y el personaje ganador).
+
+## V0.5 · música y sonido (borrador)
+- Sonido sintetizado con Web Audio (sin archivos ni licencias): efectos para entrar/salir, pista, carta propia/neutral/rival, asesino, cambio de turno, cuenta atrás, victoria y derrota; música en la tele (sala de espera, partida, últimos 10 s, fin). Tele con sonido y música activados (tras «Activar sonido»); móvil en silencio hasta activarlo. Silencio, música y volumen siempre a mano; se recuerdan por dispositivo. Docs: `docs/sonido.md`.
+- Diseño: `design/canvas/` V-34 a V-36. Para V0.6: interruptor del GM para silenciar la tele (requiere migración).
+- e2e: 82 pasos (3 nuevos). Vitest: 116 tests. No verificado: cómo suena de verdad (sin audio en el contenedor).
 
 ## V0.4 · jugadores y arranque de la partida (borrador)
 - **Vincular la tele**: «Soy la tele» (`/tele`) muestra un QR y un código de 4 letras; el Game Master lo escanea con la cámara del móvil (o escribe el código en `/vincular`), elige su sala y la tele entra sola. Alternativa sin cuenta: escribir el código de la sala (solo da la vista pública). La vinculación es de un solo uso y caduca a los 10 minutos. Migraciones `20261209000000_pairings.sql` y `…000100_security_pairings.sql`.
