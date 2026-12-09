@@ -5,6 +5,8 @@
 ✓ caja-imagenes-empieza-azul: tocar casillas rompe el recuento y se avisa Debería haber 8 y 7 agentes, 4 civiles y 1 asesino. Revisa las casillas.
 ✓ caja-imagenes-empieza-rojo: lectura ✓ Recuento correcto · empieza el equipo rojo
 ✓ caja-imagenes-empieza-rojo: tocar casillas rompe el recuento y se avisa Debería haber 8 y 7 agentes, 4 civiles y 1 asesino. Revisa las casillas.
+✓ iphone-original-empieza-azul: lectura ✓ Recuento correcto · empieza el equipo azul
+✓ iphone-original-empieza-azul: tocar casillas rompe el recuento y se avisa Debería haber 8 y 7 agentes, 4 civiles y 1 asesino. Revisa las casillas.
 ✓ girada-sombra-madera-4x5: lectura ✓ Recuento correcto · empieza el equipo azul
 ✓ girada-sombra-madera-4x5: tocar casillas rompe el recuento y se avisa Debería haber 8 y 7 agentes, 4 civiles y 1 asesino. Revisa las casillas.
 ✓ mesa-oscura-inclinada-5x5: lectura ✓ Recuento correcto · empieza el equipo azul
@@ -16,4 +18,7 @@
 ✓ sessionStorage con la clave (20 casillas de la caja de imágenes) 
 ✓ cámara simulada: vista y disparador activos 
 ✓ disparo sobre un patrón sin carta → error con salida 
+✓ cámara con carta real: aviso «Carta encuadrada» en directo 
+✓ cámara con carta real: al disparar la lee (empieza azul, 4×5) leida
+✓ cámara con carta real: recuento correcto ✓ Recuento correcto · empieza el equipo azul
 ✓ sin errores de JS 

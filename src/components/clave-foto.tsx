@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { readKeyCard, rotateGrid, SIZES, type Cell, type KeyReading, type Size } from "@/lib/vision/keycard";
+import { readKeyCard, rotateGrid, SIZES, type Cell, type Img, type KeyReading, type Size } from "@/lib/vision/keycard";
 
 const COL: Record<Cell, string> = { r: "var(--red)", b: "var(--blue)", n: "var(--civil)", k: "#000" };
 const NAME: Record<Cell, string> = { r: "rojo", b: "azul", n: "civil", k: "asesino" };
@@ -20,7 +20,7 @@ function validOf(c: ReturnType<typeof countsOf>, size: Size | null) {
   return c.k === L.assassin && c.n === L.civil && c.r + c.b === L.starter + L.other && (c.r === L.starter || c.b === L.starter) && (c.r === L.other || c.b === L.other);
 }
 /** Foto → RGBA (máx. 1600 px) sin salir del móvil. */
-async function toImg(src: CanvasImageSource, w: number, h: number) {
+async function toImg(src: CanvasImageSource, w: number, h: number): Promise<Img> {
   const s = Math.min(1, 1600 / Math.max(w, h));
   const c = document.createElement("canvas");
   c.width = Math.round(w * s); c.height = Math.round(h * s);
@@ -84,12 +84,13 @@ export function ClaveFoto() {
     return () => window.clearInterval(t);
   }, [step, camOk]);
 
-  async function analyze(src: CanvasImageSource, w: number, h: number) {
+  /** Lee una foto ya volcada a píxeles. Importante: el fotograma de la cámara se copia ANTES de parar la cámara (al pararla, Safari de iPhone vacía el <video> y la lectura veía una imagen en blanco). */
+  async function analyze(img: Img) {
     stop();
     setStep("leyendo"); setProgress(10);
     await new Promise((r) => setTimeout(r, 30));
     try {
-      const img = await toImg(src, w, h); setProgress(45);
+      setProgress(45);
       await new Promise((r) => setTimeout(r, 30));
       const r: KeyReading = readKeyCard(img); setProgress(100);
       if (!r.corners.length) { setMsg(r.problems); setStep("error"); return; }
@@ -98,13 +99,16 @@ export function ClaveFoto() {
   }
   async function shoot() {
     const v = video.current;
-    if (v?.videoWidth) await analyze(v, v.videoWidth, v.videoHeight);
+    if (!v?.videoWidth) return;
+    const img = await toImg(v, v.videoWidth, v.videoHeight); // antes de stop()
+    await analyze(img);
   }
   async function fromFile(f: File | undefined) {
     if (!f) return;
     try {
-      const bmp = await createImageBitmap(f);
-      await analyze(bmp, bmp.width, bmp.height);
+      // imageOrientation "from-image": respeta el EXIF (las fotos de iPhone en vertical traen la orientación en los metadatos).
+      const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+      await analyze(await toImg(bmp, bmp.width, bmp.height));
     } catch { setMsg(["No se pudo abrir esa imagen."]); setStep("error"); }
   }
 

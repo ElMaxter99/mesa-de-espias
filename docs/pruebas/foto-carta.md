@@ -20,7 +20,7 @@ Código: `src/lib/vision/keycard.ts` (puro, sobre RGBA; sirve en navegador con `
 | Motor, sintéticas | 180 fotos 5×5/4×5/4×4 con giro, inclinación, luz, sombra, ruido y fondos oscuro/madera/blanco | ver `npm test` (umbral ≥ 95 %; fallos sobre todo con fondo madera) |
 | Sin carta | foto sin carta → `ok: false` con aviso | pasa |
 | Interfaz `/foto-clave` (V-37 a V-39) | `scripts/prueba-foto-clave.mjs`: Chromium real contra `next start`, subiendo las fotos reales y sintéticas por el selector de archivos, cámara simulada y sin cámara | 17/17, sin errores de JS: [resumen](../evidencias/foto-carta/ui/resumen.md) |
-| Cámara real de un móvil (permiso, enfoque, aviso «Carta encuadrada» en directo) | no probado: solo cámara simulada de Chromium | pendiente |
+| Cámara en directo de un iPhone (Safari, producción) | Maxter, 9-dic: la vista previa mostró «Carta encuadrada» ([captura](../evidencias/foto-carta/reales/iphone-safari-carta-encuadrada.png)) pero al disparar salió «No he encontrado la carta» (**fallo real**, causa abajo) | corregido; falta que Maxter lo repita en el iPhone |
 | Carta clásica 5×5 real y otras luces (bombilla, sombra fuerte) | no probado | pendiente |
 | Tablero de palabras/imágenes | no implementado | pendiente |
 
@@ -30,3 +30,8 @@ npm ci
 node --no-warnings scripts/probar-foto.mjs ~/fotos/carta1.jpg ~/fotos/carta2.jpg
 ```
 Imprime la cuadrícula en emojis, confianza y tiempo, y guarda `docs/evidencias/foto-carta/resultados.json`. Haz fotos variadas (luz de día y de bombilla, con sombra, girada, mesa oscura y clara) y dime qué falla; con la foto y la clave real puedo ajustar los umbrales de color.
+
+## Fallos reales de la primera prueba con un iPhone (9-dic) y su arreglo
+1. **Al disparar con la cámara salía «No he encontrado la carta»** aunque la vista previa decía «Carta encuadrada». Causa: `analyze()` paraba la cámara (`stop()`) **antes** de copiar el fotograma del `<video>`; al parar las pistas, Safari vacía el vídeo y la lectura veía una imagen sin carta. Arreglo: se copia el fotograma a píxeles antes de parar la cámara. Reproducido antes del arreglo con una cámara falsa de Chromium que emite el fotograma real del iPhone (`tests/fixtures/camara-iphone-empieza-azul.y4m`): «Carta encuadrada» sí, al disparar «no-carta»; después del arreglo lee la carta.
+2. **La foto original del iPhone** (carta pequeña, sobre madera y un tapete celeste, con EXIF de giro) se leía mal: el tapete (matiz ≈ 200°, s ≈ .3) contaba como «azul» y la app lo tomaba por la carta. Arreglo: el azul exige matiz 208–262° y s > .38 (el azul real es ≈ 225°, s .5–.6), y la carta se elige entre las manchas de color como la que tiene **rojo y azul a la vez**. Las fotos se abren respetando el EXIF (`imageOrientation: "from-image"`).
+Ambas son ahora pruebas de regresión (`tests/keycard.test.ts` y `scripts/prueba-foto-clave.mjs`, 22/22).

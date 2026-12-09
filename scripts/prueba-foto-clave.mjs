@@ -8,7 +8,7 @@ const BASE = process.env.BASE ?? "http://localhost:3055";
 const OUT = process.env.OUT ?? "docs/evidencias/foto-carta/ui";
 const DIR = "docs/evidencias/foto-carta/sinteticas";
 const REALES = "docs/evidencias/foto-carta/reales";
-const VERDAD_REAL = { "caja-imagenes-empieza-rojo": "bnbbrrbbbrnnrrnkbrrr", "caja-imagenes-empieza-azul": "rnbbrrrrrbbbnbbkrnbn" }; // 4×5 leído a ojo de la foto
+const VERDAD_REAL = { "caja-imagenes-empieza-rojo": "bnbbrrbbbrnnrrnkbrrr", "caja-imagenes-empieza-azul": "rnbbrrrrrbbbnbbkrnbn", "iphone-original-empieza-azul": "rbbbrrnbbbbrrnkrrbnn" }; // 4×5 leído a ojo de la foto
 const files = process.argv.length > 2 ? process.argv.slice(2) : [...readdirSync(REALES).filter((f) => f.endsWith(".jpg") && f in {} || f.replace(/\.jpg$/, "") in VERDAD_REAL).map((f) => `${REALES}/${f}`), ...readdirSync(DIR).filter((f) => f.endsWith(".png")).map((f) => `${DIR}/${f}`)];
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
@@ -66,6 +66,19 @@ ok("cámara simulada: vista y disparador activos", await p2.locator('button[aria
 await p2.waitForTimeout(500); await p2.screenshot({ path: `${OUT}/${String(i++).padStart(2, "0")}-captura-camara-simulada.png` });
 await p2.click('button[aria-label="Hacer foto"]'); await p2.waitForSelector("text=No he encontrado la carta"); ok("disparo sobre un patrón sin carta → error con salida", true);
 await b2.close();
+// Cámara con la carta REAL (fotograma de la cámara del iPhone de Maxter servido como cámara falsa de Chromium): vista previa → «Carta encuadrada» → disparar → debe leerla.
+const b3 = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--use-file-for-fake-video-capture=tests/fixtures/camara-iphone-empieza-azul.y4m"] });
+const c3 = await b3.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["camera"] });
+const p3 = await c3.newPage(); await p3.goto(`${BASE}/foto-clave`);
+await p3.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
+await p3.waitForSelector("text=Carta encuadrada", { timeout: 15000 }); ok("cámara con carta real: aviso «Carta encuadrada» en directo", true);
+await p3.screenshot({ path: `${OUT}/${String(i++).padStart(2, "0")}-camara-carta-real-encuadrada.png` });
+await p3.click('button[aria-label="Hacer foto"]');
+const res = await Promise.race([p3.waitForSelector("text=Revisa la clave", { timeout: 15000 }).then(() => "leida"), p3.waitForSelector("text=No he encontrado la carta", { timeout: 15000 }).then(() => "no-carta")]).catch(() => "nada");
+ok("cámara con carta real: al disparar la lee (empieza azul, 4×5)", res === "leida", res);
+if (res === "leida") { const t = await p3.locator("[aria-live=polite]").last().innerText(); ok("cámara con carta real: recuento correcto", t.includes("✓") && t.includes("azul"), t); }
+await p3.screenshot({ path: `${OUT}/${String(i++).padStart(2, "0")}-camara-carta-real-resultado.png` });
+await b3.close();
 ok("sin errores de JS", errs.length === 0, errs.join("|"));
 writeFileSync(`${OUT}/resumen.md`, "# Prueba real de /foto-clave\n\n" + log.join("\n") + "\n");
 await browser.close();
