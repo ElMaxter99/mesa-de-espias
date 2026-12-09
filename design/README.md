@@ -14,12 +14,16 @@ El diseño vive en el lienzo de claude.ai (un único lienzo, «Mesa de espías �
 | V0.4 · jugadores y arranque | `V24…V33` (inicio con tres entradas, «Soy la tele» y sus estados, vincular desde el móvil del GM, sala creada con QR, unirme, mi perfil, salir, panel de jugadores y flujo completo) | Aprobado | Maxter («diseño ok») | `src/app/tele/page.tsx`, `src/app/vincular/page.tsx`, `src/components/players.tsx`, `src/app/mando/[code]/page.tsx` |
 | V0.5 · fotos de la carta clave | `Foto-V37-Captura`, `Foto-V38-Confirmar`, `Foto-V39-Estados` (V-37 a V-39) | Aprobado | Maxter («diseño v37 a 39 ok») | `src/components/clave-foto.tsx`, `src/app/foto-clave/page.tsx` |
 | V0.5 · sonido | `Sonido-V34-Tele`, `Sonido-V35-Movil`, `Sonido-V36-Que-Suena` (V-34 a V-36) | Aprobado | Maxter («diseño sonido ok») | `src/components/SoundBar.tsx`, `src/lib/audio/*` |
+| V0.5 · personajes finales | `Personajes-V40-Reparto`, `Personajes-V41-Tele-Partida`, `Personajes-V42-Tele-Revelaciones`, `Personajes-V43-Fichas-Tele`, `Personajes-V44-Fichas-Grupos` (V-40 a V-44) | Aprobado | Maxter («diseños ok») | `src/components/personajes.tsx`, `src/components/ui.tsx`, `src/app/tele/[code]/page.tsx` |
 
 `canvas.json` es el índice del lienzo. Los tableros anteriores (sistema de diseño, modo digital) siguen en el lienzo de claude.ai.
 
 ## Desviaciones respecto al diseño aprobado
 
+- **V0.5 · V-43**: en la tele las tarjetas son anchas y bajas, así que la ficha pone el retrato en un cuadrado a la izquierda y la palabra a su lado (en el móvil, el retrato llena la tarjeta y la palabra va en una franja inferior, como en el diseño). Retratos: 4 rojos, 4 azules, 3 civiles y 3 de asesino (V-44 preveía 1 por grupo hasta tener más).
+
 - **V0.5 · sonido**: no se ha programado el interruptor del Game Master (queda para V0.6). V-34: la barra se queda fija abajo a la derecha de la tele; el botón «Activar sonido» va dentro de la propia barra (no en un aviso aparte). V-35: el ajuste vive solo como botón de altavoz en la cabecera del móvil (sin panel).
+- **V0.5 · V-41/V-42**: Lupa va dentro de la barra de turno (no en una columna aparte); la pista sigue en la barra. La Vecina Arena sale como aviso temporal (4 s) en la esquina inferior derecha, sobre el tablero, en vez de un panel a pantalla partida. Solo hay una pose por personaje (Carmín y Cobalto no «celebran» todavía): ganan con la imagen de su equipo.
 
 - **Cooperativo (resuelto en el lienzo)**: Maxter aceptó que la cara se elige sola (sin selector A⇄B) y que el asistente incluya «Pack de palabras»; V-13, V-15, V-19 y V-22 ya lo reflejan, así que no hay desviación.
 - **V0.4 · V-27**: el escaneo lo hace la cámara del móvil (el QR abre `/vincular?c=CÓDIGO`); no hay lector de QR dentro de la app. V-24: las tres entradas se apilan en la portada actual (Soy jugador y Soy la tele debajo del botón de crear sala). V-25: la tele no recuerda su última sala.

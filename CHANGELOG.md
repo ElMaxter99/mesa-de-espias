@@ -2,12 +2,19 @@
 
 ## Pendiente (hoja de ruta)
 - **Música y efectos de sonido** (V0.5): motor y reglas de «qué suena» hechos (`src/lib/audio`); diseño V-34 a V-36 en el lienzo **pendiente de aprobación**; los controles en pantalla se programan cuando se apruebe.
-- Personajes finales (avatares): a la espera de los ejemplos de Maxter.
+- Más poses de los personajes (Carmín y Cobalto celebrando o decepcionados, Lupa con megáfono, etc.): una pose por personaje por ahora.
 - Modo avanzado con fotos: la **lectura de la carta clave** ya tiene motor sin IA (ver V0.5); falta la interfaz (diseño V-37 a V-39 pendiente de aprobar) y probarlo con fotos reales. Leer el tablero de palabras sigue sin empezar.
 
 ## V0.5 · lectura de la carta clave desde una foto (borrador)
 - **Motor** `src/lib/vision/keycard.ts`: lee la cuadrícula (5×5, **4×5 de la caja de imágenes** o 4×4; rojo, azul, civil, asesino) de una foto, aunque la carta vaya girada, valida los recuentos de cada tamaño y deduce quién empieza. Sin IA ni servicios externos; todo en el móvil. Probado con **2 fotos reales** de la caja de imágenes (exactas) y 180 sintéticas. Detalle y guion de prueba: `docs/pruebas/foto-carta.md`, `scripts/probar-foto.mjs`.
 - **Interfaz `/foto-clave`** (diseño V-37 a V-39 aprobado): cámara con guía y aviso «Carta encuadrada», o elegir foto de la galería; pantalla para revisar (girar, dar la vuelta, tocar casillas, recuento); estados leyendo/error/permiso. La clave se guarda solo en el móvil; todavía no hay enlace desde el inicio ni sala que la use.
+
+
+## V0.5 · personajes finales (borrador)
+- La tele muestra a **Carmín** (rojo) y **Cobalto** (azul) junto al marcador, al **Comandante Lupa** en la barra de turno, a la **Vecina Arena** 4 s al revelar una carta civil y a **La Sombra** al destapar al asesino; en el fin de partida por agentes sale el personaje del equipo ganador. Si una imagen no carga, se oculta y queda el texto. Solo presentación (`src/components/personajes.tsx`): ninguna regla nueva.
+- Las cartas reveladas son **fichas de agente**: retrato del equipo sobre su color, insignia (● rojo, ▲ azul, ◼ civil, ✕ asesino) y la palabra. El retrato sale de la posición de la carta (mismo en la tele y en todos los móviles). Hay 4 retratos rojos, 4 azules, 3 civiles y 3 de asesino (`src/components/personajes.tsx`, `RETRATOS`, `public/personajes/fichas/`); para sumar más basta añadir rutas a la lista. Si falta una imagen, queda el color, la insignia y la palabra. Diseño V-43/V-44.
+- Ilustraciones aportadas por el propietario (`public/personajes/*.webp`, fondo transparente). Los avatares de jugador siguen siendo los vectoriales actuales.
+- Diseño: `design/canvas/Personajes-V40…V42` (V-40 a V-42). Evidencias reales: `docs/evidencias/personajes/` (e2e de 82 pasos con comprobaciones nuevas de Arena, La Sombra y el personaje ganador).
 
 ## V0.5 · música y sonido (borrador)
 - Sonido sintetizado con Web Audio (sin archivos ni licencias): efectos para entrar/salir, pista, carta propia/neutral/rival, asesino, cambio de turno, cuenta atrás, victoria y derrota; música en la tele (sala de espera, partida, últimos 10 s, fin). Tele con sonido y música activados (tras «Activar sonido»); móvil en silencio hasta activarlo. Silencio, música y volumen siempre a mano; se recuerdan por dispositivo. Docs: `docs/sonido.md`.
