@@ -1,0 +1,37 @@
+[
+  {
+    "foto": "caja-imagenes-empieza-rojo.jpg",
+    "ok": true,
+    "confianza": 1,
+    "empieza": "r",
+    "grid": "bnbbrrbbbrnnrrnkbrrr",
+    "recuentos": {
+      "r": 8,
+      "b": 7,
+      "n": 4,
+      "k": 1
+    },
+    "dudosas": [],
+    "problemas": [],
+    "ms": 348
+  },
+  {
+    "foto": "caja-imagenes-empieza-azul.jpg",
+    "ok": true,
+    "confianza": 0.947942546583851,
+    "empieza": "b",
+    "grid": "rnbbrrrrrbbbnbbkrnbn",
+    "recuentos": {
+      "r": 7,
+      "b": 8,
+      "n": 4,
+      "k": 1
+    },
+    "dudosas": [
+      0,
+      5
+    ],
+    "problemas": [],
+    "ms": 347
+  }
+]

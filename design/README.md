@@ -12,6 +12,7 @@ El diseño vive en el lienzo de claude.ai (un único lienzo, «Mesa de espías �
 | V0.2 · flujo de cuentas | `Flujo-Cuentas` | Aprobado | Maxter | — |
 | V0.3 · modo cooperativo | `Coop-V13…V22` (V-13 a V-22: asistente, tele, móvil del jefe y de quien adivina, sala, estados, flujo y reglas) | Aprobado | Maxter («Me gusta el modo cooperativo, ok diseño») | `src/components/coop.tsx`, `src/app/panel/nueva/page.tsx` |
 | V0.4 · jugadores y arranque | `V24…V33` (inicio con tres entradas, «Soy la tele» y sus estados, vincular desde el móvil del GM, sala creada con QR, unirme, mi perfil, salir, panel de jugadores y flujo completo) | Aprobado | Maxter («diseño ok») | `src/app/tele/page.tsx`, `src/app/vincular/page.tsx`, `src/components/players.tsx`, `src/app/mando/[code]/page.tsx` |
+| V0.5 · fotos de la carta clave | `Foto-V37-Captura`, `Foto-V38-Confirmar`, `Foto-V39-Estados` (V-37 a V-39) | Aprobado | Maxter («diseño v37 a 39 ok») | `src/components/clave-foto.tsx`, `src/app/foto-clave/page.tsx` |
 | V0.5 · sonido | `Sonido-V34-Tele`, `Sonido-V35-Movil`, `Sonido-V36-Que-Suena` (V-34 a V-36) | Aprobado | Maxter («diseño sonido ok») | `src/components/SoundBar.tsx`, `src/lib/audio/*` |
 | V0.5 · personajes finales | `Personajes-V40-Reparto`, `Personajes-V41-Tele-Partida`, `Personajes-V42-Tele-Revelaciones`, `Personajes-V43-Fichas-Tele`, `Personajes-V44-Fichas-Grupos` (V-40 a V-44) | Aprobado | Maxter («diseños ok») | `src/components/personajes.tsx`, `src/components/ui.tsx`, `src/app/tele/[code]/page.tsx` |
 
@@ -32,5 +33,7 @@ El diseño vive en el lienzo de claude.ai (un único lienzo, «Mesa de espías �
 - **Admin · Resumen**: el diseño mostraba barras de uso de Supabase (base de datos, tráfico, Realtime). La app no puede medirlo, así que la tarjeta dice honestamente «No disponible» y remite al panel de Supabase. Tampoco hay «Jugadores hoy» ni «Salas creadas (7 días)» (no se guardan históricos); se muestran Game Masters, salas activas y el límite por GM.
 - **Admin · Ajustes**: la caducidad se edita en horas con un campo numérico.
 - **Registro**: la nota legal enlaza a texto sencillo (no hay páginas legales todavía).
+- **V0.5 · V-38 (ajustes tras la foto real; aprobados por Maxter, «diseño ok», 9-dic)**: la maqueta muestra el tablero 4×5 de la caja de imágenes y añade la frase «la esquina crema marca el lado de arriba»; en el modo manual hay un selector de tamaño (5×5, 4×5, 4×4) no dibujado.
+- **V0.5 · V-37 a V-39**: «Cancelar» vuelve al inicio; «Usar esta clave» guarda la clave solo en este móvil (`sessionStorage`) porque aún no existe el modo con tablero físico que la consuma; en el error se ofrece «Introducir la clave a mano» con una cuadrícula civil que se corrige tocando. No hay enlace en el inicio hacia `/foto-clave` (el diseño no lo define): pendiente de decidir dónde entra.
 
 Si el código debe separarse del diseño, primero se corrige el lienzo y se avisa.

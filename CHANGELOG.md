@@ -3,7 +3,12 @@
 ## Pendiente (hoja de ruta)
 - **Música y efectos de sonido** (V0.5): motor y reglas de «qué suena» hechos (`src/lib/audio`); diseño V-34 a V-36 en el lienzo **pendiente de aprobación**; los controles en pantalla se programan cuando se apruebe.
 - Más poses de los personajes (Carmín y Cobalto celebrando o decepcionados, Lupa con megáfono, etc.): una pose por personaje por ahora.
-- Modo avanzado con fotos del tablero físico: fase 2, gratuita, a decidir.
+- Modo avanzado con fotos: la lectura de la carta clave ya tiene motor sin IA e interfaz `/foto-clave` (ver V0.5); falta probarla con la cámara real de un móvil, enlazarla desde el inicio y usar la clave en una sala. Leer el tablero de palabras sigue sin empezar.
+
+## V0.5 · lectura de la carta clave desde una foto (borrador)
+- **Motor** `src/lib/vision/keycard.ts`: lee la cuadrícula (5×5, **4×5 de la caja de imágenes** o 4×4; rojo, azul, civil, asesino) de una foto, aunque la carta vaya girada, valida los recuentos de cada tamaño y deduce quién empieza. Sin IA ni servicios externos; todo en el móvil. Probado con **2 fotos reales** de la caja de imágenes (exactas) y 180 sintéticas. Detalle y guion de prueba: `docs/pruebas/foto-carta.md`, `scripts/probar-foto.mjs`.
+- **Interfaz `/foto-clave`** (diseño V-37 a V-39 aprobado): cámara con guía y aviso «Carta encuadrada», o elegir foto de la galería; pantalla para revisar (girar, dar la vuelta, tocar casillas, recuento); estados leyendo/error/permiso. La clave se guarda solo en el móvil; todavía no hay enlace desde el inicio ni sala que la use.
+
 
 ## V0.5 · personajes finales (borrador)
 - La tele muestra a **Carmín** (rojo) y **Cobalto** (azul) junto al marcador, al **Comandante Lupa** en la barra de turno, a la **Vecina Arena** 4 s al revelar una carta civil y a **La Sombra** al destapar al asesino; en el fin de partida por agentes sale el personaje del equipo ganador. Si una imagen no carga, se oculta y queda el texto. Solo presentación (`src/components/personajes.tsx`): ninguna regla nueva.
