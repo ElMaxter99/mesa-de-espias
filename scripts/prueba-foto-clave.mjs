@@ -7,14 +7,17 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const BASE = process.env.BASE ?? "http://localhost:3055";
 const OUT = process.env.OUT ?? "docs/evidencias/foto-carta/ui";
 const DIR = "docs/evidencias/foto-carta/sinteticas";
-const files = process.argv.length > 2 ? process.argv.slice(2) : readdirSync(DIR).filter((f) => f.endsWith(".png")).map((f) => `${DIR}/${f}`);
+const REALES = "docs/evidencias/foto-carta/reales";
+const VERDAD_REAL = { "caja-imagenes-empieza-rojo": "bnbbrrbbbrnnrrnkbrrr", "caja-imagenes-empieza-azul": "rnbbrrrrrbbbnbbkrnbn" }; // 4×5 leído a ojo de la foto
+const files = process.argv.length > 2 ? process.argv.slice(2) : [...readdirSync(REALES).filter((f) => f.endsWith(".jpg") && f in {} || f.replace(/\.jpg$/, "") in VERDAD_REAL).map((f) => `${REALES}/${f}`), ...readdirSync(DIR).filter((f) => f.endsWith(".png")).map((f) => `${DIR}/${f}`)];
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
 const page = await ctx.newPage();
 const errs = []; page.on("pageerror", (e) => errs.push(e.message));
 const log = []; const ok = (name, pass, extra = "") => { log.push(`${pass ? "✓" : "✗"} ${name} ${extra}`); console.log(log.at(-1)); };
 const shot = async (n) => { await page.waitForTimeout(300); await page.screenshot({ path: `${OUT}/${n}.png` }); };
-const rotations = (g) => { const r = (a) => { const n = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) n[j * 5 + 4 - i] = a[i * 5 + j]; return n; }; const o = []; let x = g.split(""); for (let t = 0; t < 4; t++) { o.push(x.join("")); x = r(x); } return o; };
+// Giros de la verdad (cols×rows) para aceptar cualquier orientación.
+const rotations = (g, cols = 5, rows = 5) => { let c = cols, r = rows, x = g.split(""); const o = []; for (let t = 0; t < 4; t++) { o.push(x.join("")); const n = []; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) n[j * r + (r - 1 - i)] = x[i * c + j]; x = n; [c, r] = [r, c]; } return o; };
 
 await page.goto(`${BASE}/foto-clave`);
 await page.waitForSelector("text=Carta clave");
@@ -23,24 +26,26 @@ ok("sin cámara muestra el aviso y la salida por galería", true); await shot("0
 
 let i = 2;
 for (const f of files) {
-  const nombre = f.split("/").pop().replace(/\.png$/, "");
+  const nombre = f.split("/").pop().replace(/\.(png|jpg)$/, "");
   await page.goto(`${BASE}/foto-clave`); await page.waitForSelector('input[type=file]', { state: "attached" });
   await page.setInputFiles('input[type=file]', f);
   await page.waitForSelector("text=Revisa la clave");
   const cells = await page.$$eval('[role=gridcell]', (els) => els.map((e) => e.getAttribute("aria-label")));
   const letra = { rojo: "r", azul: "b", civil: "n", asesino: "k" };
   const leida = cells.map((l) => letra[/: (\w+)/.exec(l)[1]]).join("");
-  let verdad; try { verdad = readFileSync(f.replace(/\.png$/, ".verdad.txt"), "utf8").split(" ")[0]; } catch {}
-  const bien = verdad ? rotations(verdad).includes(leida) : undefined;
+  let verdad = VERDAD_REAL[nombre]; try { verdad ??= readFileSync(f.replace(/\.png$/, ".verdad.txt"), "utf8").split(" ")[0]; } catch {}
+  const bien = verdad ? rotations(verdad, verdad.length === 20 ? 5 : 5, verdad.length / 5).includes(leida) : undefined;
   const msg = await page.locator("[aria-live=polite]").last().innerText();
   ok(`${nombre}: lectura`, verdad ? bien : msg.includes("✓"), msg);
   await shot(`${String(i++).padStart(2, "0")}-confirmar-${nombre}`);
   if (verdad) {
     await page.click("text=Girar 90°"); await page.click("text=Dar la vuelta");
-    await page.click('[role=gridcell] >> nth=0'); const tras = await page.locator("[aria-live=polite]").last().innerText();
-    ok(`${nombre}: tocar casilla rompe el recuento y se avisa`, !tras.includes("✓"), tras);
+    // Cambiar una casilla puede dar otra clave válida (p. ej. 7/8 en vez de 8/7): se toca hasta que el recuento falle y luego se deshace.
+    let clicks = 0, tras = "";
+    do { await page.click('[role=gridcell] >> nth=0'); clicks++; tras = await page.locator("[aria-live=polite]").last().innerText(); } while (tras.includes("✓") && clicks < 3);
+    ok(`${nombre}: tocar casillas rompe el recuento y se avisa`, !tras.includes("✓"), tras);
     await shot(`${String(i++).padStart(2, "0")}-aviso-${nombre}`);
-    await page.click('[role=gridcell] >> nth=0'); await page.click('[role=gridcell] >> nth=0'); await page.click('[role=gridcell] >> nth=0');
+    for (let k = clicks; k < 4; k++) await page.click('[role=gridcell] >> nth=0');
   }
 }
 // Foto sin carta → error con salida
@@ -51,7 +56,7 @@ await page.waitForSelector("text=No he encontrado la carta"); ok("foto sin carta
 // Guardar
 await page.goto(`${BASE}/foto-clave`); await page.setInputFiles('input[type=file]', files[0]); await page.waitForSelector("text=Revisa la clave");
 await page.click("button:has-text('Usar esta clave')"); await page.waitForSelector("text=Clave guardada en este móvil"); ok("«Usar esta clave» guarda y confirma", true); await shot(`${String(i++).padStart(2, "0")}-hecho`);
-const guardado = await page.evaluate(() => sessionStorage.getItem("mesa.claveFoto")); ok("sessionStorage con 25 casillas", JSON.parse(guardado).grid.length === 25);
+const guardado = await page.evaluate(() => sessionStorage.getItem("mesa.claveFoto")); ok("sessionStorage con la clave (20 casillas de la caja de imágenes)", JSON.parse(guardado).grid.length === 20);
 // Cámara simulada de Chromium (patrón de prueba, no es una carta): comprueba permiso, vista, disparador y paso a «error» al no haber carta.
 const b2 = await chromium.launch({ args: ["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream"] });
 const c2 = await b2.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["camera"] });

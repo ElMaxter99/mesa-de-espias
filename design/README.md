@@ -26,6 +26,7 @@ El diseño vive en el lienzo de claude.ai (un único lienzo, «Mesa de espías �
 - **Admin · Resumen**: el diseño mostraba barras de uso de Supabase (base de datos, tráfico, Realtime). La app no puede medirlo, así que la tarjeta dice honestamente «No disponible» y remite al panel de Supabase. Tampoco hay «Jugadores hoy» ni «Salas creadas (7 días)» (no se guardan históricos); se muestran Game Masters, salas activas y el límite por GM.
 - **Admin · Ajustes**: la caducidad se edita en horas con un campo numérico.
 - **Registro**: la nota legal enlaza a texto sencillo (no hay páginas legales todavía).
+- **V0.5 · V-38 (ajustes tras la foto real, avisados a Maxter)**: la maqueta muestra el tablero 4×5 de la caja de imágenes y añade la frase «la esquina crema marca el lado de arriba»; en el modo manual hay un selector de tamaño (5×5, 4×5, 4×4) no dibujado.
 - **V0.5 · V-37 a V-39**: «Cancelar» vuelve al inicio; «Usar esta clave» guarda la clave solo en este móvil (`sessionStorage`) porque aún no existe el modo con tablero físico que la consuma; en el error se ofrece «Introducir la clave a mano» con una cuadrícula civil que se corrige tocando. No hay enlace en el inicio hacia `/foto-clave` (el diseño no lo define): pendiente de decidir dónde entra.
 
 Si el código debe separarse del diseño, primero se corrige el lienzo y se avisa.

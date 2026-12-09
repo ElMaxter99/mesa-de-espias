@@ -6,7 +6,7 @@
 - Modo avanzado con fotos: la **lectura de la carta clave** ya tiene motor sin IA (ver V0.5); falta la interfaz (diseño V-37 a V-39 pendiente de aprobar) y probarlo con fotos reales. Leer el tablero de palabras sigue sin empezar.
 
 ## V0.5 · lectura de la carta clave desde una foto (borrador)
-- **Motor** `src/lib/vision/keycard.ts`: lee la cuadrícula 5×5 (rojo, azul, civil, asesino) de una foto, aunque la carta vaya girada, valida los recuentos 9+8/7/1 y deduce quién empieza. Sin IA ni servicios externos; todo en el móvil. 120/120 fotos **sintéticas** en `tests/keycard.test.ts`; **sin probar aún con fotos reales**. Detalle y guion de prueba: `docs/pruebas/foto-carta.md`, `scripts/probar-foto.mjs`.
+- **Motor** `src/lib/vision/keycard.ts`: lee la cuadrícula (5×5, **4×5 de la caja de imágenes** o 4×4; rojo, azul, civil, asesino) de una foto, aunque la carta vaya girada, valida los recuentos de cada tamaño y deduce quién empieza. Sin IA ni servicios externos; todo en el móvil. Probado con **2 fotos reales** de la caja de imágenes (exactas) y 180 sintéticas. Detalle y guion de prueba: `docs/pruebas/foto-carta.md`, `scripts/probar-foto.mjs`.
 - **Interfaz `/foto-clave`** (diseño V-37 a V-39 aprobado): cámara con guía y aviso «Carta encuadrada», o elegir foto de la galería; pantalla para revisar (girar, dar la vuelta, tocar casillas, recuento); estados leyendo/error/permiso. La clave se guarda solo en el móvil; todavía no hay enlace desde el inicio ni sala que la use.
 
 ## V0.4 · jugadores y arranque de la partida (borrador)

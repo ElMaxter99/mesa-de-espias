@@ -11,7 +11,7 @@ if (!files.length) { console.error("Uso: node scripts/probar-foto.mjs foto.jpg [
 const mime = { ".png": "image/png", ".webp": "image/webp" };
 const browser = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
 const page = await browser.newPage();
-const icon = { r: "🟥", b: "🟦", n: "🟫", k: "⬛" };
+const icon = { r: "🟥", b: "🟦", n: "🟨", k: "⬛" };
 const out = [];
 for (const f of files) {
   const url = `data:${mime[extname(f).toLowerCase()] ?? "image/jpeg"};base64,${readFileSync(f).toString("base64")}`;
@@ -25,8 +25,8 @@ for (const f of files) {
   const t0 = performance.now();
   const r = readKeyCard({ width: px.width, height: px.height, data: Uint8ClampedArray.from(px.data) });
   const ms = Math.round(performance.now() - t0);
-  console.log(`\n${basename(f)} · ${r.ok ? "OK" : "REVISAR"} · confianza ${r.confidence.toFixed(2)} · empieza ${r.start ?? "?"} · ${ms} ms`);
-  for (let i = 0; i < 5; i++) console.log("  " + r.grid.slice(i * 5, i * 5 + 5).map((c) => icon[c]).join(""));
+  console.log(`\n${basename(f)} · ${r.ok ? "OK" : "REVISAR"} · confianza ${r.confidence.toFixed(2)} · ${r.cols}×${r.rows} (${r.size ?? "?"}) · empieza ${r.start ?? "?"} · ${ms} ms`);
+  for (let i = 0; i < r.rows; i++) console.log("  " + r.grid.slice(i * r.cols, i * r.cols + r.cols).map((c) => icon[c]).join(""));
   r.problems.forEach((p) => console.log("  ! " + p));
   out.push({ foto: basename(f), ok: r.ok, confianza: r.confidence, empieza: r.start, grid: r.grid.join(""), recuentos: r.counts, dudosas: r.doubtful, problemas: r.problems, ms });
 }

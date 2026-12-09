@@ -12,11 +12,22 @@ export interface Img {
   /** RGBA, 4 bytes por píxel. */
   data: Uint8ClampedArray | Uint8Array;
 }
+export type Size = "5x5" | "4x5" | "4x4";
+/** Mismos recuentos que `src/lib/rules/presets.ts` (filas × columnas; 4×5 = 4 filas y 5 columnas, como la caja de imágenes). */
+export const SIZES: Record<Size, { rows: number; cols: number; starter: number; other: number; civil: number; assassin: number }> = {
+  "5x5": { rows: 5, cols: 5, starter: 9, other: 8, civil: 7, assassin: 1 },
+  "4x5": { rows: 4, cols: 5, starter: 8, other: 7, civil: 4, assassin: 1 },
+  "4x4": { rows: 4, cols: 4, starter: 6, other: 5, civil: 5, assassin: 0 },
+};
 export interface KeyReading {
   ok: boolean;
-  /** 25 celdas, fila a fila. La orientación (cuál es «arriba») la confirma la persona. */
+  /** Celdas fila a fila (`rows` × `cols`). La orientación (cuál es «arriba») la confirma la persona. */
   grid: Cell[];
-  /** Equipo con 9 agentes (el que empieza), o null si los recuentos no cuadran. */
+  cols: number;
+  rows: number;
+  /** Tamaño de tablero reconocido (por recuentos y forma), o null si no cuadra con ninguno. */
+  size: Size | null;
+  /** Equipo que empieza (el que tiene un agente más), o null si los recuentos no cuadran. */
   start: "r" | "b" | null;
   /** 0..1: pureza media de las celdas y validez de los recuentos. */
   confidence: number;
@@ -29,21 +40,21 @@ export interface KeyReading {
 }
 
 type Cls = Cell | "w" | "x"; // w = blanco/fondo claro, x = otro
-const N = 5;
 
 function toCls(r: number, g: number, b: number): Cls {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
   const v = mx / 255, d = mx - mn, s = mx === 0 ? 0 : d / mx;
-  if (v < 0.3 && s < 0.6) return "k";
-  if (s < 0.1) return v > 0.72 ? "w" : v < 0.38 ? "k" : "x";
+  if (v < 0.33 && s < 0.5) return "k";
+  if (s < 0.08) return v > 0.72 ? "w" : "x";
   let h: number;
   if (d === 0) h = 0;
   else if (mx === r) h = (60 * ((g - b) / d) + 360) % 360;
   else if (mx === g) h = 60 * ((b - r) / d) + 120;
   else h = 60 * ((r - g) / d) + 240;
-  if (s > 0.38 && (h < 22 || h > 335) && v > 0.3) return "r";
+  // Valores medidos en una foto real de la caja de imágenes: rojo ≈ 355° (s .43), azul ≈ 225° (s .55), civil amarillo pálido ≈ 70–90° (s .13–.19).
+  if (s > 0.3 && (h < 22 || h > 335) && v > 0.3) return "r";
   if (s > 0.3 && h >= 185 && h <= 265 && v > 0.25) return "b";
-  if (s >= 0.08 && s <= 0.5 && h >= 22 && h <= 65 && v > 0.5) return "n";
+  if (s <= 0.45 && h >= 55 && h <= 110 && v > 0.5) return "n";
   return "x";
 }
 
@@ -150,7 +161,7 @@ export function readKeyCard(img: Img): KeyReading {
     if (c === "r" || c === "b" || c === "n") card[i] = 1;
   }
   const fail = (problems: string[]): KeyReading => ({
-    ok: false, grid: Array(25).fill("n"), start: null, confidence: 0, doubtful: [], corners: [],
+    ok: false, grid: Array(25).fill("n"), cols: 5, rows: 5, size: null, start: null, confidence: 0, doubtful: [], corners: [],
     counts: { r: 0, b: 0, n: 0, k: 0 }, problems,
   });
 
@@ -168,9 +179,11 @@ export function readKeyCard(img: Img): KeyReading {
   for (let i = 0; i < pts.length / 2; i += stride) sub.push(pts[2 * i], pts[2 * i + 1]);
   const rect = fitRect(Float32Array.from(sub));
 
-  const sampleCell = (x0: number, x1: number, y0: number, y1: number, r: number, c: number): Sample => {
-    const cu = x0 + ((c + 0.5) * (x1 - x0)) / N, cv = y0 + ((r + 0.5) * (y1 - y0)) / N;
-    const hu = ((x1 - x0) / N) * 0.25, hv = ((y1 - y0) / N) * 0.25;
+  const layouts: Size[] = ["5x5", "4x5", "4x4"];
+  type Cand = { size: Size; cols: number; rows: number; score: number; cells: Sample[]; x0: number; x1: number; y0: number; y1: number; valid: boolean };
+  const sampleCell = (cols: number, rows: number, x0: number, x1: number, y0: number, y1: number, r: number, c: number): Sample => {
+    const cu = x0 + ((c + 0.5) * (x1 - x0)) / cols, cv = y0 + ((r + 0.5) * (y1 - y0)) / rows;
+    const hu = ((x1 - x0) / cols) * 0.25, hv = ((y1 - y0) / rows) * 0.25;
     const cn = Math.cos(rect.a), sn = Math.sin(rect.a);
     const cnt = { r: 0, b: 0, n: 0, k: 0 }; let tot = 0;
     const steps = 5;
@@ -185,61 +198,86 @@ export function readKeyCard(img: Img): KeyReading {
       }
     let bk: Cell = "n", bv = -1;
     (Object.keys(cnt) as Cell[]).forEach((k) => { if (cnt[k] > bv) { bv = cnt[k]; bk = k; } });
-    return { cls: bv > 0 ? bk : null, purity: bv / tot };
+    // Los símbolos claros de la carta (círculo, rombo) no son de ningún color: se ignoran, pero tiene que haber color suficiente.
+    const classified = cnt.r + cnt.b + cnt.n + cnt.k;
+    return { cls: bv > 0 ? bk : null, purity: classified ? (bv / classified) * Math.min(1, classified / (0.45 * tot)) : 0 };
   };
-  const evaluate = (o: number[]) => {
+  const isValid = (size: Size, cn: Record<Cell, number>) => {
+    const L = SIZES[size], t = cn.r + cn.b;
+    return cn.k === L.assassin && cn.n === L.civil && t === L.starter + L.other && (cn.r === L.starter || cn.b === L.starter) && (cn.r === L.other || cn.b === L.other);
+  };
+  const evaluate = (size: Size, cols: number, rows: number, o: number[]): Cand => {
     const x0 = rect.x0 + o[0] * (rect.x1 - rect.x0), x1 = rect.x1 - o[1] * (rect.x1 - rect.x0);
     const y0 = rect.y0 + o[2] * (rect.y1 - rect.y0), y1 = rect.y1 - o[3] * (rect.y1 - rect.y0);
-    if (x1 - x0 < 10 || y1 - y0 < 10) return { score: -1, cells: [] as Sample[], x0, x1, y0, y1 };
+    if (x1 - x0 < 10 || y1 - y0 < 10) return { size, cols, rows, score: -1, cells: [], x0, x1, y0, y1, valid: false };
     const cells: Sample[] = [];
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) cells.push(sampleCell(x0, x1, y0, y1, r, c));
-    const pur = cells.reduce((s, c) => s + c.purity, 0) / 25;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) cells.push(sampleCell(cols, rows, x0, x1, y0, y1, r, c));
+    const pur = cells.reduce((a, c) => a + c.purity, 0) / cells.length;
     const cn = { r: 0, b: 0, n: 0, k: 0 };
     cells.forEach((c) => c.cls && cn[c.cls]++);
-    const t = cn.r + cn.b;
-    const valid = cn.k === 1 && cn.n === 7 && t === 17 && (cn.r === 9 || cn.b === 9);
-    const near = Math.abs(cn.k - 1) + Math.abs(cn.n - 7) + Math.abs(t - 17);
-    return { score: pur + (valid ? 0.4 : 0) - 0.02 * near, cells, x0, x1, y0, y1 };
+    const L = SIZES[size];
+    const valid = isValid(size, cn);
+    const near = Math.abs(cn.k - L.assassin) + Math.abs(cn.n - L.civil) + Math.abs(cn.r + cn.b - L.starter - L.other);
+    // Las casillas son casi cuadradas: una cuadrícula muy alargada es sospechosa.
+    const sq = Math.abs(Math.log((x1 - x0) / cols / ((y1 - y0) / rows)));
+    return { size, cols, rows, score: pur + (valid ? 0.4 : 0) - 0.02 * near - 0.5 * sq, cells, x0, x1, y0, y1, valid };
   };
-  // Descenso por coordenadas sobre los 4 márgenes (el ajuste del rectángulo puede sobrar o faltar).
-  const off = [0, 0, 0, 0];
-  let cur = evaluate(off);
-  for (let pass = 0; pass < 3; pass++)
-    for (let side = 0; side < 4; side++)
-      for (let d = -0.22; d <= 0.1001; d += 0.01) {
-        const t = off.slice(); t[side] = d;
-        const e = evaluate(t);
-        if (e.score > cur.score + 1e-6) { cur = e; off[side] = d; }
-      }
-
-  const grid = cur.cells.map((c) => c.cls ?? "n") as Cell[];
+  // Para cada tamaño (y su traspuesta si no es cuadrado): descenso por coordenadas sobre los 4 márgenes.
+  let cur: Cand | null = null;
+  for (const size of layouts) {
+    const L = SIZES[size];
+    for (const [cols, rows] of L.cols === L.rows ? [[L.cols, L.rows]] : [[L.cols, L.rows], [L.rows, L.cols]]) {
+      const off = [0, 0, 0, 0];
+      let best = evaluate(size, cols, rows, off);
+      for (let pass = 0; pass < 3; pass++)
+        for (let side = 0; side < 4; side++)
+          for (let d = -0.22; d <= 0.1001; d += 0.01) {
+            const t = off.slice(); t[side] = d;
+            const e = evaluate(size, cols, rows, t);
+            if (e.score > best.score + 1e-6) { best = e; off[side] = d; }
+          }
+      if (!cur || best.score > cur.score) cur = best;
+    }
+  }
+  const best = cur!;
+  let grid = best.cells.map((c) => c.cls ?? "n") as Cell[];
+  let cols = best.cols, rows = best.rows;
   const counts = { r: 0, b: 0, n: 0, k: 0 };
   grid.forEach((c) => counts[c]++);
   const problems: string[] = [];
-  const valid = counts.k === 1 && counts.n === 7 && counts.r + counts.b === 17 && (counts.r === 9 || counts.b === 9);
+  const valid = best.valid;
   if (!valid) problems.push(`Recuento inesperado (rojo ${counts.r}, azul ${counts.b}, civiles ${counts.n}, asesino ${counts.k}): revisa las celdas marcadas.`);
-  const pur = cur.cells.reduce((s, c) => s + c.purity, 0) / 25;
-  const doubtful = cur.cells.map((c, i) => (c.purity < 0.75 ? i : -1)).filter((i) => i >= 0);
+  const pur = best.cells.reduce((a, c) => a + c.purity, 0) / best.cells.length;
+  let doubtful = best.cells.map((c, i) => (c.purity < 0.75 ? i : -1)).filter((i) => i >= 0);
   const f = sm.f, cn = Math.cos(rect.a), sn = Math.sin(rect.a);
-  const corners = [[cur.x0, cur.y0], [cur.x1, cur.y0], [cur.x1, cur.y1], [cur.x0, cur.y1]].map(
+  const corners = [[best.x0, best.y0], [best.x1, best.y0], [best.x1, best.y1], [best.x0, best.y1]].map(
     ([u, v]) => [(u * cn - v * sn) * f, (u * sn + v * cn) * f] as [number, number],
   );
-  const aspect = (cur.x1 - cur.x0) / (cur.y1 - cur.y0);
-  if (aspect < 0.7 || aspect > 1.4) problems.push("La carta se ve muy deformada: haz la foto de frente.");
+  const aspect = (best.x1 - best.x0) / (best.y1 - best.y0);
+  if (aspect < 0.6 || aspect > 1.7) problems.push("La carta se ve muy deformada: haz la foto de frente.");
+  // Los tableros rectangulares se devuelven apaisados (más columnas que filas), como en las reglas.
+  if (cols < rows) {
+    grid = rotateGrid(grid, cols, rows, 1);
+    const t = cols; cols = rows; rows = t;
+    // Casillas dudosas: se recalculan por posición tras girar.
+    doubtful = doubtful.map((i) => { const y = Math.floor(i / best.cols), x = i % best.cols; return x * best.rows + (best.rows - 1 - y); });
+  }
   const conf = Math.max(0, Math.min(1, pur * (valid ? 1 : 0.6)));
+  const L = SIZES[best.size];
   return {
-    ok: valid && pur > 0.7, grid, start: valid ? (counts.r === 9 ? "r" : "b") : null,
+    ok: valid && pur > 0.7, grid, cols, rows, size: valid ? best.size : null,
+    start: valid ? (counts.r === L.starter ? "r" : "b") : null,
     confidence: conf, doubtful, counts, corners, problems,
   };
 }
 
-/** Gira la cuadrícula 90° en sentido horario (para que la persona la ponga como tiene la carta). */
-export function rotateGrid<T>(g: T[], times = 1): T[] {
-  let out = g.slice();
+/** Gira la cuadrícula (`cols` × `rows`) 90° en sentido horario `times` veces; con giros impares cambian filas y columnas. */
+export function rotateGrid<T>(g: T[], cols: number, rows: number, times = 1): T[] {
+  let out = g.slice(), c = cols, r = rows;
   for (let t = 0; t < ((times % 4) + 4) % 4; t++) {
-    const n: T[] = new Array(25);
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) n[c * N + (N - 1 - r)] = out[r * N + c];
-    out = n;
+    const n: T[] = new Array(out.length);
+    for (let y = 0; y < r; y++) for (let x = 0; x < c; x++) n[x * r + (r - 1 - y)] = out[y * c + x];
+    out = n; [c, r] = [r, c];
   }
   return out;
 }

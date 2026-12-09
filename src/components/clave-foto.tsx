@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { readKeyCard, rotateGrid, type Cell, type KeyReading } from "@/lib/vision/keycard";
+import { readKeyCard, rotateGrid, SIZES, type Cell, type KeyReading, type Size } from "@/lib/vision/keycard";
 
 const COL: Record<Cell, string> = { r: "var(--red)", b: "var(--blue)", n: "var(--civil)", k: "#000" };
 const NAME: Record<Cell, string> = { r: "rojo", b: "azul", n: "civil", k: "asesino" };
@@ -13,8 +13,11 @@ function countsOf(g: Cell[]) {
   g.forEach((x) => c[x]++);
   return c;
 }
-function validOf(c: ReturnType<typeof countsOf>) {
-  return c.k === 1 && c.n === 7 && c.r + c.b === 17 && (c.r === 9 || c.b === 9);
+const sizeOf = (cols: number, rows: number): Size | null => (["5x5", "4x5", "4x4"] as Size[]).find((s) => SIZES[s].cols * SIZES[s].rows === cols * rows) ?? null;
+function validOf(c: ReturnType<typeof countsOf>, size: Size | null) {
+  if (!size) return false;
+  const L = SIZES[size];
+  return c.k === L.assassin && c.n === L.civil && c.r + c.b === L.starter + L.other && (c.r === L.starter || c.b === L.starter) && (c.r === L.other || c.b === L.other);
 }
 /** Foto → RGBA (máx. 1600 px) sin salir del móvil. */
 async function toImg(src: CanvasImageSource, w: number, h: number) {
@@ -27,9 +30,9 @@ async function toImg(src: CanvasImageSource, w: number, h: number) {
   return { width: c.width, height: c.height, data: d.data };
 }
 
-function Tiles({ grid, doubtful = [], onPick, size = 300 }: { grid: Cell[]; doubtful?: number[]; onPick?: (i: number) => void; size?: number }) {
+function Tiles({ grid, cols, doubtful = [], onPick, size = 300 }: { grid: Cell[]; cols: number; doubtful?: number[]; onPick?: (i: number) => void; size?: number }) {
   return (
-    <div role="grid" aria-label="Clave leída" style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 6, width: size, maxWidth: "100%", aspectRatio: "1 / 1" }}>
+    <div role="grid" aria-label="Clave leída" style={{ display: "grid", gridTemplateColumns: `repeat(${cols},1fr)`, gridTemplateRows: `repeat(${grid.length / cols},1fr)`, gap: 6, width: size, maxWidth: "100%", aspectRatio: `${cols} / ${grid.length / cols}` }}>
       {grid.map((c, i) => {
         const d = doubtful.includes(i);
         return (
@@ -47,6 +50,8 @@ function Tiles({ grid, doubtful = [], onPick, size = 300 }: { grid: Cell[]; doub
 export function ClaveFoto() {
   const [step, setStep] = useState<Step>("captura");
   const [grid, setGrid] = useState<Cell[]>([]);
+  const [isManual, setIsManual] = useState(false);
+  const [dims, setDims] = useState({ cols: 5, rows: 5 });
   const [doubtful, setDoubtful] = useState<number[]>([]);
   const [msg, setMsg] = useState<string[]>([]);
   const [framed, setFramed] = useState(false);
@@ -88,7 +93,7 @@ export function ClaveFoto() {
       await new Promise((r) => setTimeout(r, 30));
       const r: KeyReading = readKeyCard(img); setProgress(100);
       if (!r.corners.length) { setMsg(r.problems); setStep("error"); return; }
-      setGrid(r.grid); setDoubtful(r.doubtful); setMsg(r.problems); setStep("confirmar");
+      setIsManual(false); setGrid(r.grid); setDims({ cols: r.cols, rows: r.rows }); setDoubtful(r.doubtful); setMsg(r.problems); setStep("confirmar");
     } catch { setMsg(["No se pudo leer la foto. Prueba con otra."]); setStep("error"); }
   }
   async function shoot() {
@@ -104,8 +109,11 @@ export function ClaveFoto() {
   }
 
   const counts = countsOf(grid);
-  const valid = grid.length === 25 && validOf(counts);
-  const startTeam = counts.r === 9 ? "rojo" : counts.b === 9 ? "azul" : null;
+  const size = sizeOf(dims.cols, dims.rows);
+  const L = size ? SIZES[size] : null;
+  const valid = grid.length > 0 && validOf(counts, size);
+  const startTeam = L ? (counts.r === L.starter ? "rojo" : counts.b === L.starter ? "azul" : null) : null;
+  const manual = (sz: Size) => { setDims({ cols: SIZES[sz].cols, rows: SIZES[sz].rows }); setGrid(Array(SIZES[sz].cols * SIZES[sz].rows).fill("n")); setDoubtful([]); };
   const pick = (i: number) => { setGrid((g) => g.map((c, j) => (j === i ? ORDER[(ORDER.indexOf(c) + 1) % 4] : c))); setDoubtful((d) => d.filter((x) => x !== i)); };
   const hiddenFile = <input ref={file} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Elegir una foto de la carta" onChange={(e) => void fromFile(e.target.files?.[0])} />;
 
@@ -162,7 +170,7 @@ export function ClaveFoto() {
             <p className="text-muted">{msg[0] ?? "Prueba con más luz, sin reflejos y de frente."}</p>
           </div>
           <button className="btn btn-primary" onClick={() => setStep("captura")}>Hacer otra foto</button>
-          <button className="btn" onClick={() => { setGrid(Array(25).fill("n")); setDoubtful([]); setStep("confirmar"); }}>Introducir la clave a mano</button>
+          <button className="btn" onClick={() => { manual("5x5"); setIsManual(true); setStep("confirmar"); }}>Introducir la clave a mano</button>
           {hiddenFile}
         </div>
       )}
@@ -171,11 +179,17 @@ export function ClaveFoto() {
           <div className="flex justify-between text-sm text-muted"><button onClick={() => setStep("captura")}>‹ Repetir foto</button><span>Paso 2 de 2</span></div>
           <h1 className="display text-4xl">Revisa la clave</h1>
           <p className="text-sm leading-relaxed text-muted">Así he leído la carta. Toca una casilla para cambiarle el color; las marcadas con ? son las que dudo.</p>
-          <div className="card-panel mx-auto" style={{ padding: 12 }}><Tiles grid={grid} doubtful={doubtful} onPick={pick} /></div>
+          <div className="card-panel mx-auto" style={{ padding: 12 }}><Tiles grid={grid} cols={dims.cols} doubtful={doubtful} onPick={pick} /></div>
           <div className="flex justify-center gap-3">
-            <button className="btn" onClick={() => setGrid((g) => rotateGrid(g, 1))}>↻ Girar 90°</button>
-            <button className="btn" onClick={() => setGrid((g) => rotateGrid(g, 2))}>⇅ Dar la vuelta</button>
+            <button className="btn" onClick={() => { setGrid((g) => rotateGrid(g, dims.cols, dims.rows, 1)); setDoubtful([]); setDims((d) => ({ cols: d.rows, rows: d.cols })); }}>↻ Girar 90°</button>
+            <button className="btn" onClick={() => { setGrid((g) => rotateGrid(g, dims.cols, dims.rows, 2)); setDoubtful([]); }}>⇅ Dar la vuelta</button>
           </div>
+          <p className="text-center text-sm text-muted">Pon la clave como tu tablero: en las cartas de imagen, la esquina crema marca el lado de arriba.</p>
+          {isManual && <div className="flex justify-center gap-2 text-sm" role="group" aria-label="Tamaño del tablero">
+            {(["5x5", "4x5", "4x4"] as Size[]).map((sz) => (
+              <button key={sz} type="button" className="btn" aria-pressed={size === sz} style={{ minHeight: 34, padding: "0 12px", borderColor: size === sz ? "var(--ink)" : undefined }} onClick={() => size !== sz && manual(sz)}>{SIZES[sz].rows}×{SIZES[sz].cols}</button>
+            ))}
+          </div>}
           <div className="flex flex-wrap justify-center gap-2 text-sm" aria-label="Recuento">
             {(["r", "b", "n", "k"] as Cell[]).map((c) => (
               <span key={c} className="inline-flex items-center gap-2 rounded-full px-3 py-1" style={{ background: "var(--surface)", border: "1px solid var(--line)" }}>
@@ -185,7 +199,7 @@ export function ClaveFoto() {
             ))}
           </div>
           <p className="text-center text-sm" aria-live="polite" style={{ color: valid ? "var(--ok)" : "#f6c453" }}>
-            {valid ? `✓ Recuento correcto · empieza el equipo ${startTeam}` : `Debería haber 9 y 8 agentes, 7 civiles y 1 asesino. Revisa las casillas${msg[0] ? "." : "."}`}
+            {valid ? `✓ Recuento correcto · empieza el equipo ${startTeam}` : `Debería haber ${L?.starter ?? 9} y ${L?.other ?? 8} agentes, ${L?.civil ?? 7} civiles y ${L?.assassin ?? 1} asesino. Revisa las casillas.`}
           </p>
           <div className="flex-1" />
           <button className="btn btn-primary" disabled={!valid} onClick={() => { try { sessionStorage.setItem("mesa.claveFoto", JSON.stringify({ grid, start: startTeam === "rojo" ? "r" : "b" })); } catch {} setStep("hecho"); }}>Usar esta clave</button>
@@ -196,7 +210,7 @@ export function ClaveFoto() {
         <div className="grid gap-4 pt-10">
           <div className="pop card-panel grid gap-3" style={{ borderColor: "var(--ok)" }} role="status">
             <p className="display text-3xl" style={{ color: "var(--ok)" }}>✓ Clave guardada en este móvil</p>
-            <div className="mx-auto"><Tiles grid={grid} size={220} /></div>
+            <div className="mx-auto"><Tiles grid={grid} cols={dims.cols} size={220} /></div>
             <p className="text-sm text-muted">Empieza el equipo {startTeam}. De momento la clave solo queda guardada aquí; usarla dentro de una sala llega con el modo de juego con tablero físico.</p>
           </div>
           <Link className="btn btn-primary" href="/">Volver al inicio</Link>
