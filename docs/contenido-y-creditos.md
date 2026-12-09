@@ -12,7 +12,10 @@ Migraciones: [`pg`](https://github.com/brianc/node-postgres) (MIT, solo desarrol
 
 ## Privacidad y almacenamiento local
 
-La web guarda en el navegador el token de la sala (`localStorage`) y, solo para Game Masters, una cookie de sesión técnica (`mde_session`); no hay analítica ni cookies de terceros (las tipografías se cargan desde Google Fonts). El personaje Comandante Lupa lo aporta el propietario del proyecto.
+La web guarda en el navegador el token de la sala y tus preferencias de sonido (`localStorage`: `me_audio_tv`, `me_audio_mando`) y, solo para Game Masters, una cookie de sesión técnica (`mde_session`); no hay analítica ni cookies de terceros (las tipografías se cargan desde Google Fonts). El personaje Comandante Lupa lo aporta el propietario del proyecto.
 
 ---
 ← [Arquitectura](arquitectura.md) · [Inicio](../README.md)
+
+
+**Sonido:** música y efectos sintetizados en el navegador con Web Audio; melodías propias, sin archivos de terceros ni licencias.

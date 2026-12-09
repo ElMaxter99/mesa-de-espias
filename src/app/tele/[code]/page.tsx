@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { CoopTele } from "@/components/coop";
 import { Qr } from "@/components/Qr";
+import { GameAudio, SoundBar } from "@/components/SoundBar";
 import { Board, ErrorBox, LegalNote, Logo, Skeleton, TEAM_NAME, TEAM_VAR, colsOf } from "@/components/ui";
 import { loadToken } from "@/lib/client/api";
 import { useCountdown, useRoom } from "@/lib/client/useRoom";
@@ -34,8 +35,14 @@ export default function TelePage({ params }: { params: Promise<{ code: string }>
     return <ErrorBox message={state.error.message} retrying={state.retrying} action={<Link className="btn" href="/">Ir al inicio</Link>} />;
 
   const v = state.view;
-  if (v.coop) return <CoopTele v={v} skew={state.skew} />;
-  return v.game.phase === "lobby" ? <Lobby v={v} /> : <Play v={v} skew={state.skew} />;
+  const screen = v.coop ? <CoopTele v={v} skew={state.skew} /> : v.game.phase === "lobby" ? <Lobby v={v} /> : <Play v={v} skew={state.skew} />;
+  return (
+    <>
+      <GameAudio view={v} skew={state.skew} role="tv" />
+      <div className="tele-shell">{screen}</div>
+      <div className="fixed bottom-4 right-4 z-20"><SoundBar tv /></div>
+    </>
+  );
 }
 
 function Lobby({ v }: { v: RoomView }) {
