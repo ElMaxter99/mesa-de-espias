@@ -8,7 +8,7 @@ const BASE = process.env.BASE ?? "http://localhost:3055";
 const OUT = process.env.OUT ?? "docs/evidencias/foto-carta/ui";
 const DIR = "docs/evidencias/foto-carta/sinteticas";
 const REALES = "docs/evidencias/foto-carta/reales";
-const VERDAD_REAL = { "caja-imagenes-empieza-rojo": "bnbbrrbbbrnnrrnkbrrr", "caja-imagenes-empieza-azul": "rnbbrrrrrbbbnbbkrnbn", "iphone-original-empieza-azul": "rbbbrrnbbbbrrnkrrbnn" }; // 4×5 leído a ojo de la foto
+const VERDAD_REAL = { "caja-imagenes-empieza-rojo": "bnbbrrbbbrnnrrnkbrrr", "caja-imagenes-empieza-azul": "rnbbrrrrrbbbnbbkrnbn", "iphone-original-empieza-azul": "rbbbrrnbbbbrrnkrrbnn", "iphone-mano-teclado-azul-empieza-azul": "rbbbrrnbbbbrrnkrrbnn" }; // 4×5 leído a ojo de la foto
 const files = process.argv.length > 2 ? process.argv.slice(2) : [...readdirSync(REALES).filter((f) => f.endsWith(".jpg") && f in {} || f.replace(/\.jpg$/, "") in VERDAD_REAL).map((f) => `${REALES}/${f}`), ...readdirSync(DIR).filter((f) => f.endsWith(".png")).map((f) => `${DIR}/${f}`)];
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });

@@ -1,5 +1,7 @@
 # Cambios
 
+- Carta en la mano delante de un teclado azul: umbrales de color ajustables (`TUNE`) y script de ajuste; nueva foto de regresión.
+
 ## Pendiente (hoja de ruta)
 - **Música y efectos de sonido** (V0.5): motor y reglas de «qué suena» hechos (`src/lib/audio`); diseño V-34 a V-36 en el lienzo **pendiente de aprobación**; los controles en pantalla se programan cuando se apruebe.
 - Más poses de los personajes (Carmín y Cobalto celebrando o decepcionados, Lupa con megáfono, etc.): una pose por personaje por ahora.

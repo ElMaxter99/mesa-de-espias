@@ -5,6 +5,8 @@
 ✓ caja-imagenes-empieza-azul: tocar casillas rompe el recuento y se avisa Debería haber 8 y 7 agentes, 4 civiles y 1 asesino. Revisa las casillas.
 ✓ caja-imagenes-empieza-rojo: lectura ✓ Recuento correcto · empieza el equipo rojo
 ✓ caja-imagenes-empieza-rojo: tocar casillas rompe el recuento y se avisa Debería haber 8 y 7 agentes, 4 civiles y 1 asesino. Revisa las casillas.
+✓ iphone-mano-teclado-azul-empieza-azul: lectura ✓ Recuento correcto · empieza el equipo azul
+✓ iphone-mano-teclado-azul-empieza-azul: tocar casillas rompe el recuento y se avisa Debería haber 8 y 7 agentes, 4 civiles y 1 asesino. Revisa las casillas.
 ✓ iphone-original-empieza-azul: lectura ✓ Recuento correcto · empieza el equipo azul
 ✓ iphone-original-empieza-azul: tocar casillas rompe el recuento y se avisa Debería haber 8 y 7 agentes, 4 civiles y 1 asesino. Revisa las casillas.
 ✓ girada-sombra-madera-4x5: lectura ✓ Recuento correcto · empieza el equipo azul

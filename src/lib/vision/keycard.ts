@@ -41,21 +41,24 @@ export interface KeyReading {
 
 type Cls = Cell | "w" | "x"; // w = blanco/fondo claro, x = otro
 
+/** Umbrales de color (HSV). Exportados solo para el script de ajuste con fotos reales (`scripts/ajustar-colores.mjs`). */
+export const TUNE = { redS: 0.38, redHMax: 12, blueS: 0.3, blueHMin: 208, nHMin: 48, nSMax: 0.45 };
+
 function toCls(r: number, g: number, b: number): Cls {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
   const v = mx / 255, d = mx - mn, s = mx === 0 ? 0 : d / mx;
-  if (v < 0.33 && s < 0.5) return "k";
+  if (v < 0.37 && s < 0.5) return "k";
   if (s < 0.08) return v > 0.72 ? "w" : "x";
   let h: number;
   if (d === 0) h = 0;
   else if (mx === r) h = (60 * ((g - b) / d) + 360) % 360;
   else if (mx === g) h = 60 * ((b - r) / d) + 120;
   else h = 60 * ((r - g) / d) + 240;
-  // Valores medidos en una foto real de la caja de imágenes: rojo ≈ 355° (s .43), azul ≈ 225° (s .55), civil amarillo pálido ≈ 70–90° (s .13–.19).
-  if (s > 0.3 && (h < 22 || h > 335) && v > 0.3) return "r";
-  // Azul de la carta ≈ 225° con s ≥ .5; un tapete o mantel celeste (≈ 200°, s ≈ .3) no cuenta.
-  if (s > 0.38 && h >= 208 && h <= 262 && v > 0.25) return "b";
-  if (s <= 0.45 && h >= 55 && h <= 110 && v > 0.5) return "n";
+  // Valores medidos en fotos reales de la caja de imágenes: rojo ≈ 355–6° (s .43–.59), azul ≈ 225–233° (s .38–.6; lavanda con luz fría), civil amarillo pálido ≈ 45–90° (s .13–.35 según la luz), negro v < .37. Los umbrales de TUNE salen de `scripts/ajustar-colores.mjs` (una combinación en el interior de las que leen todas las fotos reales).
+  // La piel (≈ 10–25°, s ≈ .3–.45) y un tapete celeste (≈ 200°, s ≈ .3) no cuentan.
+  if (s > TUNE.redS && (h <= TUNE.redHMax || h > 335) && v > 0.3) return "r";
+  if (s > TUNE.blueS && h >= TUNE.blueHMin && h <= 262 && v > 0.4) return "b";
+  if (s <= TUNE.nSMax && h >= TUNE.nHMin && h <= 110 && v > 0.5) return "n";
   return "x";
 }
 
