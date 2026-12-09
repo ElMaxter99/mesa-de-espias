@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { readKeyCard, rotateGrid, SIZES, type Cell, type KeyReading, type Size } from "@/lib/vision/keycard";
+import { ENCUADRE_INICIAL, siguienteEncuadre, type Encuadre } from "@/lib/vision/encuadre";
+import { readKeyCard, rotateGrid, SIZES, type Cell, type Img, type KeyReading, type Size } from "@/lib/vision/keycard";
 
 const COL: Record<Cell, string> = { r: "var(--red)", b: "var(--blue)", n: "var(--civil)", k: "#000" };
 const NAME: Record<Cell, string> = { r: "rojo", b: "azul", n: "civil", k: "asesino" };
@@ -20,8 +21,8 @@ function validOf(c: ReturnType<typeof countsOf>, size: Size | null) {
   return c.k === L.assassin && c.n === L.civil && c.r + c.b === L.starter + L.other && (c.r === L.starter || c.b === L.starter) && (c.r === L.other || c.b === L.other);
 }
 /** Foto → RGBA (máx. 1600 px) sin salir del móvil. */
-async function toImg(src: CanvasImageSource, w: number, h: number) {
-  const s = Math.min(1, 1600 / Math.max(w, h));
+async function toImg(src: CanvasImageSource, w: number, h: number, max = 1600): Promise<Img> {
+  const s = Math.min(1, max / Math.max(w, h));
   const c = document.createElement("canvas");
   c.width = Math.round(w * s); c.height = Math.round(h * s);
   const x = c.getContext("2d", { willReadFrequently: true })!;
@@ -54,7 +55,9 @@ export function ClaveFoto() {
   const [dims, setDims] = useState({ cols: 5, rows: 5 });
   const [doubtful, setDoubtful] = useState<number[]>([]);
   const [msg, setMsg] = useState<string[]>([]);
-  const [framed, setFramed] = useState(false);
+  const [enc, setEnc] = useState<Encuadre>(ENCUADRE_INICIAL);
+  const [vdim, setVdim] = useState({ w: 4, h: 3 });
+  const framed = enc.fase === "encuadrada";
   const [progress, setProgress] = useState(0);
   const [camOk, setCamOk] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
@@ -73,23 +76,33 @@ export function ClaveFoto() {
   }, []);
   useEffect(() => { if (step === "captura") void start(); return stop; }, [step, start, stop]);
 
-  // Aviso «Carta encuadrada» mientras se apunta (lectura ligera cada ~0,8 s).
+  // Guías en directo (V-45 a V-47): lectura ligera ~4 veces por segundo; el borde detectado se dibuja sobre el vídeo.
   useEffect(() => {
-    if (step !== "captura" || !camOk) return;
+    if (step !== "captura" || !camOk) { setEnc(ENCUADRE_INICIAL); return; }
+    let busy = false;
     const t = window.setInterval(async () => {
       const v = video.current;
-      if (!v || !v.videoWidth) return;
-      try { setFramed(readKeyCard(await toImg(v, v.videoWidth, v.videoHeight)).ok); } catch { setFramed(false); }
-    }, 800);
+      if (busy || !v || !v.videoWidth) return;
+      busy = true;
+      try {
+        const img = await toImg(v, v.videoWidth, v.videoHeight, 480);
+        const r = readKeyCard(img);
+        const k = v.videoWidth / img.width; // del fotograma reducido a píxeles del vídeo
+        setVdim({ w: v.videoWidth, h: v.videoHeight });
+        setEnc((s) => siguienteEncuadre(s, { corners: r.corners.map(([x, y]) => [x * k, y * k] as [number, number]), ok: r.ok }));
+      } catch { setEnc((s) => siguienteEncuadre(s, { corners: [], ok: false })); }
+      busy = false;
+    }, 250);
     return () => window.clearInterval(t);
   }, [step, camOk]);
 
-  async function analyze(src: CanvasImageSource, w: number, h: number) {
+  /** Lee una foto ya volcada a píxeles. Importante: el fotograma de la cámara se copia ANTES de parar la cámara (al pararla, Safari de iPhone vacía el <video> y la lectura veía una imagen en blanco). */
+  async function analyze(img: Img) {
     stop();
     setStep("leyendo"); setProgress(10);
     await new Promise((r) => setTimeout(r, 30));
     try {
-      const img = await toImg(src, w, h); setProgress(45);
+      setProgress(45);
       await new Promise((r) => setTimeout(r, 30));
       const r: KeyReading = readKeyCard(img); setProgress(100);
       if (!r.corners.length) { setMsg(r.problems); setStep("error"); return; }
@@ -98,13 +111,16 @@ export function ClaveFoto() {
   }
   async function shoot() {
     const v = video.current;
-    if (v?.videoWidth) await analyze(v, v.videoWidth, v.videoHeight);
+    if (!v?.videoWidth) return;
+    const img = await toImg(v, v.videoWidth, v.videoHeight); // antes de stop()
+    await analyze(img);
   }
   async function fromFile(f: File | undefined) {
     if (!f) return;
     try {
-      const bmp = await createImageBitmap(f);
-      await analyze(bmp, bmp.width, bmp.height);
+      // imageOrientation "from-image": respeta el EXIF (las fotos de iPhone en vertical traen la orientación en los metadatos).
+      const bmp = await createImageBitmap(f, { imageOrientation: "from-image" });
+      await analyze(await toImg(bmp, bmp.width, bmp.height));
     } catch { setMsg(["No se pudo abrir esa imagen."]); setStep("error"); }
   }
 
@@ -115,6 +131,7 @@ export function ClaveFoto() {
   const startTeam = L ? (counts.r === L.starter ? "rojo" : counts.b === L.starter ? "azul" : null) : null;
   const manual = (sz: Size) => { setDims({ cols: SIZES[sz].cols, rows: SIZES[sz].rows }); setGrid(Array(SIZES[sz].cols * SIZES[sz].rows).fill("n")); setDoubtful([]); };
   const pick = (i: number) => { setGrid((g) => g.map((c, j) => (j === i ? ORDER[(ORDER.indexOf(c) + 1) % 4] : c))); setDoubtful((d) => d.filter((x) => x !== i)); };
+  const C = enc.fase === "encuadrada" ? "var(--ok)" : enc.fase === "ajustando" ? "#e8b94a" : "var(--ink)";
   const hiddenFile = <input ref={file} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Elegir una foto de la carta" onChange={(e) => void fromFile(e.target.files?.[0])} />;
 
   if (step === "captura" || step === "permiso")
@@ -126,13 +143,21 @@ export function ClaveFoto() {
             <>
               <div className="relative mx-auto mt-6" style={{ aspectRatio: "1 / 1", maxWidth: 420, borderRadius: 6, overflow: "hidden", background: "#12151b" }}>
                 <video ref={video} playsInline muted aria-label="Vista de la cámara" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                {([["left", "top"], ["right", "top"], ["left", "bottom"], ["right", "bottom"]] as const).map(([h, v]) => (
-                  <i key={h + v} style={{ position: "absolute", [h]: 0, [v]: 0, width: 34, height: 34, borderStyle: "solid", borderColor: framed ? "var(--ok)" : "var(--ink)", borderWidth: 0, [`border${v === "top" ? "Top" : "Bottom"}Width`]: 4, [`border${h === "left" ? "Left" : "Right"}Width`]: 4, transition: "border-color 200ms ease-out" }} />
-                ))}
+                <svg viewBox={`0 0 ${vdim.w} ${vdim.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+                  {enc.poligono.length === 4 ? (
+                    <polygon data-testid="borde-carta" data-fase={enc.fase} points={enc.poligono.map((p) => p.join(",")).join(" ")} fill={enc.fase === "encuadrada" ? "rgba(95,179,122,.12)" : "rgba(232,185,74,.10)"} stroke={C} strokeWidth={Math.max(vdim.w, vdim.h) / 150} strokeLinejoin="round" />
+                  ) : (
+                    <rect className="marco-busca" x={vdim.w * 0.12} y={vdim.h * 0.16} width={vdim.w * 0.76} height={vdim.h * 0.68} rx={vdim.w / 40} fill="none" stroke="#f1ead8" strokeWidth={Math.max(vdim.w, vdim.h) / 200} strokeDasharray="14 10" />
+                  )}
+                </svg>
               </div>
-              <p className="mt-4 text-center" aria-live="polite">
-                {framed ? <span className="rounded-full px-3 py-1 text-sm font-semibold" style={{ background: "#1f3a2a", color: "var(--ok)" }}>✓ Carta encuadrada</span> : <span className="text-sm text-muted">Busco la carta…</span>}
+              <p className="mt-4 text-center" role="status" aria-live="polite">
+                <span data-testid="chip-encuadre" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "rgba(16,19,24,.86)", border: `1px solid ${C}`, color: C }}>
+                  <span className="chip-punto" style={{ width: 8, height: 8, borderRadius: "50%", background: C }} />
+                  {enc.fase === "encuadrada" ? "Carta encuadrada" : enc.fase === "ajustando" ? "Ajustando la carta…" : "Buscando la carta…"}
+                </span>
               </p>
+              <p className="mt-2 text-center text-sm text-muted">{enc.fase === "encuadrada" ? "Ya puedes disparar. Mantén quieto un segundo." : enc.fase === "ajustando" ? "Casi. Mantén el móvil quieto." : "Pon la carta dentro del marco. Que se vea entera, con luz."}</p>
               <p className="mt-4 text-center leading-relaxed">Pon la carta <b>plana</b>, sobre un fondo liso, con luz pareja. Puede ir girada: la app la endereza sola.</p>
               <p className="mt-3 text-center text-sm text-muted">La foto se lee en tu móvil y no se envía a ningún sitio.</p>
             </>

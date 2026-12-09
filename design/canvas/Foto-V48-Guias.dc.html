@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>V-48 Guías de encuadre</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&amp;family=Archivo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<style>@keyframes pulse{0%%,100%%{opacity:.35}50%%{opacity:1}}
+@keyframes conv{from{transform:scale(1.18) rotate(-4deg)}to{transform:scale(1) rotate(0)}}
+@keyframes scan{from{transform:translateY(-10%%)}to{transform:translateY(110%%)}}
+@keyframes ok{0%%{stroke-width:2}50%%{stroke-width:6}100%%{stroke-width:3}}
+@keyframes dash{to{stroke-dashoffset:-24}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<div style="width:1280px;height:720px;box-sizing:border-box;background:#101318;color:#f1ead8;font-family:Archivo,system-ui,sans-serif;overflow:hidden;padding:32px 40px"><h2 style="margin:0 0 4px;font:800 28px 'Big Shoulders Display';text-transform:uppercase">V-48 · Guías de encuadre: cómo funcionan</h2><p style="margin:0 0 20px;font-size:14px;color:#9aa1ad">Como la verificación de un documento: el marco te dice qué ve la cámara. Todo en el móvil, sin IA ni red.</p>
+<div style="display:flex;gap:16px;margin-bottom:24px"><div style="width:270px;border:1px solid #2a303a;border-radius:12px;padding:16px;background:#181c23"><div style="font:800 20px 'Big Shoulders Display';text-transform:uppercase;margin-bottom:6px">Buscando</div><div style="font-size:13px;line-height:1.5;color:#c9ccd3">Sin patrón de carta. Marco guía punteado que pulsa, chip blanco «Buscando la carta…». Disparador atenuado (se puede disparar igualmente: el aviso no bloquea).</div></div><div style="width:270px;border:1px solid #2a303a;border-radius:12px;padding:16px;background:#181c23"><div style="font:800 20px 'Big Shoulders Display';text-transform:uppercase;margin-bottom:6px">Ajustando</div><div style="font-size:13px;line-height:1.5;color:#c9ccd3">Se ve una mancha con rojo y azul a la vez. Se dibuja el polígono detectado en ámbar sobre el vídeo y converge suave hacia la carta. Chip «Ajustando la carta…» y barra «Comprobando la cuadrícula 2 de 3».</div></div><div style="width:270px;border:1px solid #2a303a;border-radius:12px;padding:16px;background:#181c23"><div style="font:800 20px 'Big Shoulders Display';text-transform:uppercase;margin-bottom:6px">Encuadrada</div><div style="font-size:13px;line-height:1.5;color:#c9ccd3">El polígono lleva 3 lecturas seguidas estables y cuadra con 5×4 o 5×5. Se vuelve verde, un pulso de 300 ms, chip «Carta encuadrada» y disparador activo.</div></div><div style="width:270px;border:1px solid #2a303a;border-radius:12px;padding:16px;background:#181c23"><div style="font:800 20px 'Big Shoulders Display';text-transform:uppercase;margin-bottom:6px">Se pierde</div><div style="font-size:13px;line-height:1.5;color:#c9ccd3">Si faltan 3 lecturas seguidas vuelve a Ajustando; si faltan 8, a Buscando. Así el marco no parpadea.</div></div></div>
+<div style="display:flex;gap:16px"><div style="flex:1;border:1px solid #2a303a;border-radius:12px;padding:16px;font-size:13px;line-height:1.6;color:#c9ccd3"><b style="color:#f1ead8">Reglas</b><br>· Lectura ligera cada ~200 ms sobre el fotograma reducido; el contorno se dibuja en una capa encima del vídeo.<br>· Colores y texto a la vez (ámbar, verde, blanco): no depende solo del color. El chip se anuncia con aria-live.<br>· Con «reducir movimiento» no hay pulsos ni convergencia: el marco cambia de color sin animar.<br>· Animaciones de 150–300 ms con ease-out.</div><div style="flex:1;border:1px solid #2a303a;border-radius:12px;padding:16px;font-size:13px;line-height:1.6;color:#c9ccd3"><b style="color:#f1ead8">Decisión para ti</b><br>Al quedar «Carta encuadrada» se dispara <b>solo tú</b> (botón), como ahora. Alternativa: disparo automático tras 1 s quieto, con cuenta atrás visible y botón «Cancelar». Recomiendo manual primero y automático como ajuste opcional más adelante.<br><br><b style="color:#f1ead8">Después</b><br>Sacar la lectura de /foto-clave al flujo normal: botón «Leer carta clave» en el móvil del GM (diseño aparte).</div></div></div>
+</x-dc>
+</body>
+</html>

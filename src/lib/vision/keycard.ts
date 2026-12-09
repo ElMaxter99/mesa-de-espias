@@ -41,20 +41,24 @@ export interface KeyReading {
 
 type Cls = Cell | "w" | "x"; // w = blanco/fondo claro, x = otro
 
+/** Umbrales de color (HSV). Exportados solo para el script de ajuste con fotos reales (`scripts/ajustar-colores.mjs`). */
+export const TUNE = { redS: 0.38, redHMax: 12, blueS: 0.3, blueHMin: 208, nHMin: 48, nSMax: 0.45 };
+
 function toCls(r: number, g: number, b: number): Cls {
   const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
   const v = mx / 255, d = mx - mn, s = mx === 0 ? 0 : d / mx;
-  if (v < 0.33 && s < 0.5) return "k";
+  if (v < 0.37 && s < 0.5) return "k";
   if (s < 0.08) return v > 0.72 ? "w" : "x";
   let h: number;
   if (d === 0) h = 0;
   else if (mx === r) h = (60 * ((g - b) / d) + 360) % 360;
   else if (mx === g) h = 60 * ((b - r) / d) + 120;
   else h = 60 * ((r - g) / d) + 240;
-  // Valores medidos en una foto real de la caja de imágenes: rojo ≈ 355° (s .43), azul ≈ 225° (s .55), civil amarillo pálido ≈ 70–90° (s .13–.19).
-  if (s > 0.3 && (h < 22 || h > 335) && v > 0.3) return "r";
-  if (s > 0.3 && h >= 185 && h <= 265 && v > 0.25) return "b";
-  if (s <= 0.45 && h >= 55 && h <= 110 && v > 0.5) return "n";
+  // Valores medidos en fotos reales de la caja de imágenes: rojo ≈ 355–6° (s .43–.59), azul ≈ 225–233° (s .38–.6; lavanda con luz fría), civil amarillo pálido ≈ 45–90° (s .13–.35 según la luz), negro v < .37. Los umbrales de TUNE salen de `scripts/ajustar-colores.mjs` (una combinación en el interior de las que leen todas las fotos reales).
+  // La piel (≈ 10–25°, s ≈ .3–.45) y un tapete celeste (≈ 200°, s ≈ .3) no cuentan.
+  if (s > TUNE.redS && (h <= TUNE.redHMax || h > 335) && v > 0.3) return "r";
+  if (s > TUNE.blueS && h >= TUNE.blueHMin && h <= 262 && v > 0.4) return "b";
+  if (s <= TUNE.nSMax && h >= TUNE.nHMin && h <= 110 && v > 0.5) return "n";
   return "x";
 }
 
@@ -97,27 +101,28 @@ function dilate(mask: Uint8Array, w: number, h: number, rad: number) {
   return out;
 }
 
-/** Componente conexa con más píxeles ancla dentro de la máscara dilatada. */
+/** Componente conexa más parecida a una carta: la que tiene a la vez rojo y azul (anchor: 1 = rojo, 2 = azul). Un fondo de un solo color no vale. */
 function bestComponent(dil: Uint8Array, anchor: Uint8Array, w: number, h: number) {
   const lab = new Int32Array(w * h);
-  let best = 0, bestScore = 0, id = 0;
+  let best = 0, bestScore = 0, bestTotal = 0, id = 0;
   const stack: number[] = [];
   for (let s = 0; s < w * h; s++) {
     if (!dil[s] || lab[s]) continue;
     id++; lab[s] = id; stack.push(s);
-    let score = 0;
+    let nr = 0, nb = 0;
     while (stack.length) {
       const p = stack.pop()!;
-      score += anchor[p];
+      if (anchor[p] === 1) nr++; else if (anchor[p] === 2) nb++;
       const x = p % w, y = (p - x) / w;
       if (x > 0 && dil[p - 1] && !lab[p - 1]) { lab[p - 1] = id; stack.push(p - 1); }
       if (x < w - 1 && dil[p + 1] && !lab[p + 1]) { lab[p + 1] = id; stack.push(p + 1); }
       if (y > 0 && dil[p - w] && !lab[p - w]) { lab[p - w] = id; stack.push(p - w); }
       if (y < h - 1 && dil[p + w] && !lab[p + w]) { lab[p + w] = id; stack.push(p + w); }
     }
-    if (score > bestScore) { bestScore = score; best = id; }
+    const score = 2 * Math.min(nr, nb) + 0.01 * (nr + nb);
+    if (score > bestScore) { bestScore = score; best = id; bestTotal = nr + nb; }
   }
-  return { lab, best, score: bestScore };
+  return { lab, best, score: bestScore, total: bestTotal };
 }
 
 interface Rect { cx: number; cy: number; a: number; x0: number; x1: number; y0: number; y1: number }
@@ -157,7 +162,8 @@ export function readKeyCard(img: Img): KeyReading {
     const c = toCls(rgb[3 * i], rgb[3 * i + 1], rgb[3 * i + 2]);
     cls[i] = c;
     // El negro no ancla ni cuenta para hallar el borde: una mesa oscura lo confundiría.
-    if (c === "r" || c === "b") anchor[i] = 1;
+    if (c === "r") anchor[i] = 1;
+    else if (c === "b") anchor[i] = 2;
     if (c === "r" || c === "b" || c === "n") card[i] = 1;
   }
   const fail = (problems: string[]): KeyReading => ({
@@ -166,9 +172,9 @@ export function readKeyCard(img: Img): KeyReading {
   });
 
   const rad = Math.max(3, Math.round(Math.max(w, h) * 0.025));
-  const dil = dilate(anchor, w, h, rad);
+  const dil = dilate(anchor.map((v) => (v ? 1 : 0)) as Uint8Array, w, h, rad);
   const comp = bestComponent(dil, anchor, w, h);
-  if (comp.score < 40) return fail(["No se ve la carta: encuádrala completa, con luz pareja y sobre un fondo liso."]);
+  if (comp.total < 40 || comp.score < 20) return fail(["No se ve la carta: encuádrala completa, con luz pareja y sobre un fondo liso."]);
 
   // Píxeles de carta (ancla + beige) cerca de la componente.
   const near = dilate(dil.map((v, i) => (comp.lab[i] === comp.best && v ? 1 : 0)) as Uint8Array, w, h, rad);

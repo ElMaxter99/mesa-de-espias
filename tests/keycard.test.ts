@@ -19,6 +19,10 @@ describe("lectura de la carta clave: fotos REALES (caja de imágenes, 4×5)", ()
     ["caja-imagenes-empieza-rojo", "bnbbr" + "rbbbr" + "nnrrn" + "kbrrr", "r"],
     ["caja-imagenes-empieza-azul", "rnbbr" + "rrrrb" + "bbnbb" + "krnbn", "b"],
   ];
+  // Cartas de inicio azul fotografiadas con iPhone (9-dic): la foto original (carta pequeña sobre madera y un tapete celeste, EXIF girado) y un fotograma de la cámara en directo.
+  reales.push(["iphone-original-empieza-azul", "rbbbr" + "rnbbb" + "brrnk" + "rrbnn", "b"], ["iphone-camara-fotograma-empieza-azul", "rbbbr" + "rnbbb" + "brrnk" + "rrbnn", "b"],
+    // Carta en la mano delante de un teclado retroiluminado en azul, con luz fría: los azules salen lavanda (s ≈ .38) y la piel y el teclado confundían la lectura.
+    ["iphone-mano-teclado-azul-empieza-azul", "rbbbr" + "rnbbb" + "brrnk" + "rrbnn", "b"]);
   for (const [f, verdad, start] of reales)
     it(`lee ${f}`, () => {
       const r = readKeyCard(readPng(`tests/fixtures/${f}.png`));

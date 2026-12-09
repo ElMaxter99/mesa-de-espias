@@ -1,11 +1,16 @@
 # Cambios
 
+- Carta en la mano delante de un teclado azul: umbrales de color ajustables (`TUNE`) y script de ajuste; nueva foto de regresión.
+
+- Guías de encuadre en directo en /foto-clave: Buscando → Ajustando (borde detectado dibujado sobre el vídeo) → Carta encuadrada (V-45 a V-48).
+
 ## Pendiente (hoja de ruta)
 - **Música y efectos de sonido** (V0.5): motor y reglas de «qué suena» hechos (`src/lib/audio`); diseño V-34 a V-36 en el lienzo **pendiente de aprobación**; los controles en pantalla se programan cuando se apruebe.
 - Más poses de los personajes (Carmín y Cobalto celebrando o decepcionados, Lupa con megáfono, etc.): una pose por personaje por ahora.
 - Modo avanzado con fotos: la lectura de la carta clave ya tiene motor sin IA e interfaz `/foto-clave` (ver V0.5); falta probarla con la cámara real de un móvil, enlazarla desde el inicio y usar la clave en una sala. Leer el tablero de palabras sigue sin empezar.
 
 ## V0.5 · lectura de la carta clave desde una foto (borrador)
+- **Arreglo tras la primera prueba con un iPhone**: al disparar con la cámara salía «No he encontrado la carta» (se paraba la cámara antes de copiar el fotograma) y un tapete celeste se confundía con la carta (azul más estricto y la carta se elige por tener rojo y azul). Regresiones con las fotos reales del iPhone. Ver `docs/pruebas/foto-carta.md`.
 - **Motor** `src/lib/vision/keycard.ts`: lee la cuadrícula (5×5, **4×5 de la caja de imágenes** o 4×4; rojo, azul, civil, asesino) de una foto, aunque la carta vaya girada, valida los recuentos de cada tamaño y deduce quién empieza. Sin IA ni servicios externos; todo en el móvil. Probado con **2 fotos reales** de la caja de imágenes (exactas) y 180 sintéticas. Detalle y guion de prueba: `docs/pruebas/foto-carta.md`, `scripts/probar-foto.mjs`.
 - **Interfaz `/foto-clave`** (diseño V-37 a V-39 aprobado): cámara con guía y aviso «Carta encuadrada», o elegir foto de la galería; pantalla para revisar (girar, dar la vuelta, tocar casillas, recuento); estados leyendo/error/permiso. La clave se guarda solo en el móvil; todavía no hay enlace desde el inicio ni sala que la use.
 
