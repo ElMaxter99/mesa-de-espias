@@ -41,7 +41,7 @@ const got = new Promise((resolve) => {
       if (status === "SUBSCRIBED") {
         console.log(`· cliente suscrito a room:${code} (${Date.now() - t0} ms)`);
         const ch = sender.channel(`room:${code}`);
-        await ch.send({ type: "broadcast", event: "version", payload: { version: 42 } });
+        await ch.httpSend("version", { version: 42 }); // igual que el servidor de la app
         await sender.removeChannel(ch);
       } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") fail(`Canal en estado ${status}.`);
     });

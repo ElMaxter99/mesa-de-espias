@@ -18,7 +18,8 @@ const fail = (e: { message: string } | null) => {
 async function notify(code: string, version: number) {
   try {
     const ch = db().channel(`room:${code}`);
-    await ch.send({ type: "broadcast", event: "version", payload: { version } });
+    // El servidor no se suscribe: envía por REST de forma explícita (send() lo haría igual, pero queda obsoleto).
+    await ch.httpSend("version", { version });
     await db().removeChannel(ch);
   } catch {
     /* sin Broadcast se sigue funcionando por sondeo */
