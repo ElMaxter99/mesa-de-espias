@@ -31,9 +31,9 @@ Para crear salas hay que registrarse como Game Master en `/registro`; el correo 
 ## Estado y honestidad
 
 - ✅ Reglas, API, cuentas y pantallas del modo digital, probadas con Vitest (106 tests) y con un e2e real de 79 pasos (tele + móviles + panel + superadmin).
-- ✅ El almacén de Supabase (salas, cuentas, invitaciones y ajustes) pasa el e2e completo contra Postgres 16 + PostgREST local (la misma API REST que usa Supabase). ⚠️ Sin probar en un proyecto de Supabase real en la nube, ni Realtime (aquí no se puede descargar su imagen; trae `npm run probar:realtime` para probarlo con tu proyecto).
+- ✅ El almacén de Supabase (salas, cuentas, invitaciones y ajustes) pasa el e2e completo contra Postgres 16 + PostgREST local (la misma API REST que usa Supabase). ✅ Realtime (Broadcast) probado por Maxter contra su proyecto de Supabase real con `npm run probar:realtime`: el aviso `{version}` llegó en 632 ms y, tras pasar a `httpSend()`, en 335 ms sin avisos (9 dic 2026). ⚠️ El almacén, las cuentas y las salas siguen sin probarse en un proyecto de Supabase en la nube.
 - Pruebas reales y evidencias: [docs/pruebas/README.md](docs/pruebas/README.md).
 - ✅ **Batería de imágenes v1**: 150 ilustraciones de tinta en `public/cartas/` (640 px, WebP) con descripción y etiquetas en `src/data/imagenes.json`. El tablero evita repetir etiquetas. Al revelar una carta de imagen, la tele muestra su descripción sobre el color del equipo.
-- ⚠️ La sincronización funciona por sondeo (1,5 s); el aviso por Realtime es opcional y sin probar.
+- La sincronización funciona por sondeo (1,5 s); con Realtime activo el sondeo baja a 6 s y el aviso llega por Broadcast (probado con un proyecto real solo el envío y la recepción del aviso, no una partida completa).
 - 🚧 Modo avanzado (fotografiar la carta clave y el tablero físico) y avatares 3D: futuros. **Regla: sin claves de IA de pago.** La fase 2 será gratuita (lectura de colores sin IA o IA gratuita) y se decidirá más adelante.
 - El límite de peticiones es en memoria (mejor esfuerzo en serverless).
