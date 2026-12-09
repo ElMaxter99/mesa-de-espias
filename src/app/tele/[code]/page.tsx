@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { CoopTele } from "@/components/coop";
 import { Qr } from "@/components/Qr";
+import { DE_EQUIPO, Personaje, useCivilRevelado } from "@/components/personajes";
 import { GameAudio, SoundBar } from "@/components/SoundBar";
 import { Board, ErrorBox, LegalNote, Logo, Skeleton, TEAM_NAME, TEAM_VAR, colsOf } from "@/components/ui";
 import { loadToken } from "@/lib/client/api";
@@ -95,14 +96,17 @@ function Play({ v, skew }: { v: RoomView; skew: number }) {
   const left = useCountdown(g.phase === "playing" ? g.turnEnd : null, skew);
   const over = g.over;
   const turnColor = TEAM_VAR[g.turn];
+  const civil = useCivilRevelado(g.cards, !!over);
   const guessesText = g.guesses === null ? (g.clue ? "intentos ilimitados" : "") : `${g.guesses} ${g.guesses === 1 ? "intento" : "intentos"}`;
   return (
     <main className="mx-auto flex h-dvh max-w-[1500px] flex-col gap-4 p-4 lg:p-6">
       <header className="flex flex-wrap items-center gap-4">
         <Logo size={26} />
-        <div className="ml-auto flex items-center gap-6">
+        <div className="ml-auto flex items-end gap-6">
+          <Personaje id={DE_EQUIPO.r} height={110} />
           <Score t="r" n={g.left.r} />
           <Score t="b" n={g.left.b} />
+          <Personaje id={DE_EQUIPO.b} height={110} />
         </div>
       </header>
 
@@ -118,8 +122,9 @@ function Play({ v, skew }: { v: RoomView; skew: number }) {
               {g.config.clueMode === "typed" ? "El jefe está pensando la pista…" : "El jefe dice la pista en voz alta"}
             </span>
           )}
+          <Personaje id="lupa" height={88} className="ml-auto" />
           {left !== null && (
-            <span className="display ml-auto text-4xl" style={{ color: left <= 10 ? "var(--red)" : undefined }} aria-label={`${left} segundos`}>
+            <span className="display text-4xl" style={{ color: left <= 10 ? "var(--red)" : undefined }} aria-label={`${left} segundos`}>
               {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
             </span>
           )}
@@ -128,9 +133,21 @@ function Play({ v, skew }: { v: RoomView; skew: number }) {
 
       <Board cards={g.cards} cols={colsOf(g.config.size)} big />
 
+      {civil && !over && (
+        <div role="status" aria-live="polite" className="pop fixed bottom-6 right-6 z-10 flex items-end gap-3 rounded-2xl border border-line bg-[var(--surface)] p-4 shadow-xl">
+          <Personaje id="arena" height={220} />
+          <div className="pb-4">
+            <p className="display text-4xl">Carta civil</p>
+            <p className="text-muted">◼ Sin equipo: termina el turno. «Yo solo pasaba por aquí.»</p>
+          </div>
+        </div>
+      )}
+
       {over && (
         <div role="dialog" aria-modal="true" aria-label="Fin de la partida" className="fixed inset-0 z-10 grid place-items-center bg-black/70 p-6">
           <div className="card-panel pop max-w-lg text-center" style={{ borderColor: TEAM_VAR[over.win] }}>
+            {over.why === "assassin" ? <Personaje id="sombra" height={260} className="mx-auto" /> : <Personaje id={DE_EQUIPO[over.win]} height={260} className="mx-auto" />}
+            {over.why === "assassin" && <p className="display mt-2 text-4xl">✕ ¡Era el asesino!</p>}
             <p className="display text-6xl" style={{ color: TEAM_VAR[over.win] }}>Gana el equipo {TEAM_NAME[over.win]}</p>
             <p className="mt-3 text-lg text-muted">
               {over.why === "assassin" ? "El otro equipo destapó al asesino." : "Han encontrado a todos sus agentes."}
