@@ -7,7 +7,7 @@
 
 ## V0.5 · lectura de la carta clave desde una foto (borrador)
 - **Motor** `src/lib/vision/keycard.ts`: lee la cuadrícula 5×5 (rojo, azul, civil, asesino) de una foto, aunque la carta vaya girada, valida los recuentos 9+8/7/1 y deduce quién empieza. Sin IA ni servicios externos; todo en el móvil. 120/120 fotos **sintéticas** en `tests/keycard.test.ts`; **sin probar aún con fotos reales**. Detalle y guion de prueba: `docs/pruebas/foto-carta.md`, `scripts/probar-foto.mjs`.
-- Diseño en el lienzo (V-37 captura, V-38 confirmar, V-39 estados): pendiente de aprobación; no hay interfaz todavía.
+- **Interfaz `/foto-clave`** (diseño V-37 a V-39 aprobado): cámara con guía y aviso «Carta encuadrada», o elegir foto de la galería; pantalla para revisar (girar, dar la vuelta, tocar casillas, recuento); estados leyendo/error/permiso. La clave se guarda solo en el móvil; todavía no hay enlace desde el inicio ni sala que la use.
 
 ## V0.4 · jugadores y arranque de la partida (borrador)
 - **Vincular la tele**: «Soy la tele» (`/tele`) muestra un QR y un código de 4 letras; el Game Master lo escanea con la cámara del móvil (o escribe el código en `/vincular`), elige su sala y la tele entra sola. Alternativa sin cuenta: escribir el código de la sala (solo da la vista pública). La vinculación es de un solo uso y caduca a los 10 minutos. Migraciones `20261209000000_pairings.sql` y `…000100_security_pairings.sql`.

@@ -1,0 +1,208 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { readKeyCard, rotateGrid, type Cell, type KeyReading } from "@/lib/vision/keycard";
+
+const COL: Record<Cell, string> = { r: "var(--red)", b: "var(--blue)", n: "var(--civil)", k: "#000" };
+const NAME: Record<Cell, string> = { r: "rojo", b: "azul", n: "civil", k: "asesino" };
+const ORDER: Cell[] = ["r", "b", "n", "k"];
+type Step = "captura" | "leyendo" | "confirmar" | "error" | "permiso" | "hecho";
+
+function countsOf(g: Cell[]) {
+  const c = { r: 0, b: 0, n: 0, k: 0 };
+  g.forEach((x) => c[x]++);
+  return c;
+}
+function validOf(c: ReturnType<typeof countsOf>) {
+  return c.k === 1 && c.n === 7 && c.r + c.b === 17 && (c.r === 9 || c.b === 9);
+}
+/** Foto → RGBA (máx. 1600 px) sin salir del móvil. */
+async function toImg(src: CanvasImageSource, w: number, h: number) {
+  const s = Math.min(1, 1600 / Math.max(w, h));
+  const c = document.createElement("canvas");
+  c.width = Math.round(w * s); c.height = Math.round(h * s);
+  const x = c.getContext("2d", { willReadFrequently: true })!;
+  x.drawImage(src, 0, 0, c.width, c.height);
+  const d = x.getImageData(0, 0, c.width, c.height);
+  return { width: c.width, height: c.height, data: d.data };
+}
+
+function Tiles({ grid, doubtful = [], onPick, size = 300 }: { grid: Cell[]; doubtful?: number[]; onPick?: (i: number) => void; size?: number }) {
+  return (
+    <div role="grid" aria-label="Clave leída" style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 6, width: size, maxWidth: "100%", aspectRatio: "1 / 1" }}>
+      {grid.map((c, i) => {
+        const d = doubtful.includes(i);
+        return (
+          <button key={i} type="button" role="gridcell" disabled={!onPick} onClick={() => onPick?.(i)}
+            aria-label={`Casilla ${i + 1}: ${NAME[c]}${d ? ", dudosa" : ""}. Toca para cambiar`}
+            style={{ background: COL[c], border: 0, borderRadius: 6, outline: d ? "3px dashed #f6c453" : undefined, outlineOffset: 2, color: "#101318", fontWeight: 800, fontSize: 18, cursor: onPick ? "pointer" : "default", transition: "background 150ms ease-out" }}>
+            {d ? "?" : ""}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ClaveFoto() {
+  const [step, setStep] = useState<Step>("captura");
+  const [grid, setGrid] = useState<Cell[]>([]);
+  const [doubtful, setDoubtful] = useState<number[]>([]);
+  const [msg, setMsg] = useState<string[]>([]);
+  const [framed, setFramed] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const [camOk, setCamOk] = useState(false);
+  const video = useRef<HTMLVideoElement>(null);
+  const stream = useRef<MediaStream | null>(null);
+  const file = useRef<HTMLInputElement>(null);
+
+  const stop = useCallback(() => { stream.current?.getTracks().forEach((t) => t.stop()); stream.current = null; setCamOk(false); }, []);
+  const start = useCallback(async () => {
+    if (!navigator.mediaDevices?.getUserMedia) { setStep("permiso"); return; }
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1600 } }, audio: false });
+      stream.current = s;
+      if (video.current) { video.current.srcObject = s; await video.current.play().catch(() => {}); }
+      setCamOk(true);
+    } catch { setStep("permiso"); }
+  }, []);
+  useEffect(() => { if (step === "captura") void start(); return stop; }, [step, start, stop]);
+
+  // Aviso «Carta encuadrada» mientras se apunta (lectura ligera cada ~0,8 s).
+  useEffect(() => {
+    if (step !== "captura" || !camOk) return;
+    const t = window.setInterval(async () => {
+      const v = video.current;
+      if (!v || !v.videoWidth) return;
+      try { setFramed(readKeyCard(await toImg(v, v.videoWidth, v.videoHeight)).ok); } catch { setFramed(false); }
+    }, 800);
+    return () => window.clearInterval(t);
+  }, [step, camOk]);
+
+  async function analyze(src: CanvasImageSource, w: number, h: number) {
+    stop();
+    setStep("leyendo"); setProgress(10);
+    await new Promise((r) => setTimeout(r, 30));
+    try {
+      const img = await toImg(src, w, h); setProgress(45);
+      await new Promise((r) => setTimeout(r, 30));
+      const r: KeyReading = readKeyCard(img); setProgress(100);
+      if (!r.corners.length) { setMsg(r.problems); setStep("error"); return; }
+      setGrid(r.grid); setDoubtful(r.doubtful); setMsg(r.problems); setStep("confirmar");
+    } catch { setMsg(["No se pudo leer la foto. Prueba con otra."]); setStep("error"); }
+  }
+  async function shoot() {
+    const v = video.current;
+    if (v?.videoWidth) await analyze(v, v.videoWidth, v.videoHeight);
+  }
+  async function fromFile(f: File | undefined) {
+    if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f);
+      await analyze(bmp, bmp.width, bmp.height);
+    } catch { setMsg(["No se pudo abrir esa imagen."]); setStep("error"); }
+  }
+
+  const counts = countsOf(grid);
+  const valid = grid.length === 25 && validOf(counts);
+  const startTeam = counts.r === 9 ? "rojo" : counts.b === 9 ? "azul" : null;
+  const pick = (i: number) => { setGrid((g) => g.map((c, j) => (j === i ? ORDER[(ORDER.indexOf(c) + 1) % 4] : c))); setDoubtful((d) => d.filter((x) => x !== i)); };
+  const hiddenFile = <input ref={file} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Elegir una foto de la carta" onChange={(e) => void fromFile(e.target.files?.[0])} />;
+
+  if (step === "captura" || step === "permiso")
+    return (
+      <div className="flex min-h-[100dvh] flex-col" style={{ background: "#05060a" }}>
+        <div className="flex justify-between p-4 text-sm text-muted"><Link href="/">Cancelar</Link><span>Carta clave</span><span style={{ width: 50 }} /></div>
+        <div className="relative mx-7 flex-1">
+          {step === "captura" ? (
+            <>
+              <div className="relative mx-auto mt-6" style={{ aspectRatio: "1 / 1", maxWidth: 420, borderRadius: 6, overflow: "hidden", background: "#12151b" }}>
+                <video ref={video} playsInline muted aria-label="Vista de la cámara" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+                {([["left", "top"], ["right", "top"], ["left", "bottom"], ["right", "bottom"]] as const).map(([h, v]) => (
+                  <i key={h + v} style={{ position: "absolute", [h]: 0, [v]: 0, width: 34, height: 34, borderStyle: "solid", borderColor: framed ? "var(--ok)" : "var(--ink)", borderWidth: 0, [`border${v === "top" ? "Top" : "Bottom"}Width`]: 4, [`border${h === "left" ? "Left" : "Right"}Width`]: 4, transition: "border-color 200ms ease-out" }} />
+                ))}
+              </div>
+              <p className="mt-4 text-center" aria-live="polite">
+                {framed ? <span className="rounded-full px-3 py-1 text-sm font-semibold" style={{ background: "#1f3a2a", color: "var(--ok)" }}>✓ Carta encuadrada</span> : <span className="text-sm text-muted">Busco la carta…</span>}
+              </p>
+              <p className="mt-4 text-center leading-relaxed">Pon la carta <b>plana</b>, sobre un fondo liso, con luz pareja. Puede ir girada: la app la endereza sola.</p>
+              <p className="mt-3 text-center text-sm text-muted">La foto se lee en tu móvil y no se envía a ningún sitio.</p>
+            </>
+          ) : (
+            <div className="card-panel mt-8 grid gap-3 text-center" style={{ borderColor: "#ff8f86" }} role="alert">
+              <p className="display text-3xl" style={{ color: "#ff8f86" }}>No puedo usar la cámara</p>
+              <p className="text-muted">Permite el acceso a la cámara en el navegador, o elige una foto que ya tengas.</p>
+              <button className="btn" onClick={() => setStep("captura")}>Volver a intentarlo</button>
+            </div>
+          )}
+        </div>
+        <div className="flex items-center justify-between px-7 pb-9 pt-5">
+          <button className="btn" style={{ width: 52, height: 52, padding: 0 }} aria-label="Galería" onClick={() => file.current?.click()}>🖼</button>
+          <button className="btn" disabled={!camOk} aria-label="Hacer foto" onClick={() => void shoot()} style={{ width: 76, height: 76, borderRadius: "50%", border: "5px solid var(--ink)", background: "var(--ink)", padding: 0 }} />
+          <span style={{ width: 52 }} />
+        </div>
+        {hiddenFile}
+      </div>
+    );
+
+  return (
+    <main className="mx-auto flex min-h-[100dvh] max-w-[460px] flex-col gap-4 p-5">
+      {step === "leyendo" && (
+        <div className="grid gap-4 pt-10" role="status" aria-live="polite">
+          <div className="skeleton" style={{ aspectRatio: "1 / 1", width: "100%" }} />
+          <p className="font-semibold">Leyendo la carta…</p>
+          <div style={{ height: 8, borderRadius: 99, background: "var(--surface)" }}><div style={{ width: `${progress}%`, height: "100%", borderRadius: 99, background: "var(--ink)", transition: "width 200ms ease-out" }} /></div>
+          <p className="text-sm text-muted">{progress < 40 ? "Buscando la carta" : "Leyendo colores"} · {progress} %</p>
+        </div>
+      )}
+      {step === "error" && (
+        <div className="grid gap-4 pt-10">
+          <div className="card-panel grid gap-3" style={{ borderColor: "#ff8f86" }} role="alert">
+            <p className="display text-3xl" style={{ color: "#ff8f86" }}>No he encontrado la carta</p>
+            <p className="text-muted">{msg[0] ?? "Prueba con más luz, sin reflejos y de frente."}</p>
+          </div>
+          <button className="btn btn-primary" onClick={() => setStep("captura")}>Hacer otra foto</button>
+          <button className="btn" onClick={() => { setGrid(Array(25).fill("n")); setDoubtful([]); setStep("confirmar"); }}>Introducir la clave a mano</button>
+          {hiddenFile}
+        </div>
+      )}
+      {step === "confirmar" && (
+        <>
+          <div className="flex justify-between text-sm text-muted"><button onClick={() => setStep("captura")}>‹ Repetir foto</button><span>Paso 2 de 2</span></div>
+          <h1 className="display text-4xl">Revisa la clave</h1>
+          <p className="text-sm leading-relaxed text-muted">Así he leído la carta. Toca una casilla para cambiarle el color; las marcadas con ? son las que dudo.</p>
+          <div className="card-panel mx-auto" style={{ padding: 12 }}><Tiles grid={grid} doubtful={doubtful} onPick={pick} /></div>
+          <div className="flex justify-center gap-3">
+            <button className="btn" onClick={() => setGrid((g) => rotateGrid(g, 1))}>↻ Girar 90°</button>
+            <button className="btn" onClick={() => setGrid((g) => rotateGrid(g, 2))}>⇅ Dar la vuelta</button>
+          </div>
+          <div className="flex flex-wrap justify-center gap-2 text-sm" aria-label="Recuento">
+            {(["r", "b", "n", "k"] as Cell[]).map((c) => (
+              <span key={c} className="inline-flex items-center gap-2 rounded-full px-3 py-1" style={{ background: "var(--surface)", border: "1px solid var(--line)" }}>
+                <i style={{ width: 12, height: 12, borderRadius: 3, background: COL[c], border: c === "k" ? "1px solid var(--line)" : 0, display: "inline-block" }} />
+                {counts[c]} {c === "r" ? "rojos" : c === "b" ? "azules" : c === "n" ? "civiles" : "asesino"}
+              </span>
+            ))}
+          </div>
+          <p className="text-center text-sm" aria-live="polite" style={{ color: valid ? "var(--ok)" : "#f6c453" }}>
+            {valid ? `✓ Recuento correcto · empieza el equipo ${startTeam}` : `Debería haber 9 y 8 agentes, 7 civiles y 1 asesino. Revisa las casillas${msg[0] ? "." : "."}`}
+          </p>
+          <div className="flex-1" />
+          <button className="btn btn-primary" disabled={!valid} onClick={() => { try { sessionStorage.setItem("mesa.claveFoto", JSON.stringify({ grid, start: startTeam === "rojo" ? "r" : "b" })); } catch {} setStep("hecho"); }}>Usar esta clave</button>
+          <button className="btn" onClick={() => setStep("captura")}>Repetir foto</button>
+        </>
+      )}
+      {step === "hecho" && (
+        <div className="grid gap-4 pt-10">
+          <div className="pop card-panel grid gap-3" style={{ borderColor: "var(--ok)" }} role="status">
+            <p className="display text-3xl" style={{ color: "var(--ok)" }}>✓ Clave guardada en este móvil</p>
+            <div className="mx-auto"><Tiles grid={grid} size={220} /></div>
+            <p className="text-sm text-muted">Empieza el equipo {startTeam}. De momento la clave solo queda guardada aquí; usarla dentro de una sala llega con el modo de juego con tablero físico.</p>
+          </div>
+          <Link className="btn btn-primary" href="/">Volver al inicio</Link>
+          <button className="btn" onClick={() => setStep("captura")}>Leer otra carta</button>
+        </div>
+      )}
+    </main>
+  );
+}

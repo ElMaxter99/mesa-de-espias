@@ -19,8 +19,9 @@ Consultado online: la carta clave es una cuadrícula 5×5 en rojo, azul, beige (
 | Sin carta | foto sin carta → `ok: false` con aviso | pasa |
 | Script real | `scripts/probar-foto.mjs` con Chromium sobre 3 PNG sintéticos ([resultados](../evidencias/foto-carta/resultados.json)) | las 3 leídas igual que la verdad (salvo giro) |
 | **Fotos reales de una carta física** | **no probado**: este entorno no tiene la carta ni cámara | pendiente |
+| Cámara real de un móvil (permiso, enfoque, autodetección «Carta encuadrada» sobre una carta real) | no probado: solo cámara simulada de Chromium | pendiente |
 | Tablero de palabras/imágenes | no implementado (leer palabras exigiría OCR; se valorará aparte) | pendiente |
-| Interfaz (V-37, V-38, V-39) | diseño publicado, **pendiente de aprobación**; sin programar | pendiente |
+| Interfaz `/foto-clave` (V-37, V-38, V-39, diseño aprobado) | `scripts/prueba-foto-clave.mjs`: Chromium real contra `next start` (build de producción), subiendo PNG por el selector de archivos, con la cámara simulada de Chromium y sin cámara; 13/13 comprobaciones, sin errores de JS | [resumen](../evidencias/foto-carta/ui/resumen.md) y capturas |
 
 ## Guion para probar con tus fotos (en tu máquina)
 ```bash
