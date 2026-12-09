@@ -39,6 +39,8 @@ await sesion("completo", async (p) => {
   ok("V-59: tablero completo → «Tablero detectado · 20 cartas»", /Tablero detectado · 20 cartas/.test(t), t);
   ok("V-59: se dibujan 20 cartas numeradas sobre el vídeo", (await p.locator("[data-testid=carta-viva]").count()) === 20);
   await p.screenshot({ path: `${OUT}/03-v59-listo.png` });
+  const m = await p.evaluate(() => { const b = document.querySelector("button[aria-label='Hacer foto']").getBoundingClientRect(); return { sh: document.documentElement.scrollHeight, ih: innerHeight, bottom: b.bottom, textos: document.querySelectorAll("p,h1").length }; });
+  ok("V-60/V-61: pantalla completa, sin scroll, el disparador a la vista y sin párrafos", m.sh <= m.ih && m.bottom <= m.ih && m.textos === 0, JSON.stringify(m));
   await p.click("button[aria-label='Hacer foto']");
   await p.waitForSelector("[data-testid=resumen]", { timeout: 30000 });
   const r = await p.locator("[data-testid=resumen]").innerText();

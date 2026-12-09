@@ -20,7 +20,6 @@ const shot = async (n) => { await page.waitForTimeout(300); await page.screensho
 const rotations = (g, cols = 5, rows = 5) => { let c = cols, r = rows, x = g.split(""); const o = []; for (let t = 0; t < 4; t++) { o.push(x.join("")); const n = []; for (let i = 0; i < r; i++) for (let j = 0; j < c; j++) n[j * r + (r - 1 - i)] = x[i * c + j]; x = n; [c, r] = [r, c]; } return o; };
 
 await page.goto(`${BASE}/foto-clave`);
-await page.waitForSelector("text=Carta clave");
 await page.waitForSelector("text=No puedo usar la cámara"); // Chromium sin cámara: estado de permiso (V-37 error)
 ok("sin cámara muestra el aviso y la salida por galería", true); await shot("01-sin-camara");
 
@@ -80,6 +79,8 @@ await p3.waitForSelector("[data-testid=borde-carta]", { timeout: 15000 }); await
 await p3.waitForSelector("text=Carta encuadrada", { timeout: 15000 });
 const fases = await p3.evaluate(() => window.__fases); ok("guías: recorre Buscando → Ajustando → Encuadrada con el borde dibujado", fases.some((f) => f.includes("Ajustando")) && fases.at(-1).includes("encuadrada"), fases.join(" → "));
 ok("guías: el borde pasa a verde al encuadrar", (await p3.locator("[data-testid=borde-carta]").getAttribute("data-fase")) === "encuadrada"); ok("cámara con carta real: aviso «Carta encuadrada» en directo", true);
+const m3 = await p3.evaluate(() => { const b = document.querySelector("button[aria-label=\"Hacer foto\"]").getBoundingClientRect(); return { sh: document.documentElement.scrollHeight, ih: innerHeight, bottom: b.bottom, textos: document.querySelectorAll("p,h1").length }; });
+ok("V-62: pantalla completa, sin scroll, disparador a la vista y sin párrafos", m3.sh <= m3.ih && m3.bottom <= m3.ih && m3.textos === 0, JSON.stringify(m3));
 await p3.screenshot({ path: `${OUT}/${String(i++).padStart(2, "0")}-camara-carta-real-encuadrada.png` });
 await p3.click('button[aria-label="Hacer foto"]');
 const res = await Promise.race([p3.waitForSelector("text=Revisa la clave", { timeout: 15000 }).then(() => "leida"), p3.waitForSelector("text=No he encontrado la carta", { timeout: 15000 }).then(() => "no-carta")]).catch(() => "nada");

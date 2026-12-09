@@ -120,59 +120,66 @@ export function TableroFoto() {
   useEffect(() => { if (st.fase === "listo" && cv.current) pintar(cv.current, st.bmp, st.img, st.r, girada ? st.r.giro : 0); }, [st, girada]);
 
   const input = <input ref={file} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Elegir o hacer una foto del tablero" onChange={(e) => { void leer(e.target.files?.[0]); e.target.value = ""; }} />;
+  if (st.fase === "camara" || st.fase === "permiso") {
+    const C = enc.fase === "listo" ? "#6fd08c" : enc.fase === "contando" ? "#f5c542" : "#f1ead8";
+    const chip = enc.fase === "listo" ? `✓ Tablero detectado · ${enc.n} cartas` : enc.fase === "contando" ? (enc.n > 25 ? `Veo ${enc.n} cartas · sobran ${enc.n - 25}` : `Veo ${enc.n} cartas · faltan ${faltan(enc.n)}`) : "Buscando el tablero…";
+    // V-60 / V-61: la cámara ocupa toda la pantalla (sin scroll); encima solo Cancelar, el estado, el contador y el disparador.
+    return (
+      <div style={{ position: "fixed", inset: 0, height: "100dvh", background: "#05060a", overflow: "hidden", overscrollBehavior: "none" }}>
+        {input}
+        {st.fase === "camara" ? (
+          <>
+            <video ref={video} playsInline muted aria-label="Vista de la cámara" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+            <svg viewBox={`0 0 ${vdim.w} ${vdim.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+              {enc.cartas.length === 0 ? (
+                <rect className="marco-busca" x={vdim.w * 0.06} y={vdim.h * 0.14} width={vdim.w * 0.88} height={vdim.h * 0.72} rx={vdim.w / 40} fill="none" stroke="#f1ead8" strokeWidth={Math.max(vdim.w, vdim.h) / 200} strokeDasharray="14 10" />
+              ) : enc.cartas.map((c, i) => (
+                <g key={i} data-testid="carta-viva">
+                  <rect x={c.x - c.lado / 2} y={c.y - c.lado / 2} width={c.lado} height={c.lado} rx={c.lado / 10} fill="rgba(241,234,216,.10)" stroke={C} strokeWidth={Math.max(vdim.w, vdim.h) / 220} />
+                  <text x={c.x} y={c.y} textAnchor="middle" dominantBaseline="central" fontSize={c.lado / 3} fontWeight="700" fill={C}>{i + 1}</text>
+                </g>
+              ))}
+            </svg>
+            <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 120, background: "linear-gradient(rgba(5,6,10,.75),transparent)" }} />
+            <Link href="/" style={{ position: "absolute", left: 16, top: "calc(env(safe-area-inset-top) + 16px)", background: "rgba(16,19,24,.7)", borderRadius: 999, padding: "8px 14px", fontSize: 14 }}>‹ Cancelar</Link>
+            <div role="status" aria-live="polite" style={{ position: "absolute", left: 0, right: 0, top: "calc(env(safe-area-inset-top) + 62px)", display: "flex", justifyContent: "center" }}>
+              <span data-testid="chip-tablero" data-fase={enc.fase} style={{ background: "rgba(16,19,24,.86)", border: `1px solid ${C}`, color: C, borderRadius: 999, padding: "8px 16px", fontWeight: 700, fontSize: 14 }}>{chip}</span>
+            </div>
+            {enc.n > 0 && (
+              <div data-testid="contador" style={{ position: "absolute", right: 16, top: "calc(env(safe-area-inset-top) + 112px)", minWidth: 70, textAlign: "center", background: "rgba(16,19,24,.86)", border: `1px solid ${C}`, borderRadius: 14, padding: "6px 12px" }}>
+                <div className="display" style={{ fontSize: 34, lineHeight: 1, color: C }}>{enc.n}</div>
+                <div className="text-xs text-muted">cartas</div>
+              </div>
+            )}
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 160, background: "linear-gradient(transparent,rgba(5,6,10,.8))" }} />
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: "calc(env(safe-area-inset-bottom) + 30px)", display: "flex", alignItems: "center", justifyContent: "center", gap: 40 }}>
+              <button className="btn" style={{ width: 52, height: 52, padding: 0, background: "rgba(16,19,24,.7)" }} aria-label="Galería" onClick={() => file.current?.click()}>🖼</button>
+              <button className="btn" disabled={!camOk} aria-label="Hacer foto" onClick={() => void disparar()} style={{ width: 76, height: 76, borderRadius: "50%", border: "5px solid var(--ink)", background: "var(--ink)", padding: 0, opacity: enc.fase === "listo" ? 1 : 0.55 }} />
+              <span style={{ width: 52 }} />
+            </div>
+          </>
+        ) : (
+          <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", padding: 24 }}>
+            <div className="card-panel grid gap-3 text-center" style={{ borderColor: "#ff8f86" }} role="alert">
+              <p className="display text-3xl" style={{ color: "#ff8f86" }}>No puedo usar la cámara</p>
+              <p className="text-muted">Permite el acceso a la cámara en el navegador, o elige una foto que ya tengas.</p>
+              <button className="btn" onClick={() => setSt({ fase: "camara" })}>Volver a intentarlo</button>
+              <button className="btn btn-primary" onClick={() => file.current?.click()}>Elegir una foto</button>
+              <Link href="/" className="text-sm text-muted">‹ Cancelar</Link>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
   return (
     <main className="mx-auto flex min-h-[100dvh] max-w-[460px] flex-col gap-4 p-5">
       <div className="flex justify-between text-sm text-muted"><Link href="/">‹ Inicio</Link><span>Ruta de prueba</span></div>
       <h1 className="display text-4xl">Tablero de imágenes</h1>
       <p className="text-sm leading-relaxed text-muted">Pon las cartas en rejilla, separadas, con luz pareja y todas a la vista. La foto se lee en tu móvil y no se envía a ningún sitio. Esto solo comprueba la detección: aún no reconoce qué imagen es cada carta.</p>
       {input}
-      {(st.fase === "camara" || st.fase === "permiso") && (
-        <>
-          {st.fase === "camara" ? (
-            <>
-              <div className="relative mx-auto w-full" style={{ aspectRatio: "3 / 4", borderRadius: 8, overflow: "hidden", background: "#12151b" }}>
-                <video ref={video} playsInline muted aria-label="Vista de la cámara" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                <svg viewBox={`0 0 ${vdim.w} ${vdim.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
-                  {enc.cartas.length === 0 ? (
-                    <rect x={vdim.w * 0.06} y={vdim.h * 0.12} width={vdim.w * 0.88} height={vdim.h * 0.76} rx={vdim.w / 40} fill="none" stroke="#f1ead8" strokeWidth={Math.max(vdim.w, vdim.h) / 200} strokeDasharray="14 10" />
-                  ) : enc.cartas.map((c, i) => (
-                    <g key={i} data-testid="carta-viva">
-                      <rect x={c.x - c.lado / 2} y={c.y - c.lado / 2} width={c.lado} height={c.lado} rx={c.lado / 10} fill="rgba(241,234,216,.10)" stroke={enc.fase === "listo" ? "#6fd08c" : "#f5c542"} strokeWidth={Math.max(vdim.w, vdim.h) / 220} />
-                      <text x={c.x} y={c.y} textAnchor="middle" dominantBaseline="central" fontSize={c.lado / 3} fontWeight="700" fill={enc.fase === "listo" ? "#6fd08c" : "#f5c542"}>{i + 1}</text>
-                    </g>
-                  ))}
-                </svg>
-                {enc.n > 0 && (
-                  <div data-testid="contador" style={{ position: "absolute", right: 10, top: 10, minWidth: 78, textAlign: "center", background: "rgba(16,19,24,.86)", border: `1px solid ${enc.fase === "listo" ? "#6fd08c" : "#f5c542"}`, borderRadius: 14, padding: "6px 12px" }}>
-                    <div className="display" style={{ fontSize: 34, lineHeight: 1, color: enc.fase === "listo" ? "#6fd08c" : "#f5c542" }}>{enc.n}</div>
-                    <div className="text-xs text-muted">{enc.fase === "listo" ? "cartas" : "de 20 o 25"}</div>
-                  </div>
-                )}
-              </div>
-              <p className="text-center" role="status" aria-live="polite">
-                <span data-testid="chip-tablero" data-fase={enc.fase} className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "rgba(16,19,24,.86)", border: `1px solid ${enc.fase === "listo" ? "#6fd08c" : enc.fase === "contando" ? "#f5c542" : "var(--ink)"}`, color: enc.fase === "listo" ? "#6fd08c" : enc.fase === "contando" ? "#f5c542" : "var(--ink)" }}>
-                  {enc.fase === "listo" ? `✓ Tablero detectado · ${enc.n} cartas` : enc.fase === "contando" ? (enc.n > 25 ? `Veo ${enc.n} cartas · sobran ${enc.n - 25}` : `Veo ${enc.n} cartas · faltan ${faltan(enc.n)}`) : "Buscando el tablero…"}
-                </span>
-              </p>
-              <p className="text-center text-sm text-muted">{enc.fase === "listo" ? "Mantén quieto un momento y pulsa el botón. Si el tablero sale girado, lo giro por ti al leerlo." : enc.fase === "contando" ? "Acércate un poco o sube el móvil. Aún no distingo todas." : "Pon todas las cartas dentro del marco, sobre la mesa y con luz. Contaré las que vea."}</p>
-              <div className="flex items-center justify-center gap-8">
-                <button className="btn" style={{ width: 52, height: 52, padding: 0 }} aria-label="Galería" onClick={() => file.current?.click()}>🖼</button>
-                <button className="btn" disabled={!camOk} aria-label="Hacer foto" onClick={() => void disparar()} style={{ width: 76, height: 76, borderRadius: "50%", border: "5px solid var(--ink)", background: "var(--ink)", padding: 0, opacity: enc.fase === "listo" ? 1 : 0.55 }} />
-                <span style={{ width: 52 }} />
-              </div>
-            </>
-          ) : (
-            <div className="card-panel grid gap-3 text-center" style={{ borderColor: "#ff8f86" }} role="alert">
-              <p className="display text-3xl" style={{ color: "#ff8f86" }}>No puedo usar la cámara</p>
-              <p className="text-muted">Permite el acceso a la cámara en el navegador, o elige una foto que ya tengas.</p>
-              <button className="btn" onClick={() => setSt({ fase: "camara" })}>Volver a intentarlo</button>
-              <button className="btn btn-primary" onClick={() => file.current?.click()}>Elegir una foto</button>
-            </div>
-          )}
-        </>
-      )}
-      {st.fase !== "camara" && st.fase !== "permiso" && <button className="btn btn-primary" onClick={() => setSt({ fase: "camara" })}>Probar otra vez con la cámara</button>}
-      {st.fase !== "camara" && st.fase !== "permiso" && <button className="btn" onClick={() => file.current?.click()}>Elegir una foto</button>}
+      <button className="btn btn-primary" onClick={() => setSt({ fase: "camara" })}>Probar otra vez con la cámara</button>
+      <button className="btn" onClick={() => file.current?.click()}>Elegir una foto</button>
 
       {st.fase === "leyendo" && (
         <div className="grid gap-3" role="status" aria-live="polite"><div className="skeleton" style={{ aspectRatio: "3 / 4", width: "100%" }} /><p className="font-semibold">Buscando las cartas…</p></div>

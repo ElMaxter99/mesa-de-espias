@@ -135,43 +135,42 @@ export function ClaveFoto() {
   const hiddenFile = <input ref={file} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Elegir una foto de la carta" onChange={(e) => void fromFile(e.target.files?.[0])} />;
 
   if (step === "captura" || step === "permiso")
+    // V-62: la cámara ocupa toda la pantalla (sin scroll ni párrafos); encima solo Cancelar, el estado y el disparador.
     return (
-      <div className="flex min-h-[100dvh] flex-col" style={{ background: "#05060a" }}>
-        <div className="flex justify-between p-4 text-sm text-muted"><Link href="/">Cancelar</Link><span>Carta clave</span><span style={{ width: 50 }} /></div>
-        <div className="relative mx-7 flex-1">
-          {step === "captura" ? (
-            <>
-              <div className="relative mx-auto mt-6" style={{ aspectRatio: "1 / 1", maxWidth: 420, borderRadius: 6, overflow: "hidden", background: "#12151b" }}>
-                <video ref={video} playsInline muted aria-label="Vista de la cámara" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
-                <svg viewBox={`0 0 ${vdim.w} ${vdim.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
-                  {enc.poligono.length === 4 ? (
-                    <polygon data-testid="borde-carta" data-fase={enc.fase} points={enc.poligono.map((p) => p.join(",")).join(" ")} fill={enc.fase === "encuadrada" ? "rgba(95,179,122,.12)" : "rgba(232,185,74,.10)"} stroke={C} strokeWidth={Math.max(vdim.w, vdim.h) / 150} strokeLinejoin="round" />
-                  ) : (
-                    <rect className="marco-busca" x={vdim.w * 0.12} y={vdim.h * 0.16} width={vdim.w * 0.76} height={vdim.h * 0.68} rx={vdim.w / 40} fill="none" stroke="#f1ead8" strokeWidth={Math.max(vdim.w, vdim.h) / 200} strokeDasharray="14 10" />
-                  )}
-                </svg>
-              </div>
-              <p className="mt-4 text-center" role="status" aria-live="polite">
-                <span data-testid="chip-encuadre" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "rgba(16,19,24,.86)", border: `1px solid ${C}`, color: C }}>
-                  <span className="chip-punto" style={{ width: 8, height: 8, borderRadius: "50%", background: C }} />
-                  {enc.fase === "encuadrada" ? "Carta encuadrada" : enc.fase === "ajustando" ? "Ajustando la carta…" : "Buscando la carta…"}
-                </span>
-              </p>
-              <p className="mt-2 text-center text-sm text-muted">{enc.fase === "encuadrada" ? "Ya puedes disparar. Mantén quieto un segundo." : enc.fase === "ajustando" ? "Casi. Mantén el móvil quieto." : "Pon la carta dentro del marco. Que se vea entera, con luz."}</p>
-              <p className="mt-4 text-center leading-relaxed">Pon la carta <b>plana</b>, sobre un fondo liso, con luz pareja. Puede ir girada: la app la endereza sola.</p>
-              <p className="mt-3 text-center text-sm text-muted">La foto se lee en tu móvil y no se envía a ningún sitio.</p>
-            </>
-          ) : (
-            <div className="card-panel mt-8 grid gap-3 text-center" style={{ borderColor: "#ff8f86" }} role="alert">
+      <div style={{ position: "fixed", inset: 0, height: "100dvh", background: "#05060a", overflow: "hidden", overscrollBehavior: "none" }}>
+        {step === "captura" ? (
+          <>
+            <video ref={video} playsInline muted aria-label="Vista de la cámara" style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }} />
+            <svg viewBox={`0 0 ${vdim.w} ${vdim.h}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true" style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}>
+              {enc.poligono.length === 4 ? (
+                <polygon data-testid="borde-carta" data-fase={enc.fase} points={enc.poligono.map((p) => p.join(",")).join(" ")} fill={enc.fase === "encuadrada" ? "rgba(95,179,122,.12)" : "rgba(232,185,74,.10)"} stroke={C} strokeWidth={Math.max(vdim.w, vdim.h) / 150} strokeLinejoin="round" />
+              ) : (
+                <rect className="marco-busca" x={vdim.w * 0.12} y={vdim.h * 0.2} width={vdim.w * 0.76} height={vdim.h * 0.6} rx={vdim.w / 40} fill="none" stroke="#f1ead8" strokeWidth={Math.max(vdim.w, vdim.h) / 200} strokeDasharray="14 10" />
+              )}
+            </svg>
+            <div style={{ position: "absolute", left: 0, right: 0, top: 0, height: 120, background: "linear-gradient(rgba(5,6,10,.75),transparent)" }} />
+            <Link href="/" style={{ position: "absolute", left: 16, top: "calc(env(safe-area-inset-top) + 16px)", background: "rgba(16,19,24,.7)", borderRadius: 999, padding: "8px 14px", fontSize: 14 }}>‹ Cancelar</Link>
+            <div role="status" aria-live="polite" style={{ position: "absolute", left: 0, right: 0, top: "calc(env(safe-area-inset-top) + 62px)", display: "flex", justifyContent: "center" }}>
+              <span data-testid="chip-encuadre" className="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold" style={{ background: "rgba(16,19,24,.86)", border: `1px solid ${C}`, color: C }}>
+                <span className="chip-punto" style={{ width: 8, height: 8, borderRadius: "50%", background: C }} />
+                {enc.fase === "encuadrada" ? "Carta encuadrada" : enc.fase === "ajustando" ? "Ajustando la carta…" : "Buscando la carta…"}
+              </span>
+            </div>
+            <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: 160, background: "linear-gradient(transparent,rgba(5,6,10,.8))" }} />
+          </>
+        ) : (
+          <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center", padding: 24 }}>
+            <div className="card-panel grid gap-3 text-center" style={{ borderColor: "#ff8f86" }} role="alert">
               <p className="display text-3xl" style={{ color: "#ff8f86" }}>No puedo usar la cámara</p>
               <p className="text-muted">Permite el acceso a la cámara en el navegador, o elige una foto que ya tengas.</p>
               <button className="btn" onClick={() => setStep("captura")}>Volver a intentarlo</button>
+              <Link href="/" className="text-sm text-muted">‹ Cancelar</Link>
             </div>
-          )}
-        </div>
-        <div className="flex items-center justify-between px-7 pb-9 pt-5">
-          <button className="btn" style={{ width: 52, height: 52, padding: 0 }} aria-label="Galería" onClick={() => file.current?.click()}>🖼</button>
-          <button className="btn" disabled={!camOk} aria-label="Hacer foto" onClick={() => void shoot()} style={{ width: 76, height: 76, borderRadius: "50%", border: "5px solid var(--ink)", background: "var(--ink)", padding: 0 }} />
+          </div>
+        )}
+        <div style={{ position: "absolute", left: 0, right: 0, bottom: "calc(env(safe-area-inset-bottom) + 30px)", display: "flex", alignItems: "center", justifyContent: "center", gap: 40 }}>
+          <button className="btn" style={{ width: 52, height: 52, padding: 0, background: "rgba(16,19,24,.7)" }} aria-label="Galería" onClick={() => file.current?.click()}>🖼</button>
+          <button className="btn" disabled={!camOk} aria-label="Hacer foto" onClick={() => void shoot()} style={{ width: 76, height: 76, borderRadius: "50%", border: "5px solid var(--ink)", background: "var(--ink)", padding: 0, opacity: enc.fase === "encuadrada" ? 1 : 0.55 }} />
           <span style={{ width: 52 }} />
         </div>
         {hiddenFile}
