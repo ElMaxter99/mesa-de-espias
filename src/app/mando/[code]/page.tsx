@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { GameAudio, SoundBar } from "@/components/SoundBar";
 import { PlayersPanel, usePresence } from "@/components/players";
+import { PhysicalController } from "@/components/fisico";
 import { CoopController, FACE_VAR, faceOfTeam } from "@/components/coop";
 import { Board, ErrorBox, LegalNote, Logo, Skeleton, TEAM_NAME, TEAM_VAR, colsOf } from "@/components/ui";
 import { actRoom, ApiError, clearToken, joinRoom, loadToken, roomInfo, saveToken } from "@/lib/client/api";
@@ -282,6 +283,8 @@ function Controller({ code, token, view, skew, refresh, onLeft }: { code: string
       }} />}
       {me.retired ? (
         <p className="card-panel text-center" role="status" style={{ borderColor: "var(--red)" }}>El Game Master te ha retirado de la partida. Puedes esperar a que te restaure o salir de la sala.</p>
+      ) : view.game.config.physical ? (
+        <PhysicalController view={view} run={run} pending={pending} code={code} />
       ) : coop ? (
         <CoopController view={view} skew={skew} run={run} pending={pending} />
       ) : view.game.phase === "lobby" ? (

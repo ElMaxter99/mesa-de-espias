@@ -9,9 +9,12 @@ import { PACKS } from "@/lib/rules/content";
 import { AppNav, Page, PHASE_CHIP, PHASE_LABEL, ago, useRequireMe } from "@/components/shell";
 import { Qr } from "@/components/Qr";
 import { ErrorBox, Skeleton } from "@/components/ui";
+import { ClaveFoto } from "@/components/clave-foto";
+import { claveKey, type ClaveGuardada } from "@/components/fisico";
 
 type Cfg = typeof DEFAULT_CONFIG;
 const STEPS = ["Contenido", "Ajustes", "Resumen"];
+const STEPS_FISICO = ["Contenido", "Ajustes", "Clave", "Resumen"];
 
 function Choice<T extends string | number>({ value, current, onPick, title, text }: { value: T; current: T; onPick: (v: T) => void; title: string; text?: string }) {
   return (
@@ -35,6 +38,8 @@ export default function Nueva() {
   const [mode, setMode] = useState<"teams" | "coop">("teams");
   const [coop, setCoop] = useState(COOP_DEFAULT);
   const [step, setStep] = useState(0);
+  const [fisico, setFisico] = useState(false);
+  const [clave, setClave] = useState<ClaveGuardada | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ code: string; screenToken: string } | null>(null);
@@ -46,8 +51,9 @@ export default function Nueva() {
     setBusy(true);
     setError(null);
     try {
-      const r = mode === "coop" ? await createCoopRoom({ ...coop, content: cfg.content }) : await createRoom(cfg);
+      const r = fisico ? await createRoom({ ...cfg, physical: true }) : mode === "coop" ? await createCoopRoom({ ...coop, content: cfg.content }) : await createRoom(cfg);
       saveToken("tele", r.code, r.screenToken);
+      if (fisico && clave) { try { sessionStorage.setItem(claveKey(r.code), JSON.stringify(clave)); } catch {} }
       setCreated(r);
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo crear la sala.");
@@ -112,43 +118,52 @@ export default function Nueva() {
     );
   }
 
+  const steps = fisico ? STEPS_FISICO : STEPS;
+  const kind = steps[step];
   const cards = cfg.size === "5x5" ? "5×5 (25 cartas)" : cfg.size === "4x5" ? "4×5 (20 cartas)" : "4×4 (16 cartas)";
   return (
     <Page>
       <AppNav me={me} area="panel" />
       <main className="flex flex-col gap-6">
         <ol className="flex flex-wrap items-center gap-3" aria-label="Pasos">
-          {STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <li key={s} className="flex items-center gap-3" aria-current={i === step ? "step" : undefined}>
               <span className="step-dot" data-on={i === step ? 1 : undefined} data-done={i < step ? 1 : undefined}>{i < step ? "✓" : i + 1}</span>
               <span className="font-semibold" style={{ color: i === step ? "var(--ink)" : "var(--muted)" }}>{s}</span>
-              {i < 2 && <span className="h-0.5 w-10" style={{ background: "var(--line)" }} />}
+              {i < steps.length - 1 && <span className="h-0.5 w-10" style={{ background: "var(--line)" }} />}
             </li>
           ))}
         </ol>
 
         {error && <ErrorBox message={error} />}
 
-        {step === 0 && (
+        {kind === "Contenido" && (
           <section className="flex flex-col gap-4">
             <h1 className="display text-5xl">¿Con qué jugáis?</h1>
+            <div role="radiogroup" aria-label="Tablero en pantalla o físico" className="grid gap-4 md:grid-cols-2">
+              <Choice value="pantalla" current={fisico ? "fisico" : "pantalla"} onPick={() => { setFisico(false); setClave(null); }} title="Tablero en pantalla" text="La app reparte palabras o imágenes y la tele las muestra." />
+              <Choice value="fisico" current={fisico ? "fisico" : "pantalla"} onPick={() => { setFisico(true); setMode("teams"); }} title="Tablero físico" text="Jugáis con vuestra caja. Fotografías la carta clave y la app lleva turnos y puntos." />
+            </div>
+            {!fisico && (<>
             <p className="text-muted">Elige qué aparece en las cartas del tablero.</p>
             <div role="radiogroup" aria-label="Cartas del tablero" className="grid gap-4 md:grid-cols-3">
               <Choice value="words" current={cfg.content} onPick={(v) => set("content", v)} title="Palabras" text="Palabras propias en español, por packs: Cotidiano, Aventura y Ciudad." />
               <Choice value="images" current={cfg.content} onPick={(v) => set("content", v)} title="Imágenes" text="150 ilustraciones de tinta sorprendentes y fáciles de describir." />
               <Choice value="mixed" current={cfg.content} onPick={(v) => set("content", v)} title="Mixto" text="Mitad palabras y mitad imágenes: más pistas posibles." />
-            </div>
-            <div className="card-panel flex items-center justify-between gap-3">
-              <div><b>¿Tienes un tablero ya hecho?</b><p className="text-sm text-muted">Modo avanzado con fotos del tablero físico.</p></div>
-              <span className="chip mute">Próximamente</span>
-            </div>
+            </div></>)}
           </section>
         )}
 
-        {step === 1 && (
+        {kind === "Ajustes" && (
           <section className="flex flex-col gap-5">
             <h1 className="display text-5xl">Ajusta la partida</h1>
             <p className="text-muted">Todo se puede cambiar antes de empezar.</p>
+            {fisico ? (
+              <div className="card-panel flex flex-col gap-3"><b>Reloj por turno</b>
+                <div role="radiogroup" aria-label="Reloj por turno" className="grid gap-3 sm:grid-cols-4">
+                  {([0, 60, 90, 120] as const).map((t) => <Choice key={t} value={t} current={cfg.turnSeconds} onPick={(v) => set("turnSeconds", v)} title={t === 0 ? "Sin" : `${t} s`} />)}
+                </div></div>
+            ) : (<>
             <div className="card-panel flex flex-col gap-3"><b>Modo de juego</b>
               <div role="radiogroup" aria-label="Modo de juego" className="grid gap-3 sm:grid-cols-2">
                 <Choice value="teams" current={mode} onPick={setMode} title="Por equipos" text="Rojo contra azul, un jefe por equipo." />
@@ -201,17 +216,37 @@ export default function Nueva() {
                 {([0, 60, 90, 120] as const).map((t) => <Choice key={t} value={t} current={cfg.turnSeconds} onPick={(v) => set("turnSeconds", v)} title={t === 0 ? "Sin" : `${t} s`} />)}
               </div></div>
             </>)}
+            </>)}
           </section>
         )}
 
-        {step === 2 && (
+        {kind === "Clave" && (
+          <section className="flex flex-col gap-3">
+            {clave ? (
+              <div className="pop card-panel flex flex-col gap-3" role="status" style={{ borderColor: "var(--ok)" }}>
+                <p className="display text-3xl" style={{ color: "var(--ok)" }}>✓ Clave leída</p>
+                <p className="text-muted">Empieza el equipo {clave.start === "r" ? "rojo" : "azul"} · {clave.key.length} cartas. La tele nunca recibe la clave.</p>
+                <div className="flex gap-3"><button className="btn" onClick={() => setClave(null)}>Leer otra carta</button><button className="btn btn-3d" style={{ padding: "0 24px" }} onClick={() => setStep(step + 1)}>Seguir</button></div>
+              </div>
+            ) : (
+              <ClaveFoto embedded stepLabel={`Paso ${step + 1} de ${steps.length}`} onBack={() => setStep(step - 1)} onUse={(r) => { setClave({ key: r.grid as ClaveGuardada["key"], start: r.start }); }} />
+            )}
+          </section>
+        )}
+
+        {kind === "Resumen" && (
           <section className="flex flex-col gap-5">
             <h1 className="display text-5xl">Todo listo</h1>
             <p className="text-muted">Revisa y crea la sala. Te daremos el código para la tele.</p>
             <div className="card-panel">
               <dl className="grid grid-cols-[140px_1fr] gap-y-2">
-                <dt className="text-muted">Modo</dt><dd>{mode === "coop" ? "Cooperativo" : "Por equipos"}</dd>
-                {mode === "coop" ? (
+                <dt className="text-muted">Modo</dt><dd>{fisico ? "Tablero físico" : mode === "coop" ? "Cooperativo" : "Por equipos"}</dd>
+                {fisico ? (
+                  <>
+                    <dt className="text-muted">Clave</dt><dd>{clave ? `Leída · empieza el equipo ${clave.start === "r" ? "rojo" : "azul"}` : "Sin leer"}</dd>
+                    <dt className="text-muted">Reloj</dt><dd>{cfg.turnSeconds === 0 ? "Sin reloj" : `${cfg.turnSeconds} s por turno`}</dd>
+                  </>
+                ) : mode === "coop" ? (
                   <>
                     <dt className="text-muted">Contenido</dt><dd>{cfg.content === "images" ? "Imágenes" : cfg.content === "mixed" ? "Mixto" : "Palabras"}{cfg.content !== "images" && ` · pack ${PACKS.find((p) => p.id === coop.pack)?.name}`} · 5×5 (25 cartas)</dd>
                     <dt className="text-muted">Turnos</dt><dd>{coop.turns}{coop.suddenDeath ? " + muerte súbita" : " (sin muerte súbita)"}</dd>
@@ -238,13 +273,14 @@ export default function Nueva() {
           </section>
         )}
 
+        {kind !== "Clave" && (
         <footer className="flex items-center justify-between border-t border-[color:var(--line)] pt-4">
           {step > 0 ? <button className="btn" onClick={() => setStep(step - 1)} disabled={busy}>Atrás</button> : <Link href="/panel" className="btn">Cancelar</Link>}
-          <span className="text-muted">Paso {step + 1} de 3</span>
-          {step < 2
-            ? <button className="btn btn-3d" style={{ padding: "0 24px" }} onClick={() => setStep(step + 1)}>Siguiente</button>
-            : <button className="btn btn-3d" style={{ padding: "0 24px" }} onClick={create} disabled={busy}>{busy ? "Creando sala…" : "Crear sala"}</button>}
-        </footer>
+          <span className="text-muted">Paso {step + 1} de {steps.length}</span>
+          {step < steps.length - 1
+            ? <button className="btn btn-3d" style={{ padding: "0 24px" }} onClick={() => setStep(step + 1)}>Siguiente: {steps[step + 1].toLowerCase()}</button>
+            : <button className="btn btn-3d" style={{ padding: "0 24px" }} onClick={create} disabled={busy || (fisico && !clave)}>{busy ? "Creando sala…" : "Crear sala"}</button>}
+        </footer>)}
       </main>
     </Page>
   );

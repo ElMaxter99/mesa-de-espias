@@ -1,5 +1,6 @@
 import { generateBoard, remaining } from "./board";
-import type { Action, Card, Clue, Config, Game, Snapshot, Team } from "./types";
+import { LAYOUTS } from "./presets";
+import type { Action, Card, Clue, Config, Game, Key, Size, Snapshot, Team } from "./types";
 
 export const DEFAULT_CONFIG: Config = {
   content: "words",
@@ -59,6 +60,20 @@ export function guessesFor(n: number): number | null {
   return n + 1;
 }
 
+/** Nombre de una posición del tablero físico: columna en letras y fila en números (A1 arriba a la izquierda). */
+export const positionLabel = (i: number, cols: number) => `${"ABCDE"[i % cols]}${Math.floor(i / cols) + 1}`;
+
+/** Tamaño de tablero y comprobación de recuentos de una clave leída de una carta física; lanza `ERR:clave_invalida`. */
+export function checkKey(key: Key[], start: Team): Size {
+  const size = (Object.keys(LAYOUTS) as Size[]).find((s) => LAYOUTS[s].rows * LAYOUTS[s].cols === key.length);
+  if (!size) throw new Error("ERR:clave_invalida");
+  const L = LAYOUTS[size];
+  const n = (k: Key) => key.filter((x) => x === k).length;
+  const other: Team = start === "r" ? "b" : "r";
+  if (n(start) !== L.starter || n(other) !== L.other || n("n") !== L.civil || n("k") !== L.assassin) throw new Error("ERR:clave_invalida");
+  return size;
+}
+
 /** Reglas del juego en modo digital. Función pura: devuelve el estado nuevo o lanza `ERR:código`. */
 export function reduce(g: Game, a: Action): Game {
   switch (a.type) {
@@ -71,6 +86,26 @@ export function reduce(g: Game, a: Action): Game {
         cards,
         start,
         turn: start,
+        clue: null,
+        guesses: null,
+        over: null,
+        turnEnd: clock(g.config, a.now),
+        undo: [],
+      };
+    }
+    case "startKey": {
+      if (g.phase === "playing") throw new Error("ERR:ya_empezada");
+      if (!g.config.physical) throw new Error("ERR:no_se_puede");
+      const size = checkKey(a.key, a.start);
+      const cols = LAYOUTS[size].cols;
+      const cards: Card[] = a.key.map((key, i) => ({ i, kind: "w", text: positionLabel(i, cols), key, revealed: false }));
+      return {
+        ...g,
+        config: { ...g.config, size, clueMode: "voice" },
+        phase: "playing",
+        cards,
+        start: a.start,
+        turn: a.start,
         clue: null,
         guesses: null,
         over: null,
