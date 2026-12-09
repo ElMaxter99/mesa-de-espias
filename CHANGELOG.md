@@ -3,7 +3,11 @@
 ## Pendiente (hoja de ruta)
 - **Música y efectos de sonido**, como en Subasta Salvaje: para cuando acabe la lista de tareas actual. Irá con **diseño previo** en el lienzo y respetará una opción de **silenciar** en los ajustes. Sin empezar.
 - Personajes finales (avatares): a la espera de los ejemplos de Maxter.
-- Modo avanzado con fotos del tablero físico: fase 2, gratuita, a decidir.
+- Modo avanzado con fotos: la **lectura de la carta clave** ya tiene motor sin IA (ver V0.5); falta la interfaz (diseño V-37 a V-39 pendiente de aprobar) y probarlo con fotos reales. Leer el tablero de palabras sigue sin empezar.
+
+## V0.5 · lectura de la carta clave desde una foto (borrador)
+- **Motor** `src/lib/vision/keycard.ts`: lee la cuadrícula 5×5 (rojo, azul, civil, asesino) de una foto, aunque la carta vaya girada, valida los recuentos 9+8/7/1 y deduce quién empieza. Sin IA ni servicios externos; todo en el móvil. 120/120 fotos **sintéticas** en `tests/keycard.test.ts`; **sin probar aún con fotos reales**. Detalle y guion de prueba: `docs/pruebas/foto-carta.md`, `scripts/probar-foto.mjs`.
+- Diseño en el lienzo (V-37 captura, V-38 confirmar, V-39 estados): pendiente de aprobación; no hay interfaz todavía.
 
 ## V0.4 · jugadores y arranque de la partida (borrador)
 - **Vincular la tele**: «Soy la tele» (`/tele`) muestra un QR y un código de 4 letras; el Game Master lo escanea con la cámara del móvil (o escribe el código en `/vincular`), elige su sala y la tele entra sola. Alternativa sin cuenta: escribir el código de la sala (solo da la vista pública). La vinculación es de un solo uso y caduca a los 10 minutos. Migraciones `20261209000000_pairings.sql` y `…000100_security_pairings.sql`.

@@ -12,6 +12,7 @@ El diseño vive en el lienzo de claude.ai (un único lienzo, «Mesa de espías �
 | V0.2 · flujo de cuentas | `Flujo-Cuentas` | Aprobado | Maxter | — |
 | V0.3 · modo cooperativo | `Coop-V13…V22` (V-13 a V-22: asistente, tele, móvil del jefe y de quien adivina, sala, estados, flujo y reglas) | Aprobado | Maxter («Me gusta el modo cooperativo, ok diseño») | `src/components/coop.tsx`, `src/app/panel/nueva/page.tsx` |
 | V0.4 · jugadores y arranque | `V24…V33` (inicio con tres entradas, «Soy la tele» y sus estados, vincular desde el móvil del GM, sala creada con QR, unirme, mi perfil, salir, panel de jugadores y flujo completo) | Aprobado | Maxter («diseño ok») | `src/app/tele/page.tsx`, `src/app/vincular/page.tsx`, `src/components/players.tsx`, `src/app/mando/[code]/page.tsx` |
+| V0.5 · fotos de la carta clave | `Foto-V37…V39` (captura, confirmar lectura, estados) | **Pendiente de aprobación** (no copiado aún a `design/canvas/`) | — | — |
 
 `canvas.json` es el índice del lienzo. Los tableros anteriores (sistema de diseño, modo digital) siguen en el lienzo de claude.ai.
 

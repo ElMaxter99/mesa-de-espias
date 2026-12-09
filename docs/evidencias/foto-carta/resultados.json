@@ -1,0 +1,50 @@
+[
+  {
+    "foto": "girada-sombra-madera.png",
+    "ok": true,
+    "confianza": 1,
+    "empieza": "b",
+    "grid": "nrbrrnbrkrbbnrnbbnnbrnbrb",
+    "recuentos": {
+      "r": 8,
+      "b": 9,
+      "n": 7,
+      "k": 1
+    },
+    "dudosas": [],
+    "problemas": [],
+    "ms": 216
+  },
+  {
+    "foto": "mesa-oscura-inclinada.png",
+    "ok": true,
+    "confianza": 1,
+    "empieza": "b",
+    "grid": "rbrbnrrrkbnnnrrbbnbbbnbrn",
+    "recuentos": {
+      "r": 8,
+      "b": 9,
+      "n": 7,
+      "k": 1
+    },
+    "dudosas": [],
+    "problemas": [],
+    "ms": 197
+  },
+  {
+    "foto": "recta.png",
+    "ok": true,
+    "confianza": 1,
+    "empieza": "b",
+    "grid": "brbnbrrbrbnbnrrnbnnbkbrnr",
+    "recuentos": {
+      "r": 8,
+      "b": 9,
+      "n": 7,
+      "k": 1
+    },
+    "dudosas": [],
+    "problemas": [],
+    "ms": 148
+  }
+]

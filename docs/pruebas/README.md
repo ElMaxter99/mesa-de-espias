@@ -20,6 +20,7 @@ Navegador (tele / móvil / panel) ──fetch──▶ Next.js /api/*  ──▶
 | Flujo completo en navegador | `npm run e2e` (62 pasos) | [e2e/resumen.md](../evidencias/e2e/resumen.md) |
 | API completa con sesiones y permisos | `scripts/prueba-http.mjs` contra `next start` (build de producción, 26 comprobaciones) | [prueba-http.txt](../evidencias/prueba-http.txt) |
 | Interfaz | `scripts/prueba-navegador.mjs` (Chromium real): registro, asistente, sala creada, tele, panel, admin | capturas `docs/evidencias/*.png` |
+| Lectura de la carta clave (foto) | Vitest con fotos sintéticas + `scripts/probar-foto.mjs` | [foto-carta.md](foto-carta.md) (sin fotos reales aún) |
 | Migraciones | `npm run db:migrate` contra PostgreSQL 16.15 local, base vacía, repetido | [db-migrate.txt](../evidencias/db-migrate.txt) |
 
 ## E2E completo (`npm run e2e`)
