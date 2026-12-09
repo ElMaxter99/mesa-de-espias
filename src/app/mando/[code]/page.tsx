@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { GameAudio, SoundBar } from "@/components/SoundBar";
 import { PlayersPanel, usePresence } from "@/components/players";
 import { CoopController, FACE_VAR, faceOfTeam } from "@/components/coop";
 import { Board, ErrorBox, LegalNote, Logo, Skeleton, TEAM_NAME, TEAM_VAR, colsOf } from "@/components/ui";
@@ -263,11 +264,13 @@ function Controller({ code, token, view, skew, refresh, onLeft }: { code: string
   const coop = !!view.coop;
   return (
     <main className="mx-auto flex min-h-dvh max-w-xl flex-col gap-4 p-4">
+      <GameAudio view={view} skew={skew} role="mando" />
       <header className="flex items-center justify-between gap-3">
         <span className="display text-2xl" style={{ color: coop ? FACE_VAR[faceOfTeam(me.team)] : TEAM_VAR[me.team] }}>
           {coop ? `Cara ${faceOfTeam(me.team)} · ${me.role === "jefe" ? "Jefe" : "Apoyo"}` : `${TEAM_NAME[me.team]} · ${me.role === "jefe" ? "Jefe" : "Agente"}`}
         </span>
         <span className="flex items-center gap-3 text-sm text-muted">Sala {code}
+          <SoundBar compact />
           <button className="btn" style={{ minHeight: 36, padding: "0 12px", fontSize: 13 }} aria-expanded={profile} onClick={() => setProfile((x) => !x)}>Mi perfil</button>
         </span>
       </header>

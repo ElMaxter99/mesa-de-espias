@@ -5,6 +5,11 @@
 - Personajes finales (avatares): a la espera de los ejemplos de Maxter.
 - Modo avanzado con fotos del tablero físico: fase 2, gratuita, a decidir.
 
+## V0.5 · música y sonido (borrador)
+- Sonido sintetizado con Web Audio (sin archivos ni licencias): efectos para entrar/salir, pista, carta propia/neutral/rival, asesino, cambio de turno, cuenta atrás, victoria y derrota; música en la tele (sala de espera, partida, últimos 10 s, fin). Tele con sonido y música activados (tras «Activar sonido»); móvil en silencio hasta activarlo. Silencio, música y volumen siempre a mano; se recuerdan por dispositivo. Docs: `docs/sonido.md`.
+- Diseño: `design/canvas/` V-34 a V-36. Para V0.6: interruptor del GM para silenciar la tele (requiere migración).
+- e2e: 82 pasos (3 nuevos). Vitest: 116 tests. No verificado: cómo suena de verdad (sin audio en el contenedor).
+
 ## V0.4 · jugadores y arranque de la partida (borrador)
 - **Vincular la tele**: «Soy la tele» (`/tele`) muestra un QR y un código de 4 letras; el Game Master lo escanea con la cámara del móvil (o escribe el código en `/vincular`), elige su sala y la tele entra sola. Alternativa sin cuenta: escribir el código de la sala (solo da la vista pública). La vinculación es de un solo uso y caduca a los 10 minutos. Migraciones `20261209000000_pairings.sql` y `…000100_security_pairings.sql`.
 - **Jugadores** (basado en Subasta Salvaje): «Mi perfil» (nombre, avatar y, en la sala de espera, equipo/cara y rol), «No soy yo · Salir», presencia «Conectado/Desconectado» (aviso cada 20 s, 40 s de margen), y para el anfitrión: retirar, restaurar, expulsar, cerrar altas y máximo de jugadores. No se repiten nombres.

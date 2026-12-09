@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { sceneFor, soundsFor, type AudioView } from "@/lib/audio/events";
 
-const base: AudioView = { phase: "playing", players: 4, turn: "r", clueWord: null, revealed: 0, revealedByKey: { own: 0, neutral: 0, enemy: 0, assassin: 0 }, secondsLeft: null, won: null };
+const base: AudioView = { phase: "playing", players: 4, turn: "r", clueWord: null, revealed: 0, revealedByKey: { r: 0, b: 0, neutral: 0, assassin: 0 }, secondsLeft: null, won: null };
 const v = (p: Partial<AudioView>): AudioView => ({ ...base, ...p });
-const by = (p: Partial<NonNullable<AudioView["revealedByKey"]>>) => ({ own: 0, neutral: 0, enemy: 0, assassin: 0, ...p });
+const by = (p: Partial<NonNullable<AudioView["revealedByKey"]>>) => ({ r: 0, b: 0, neutral: 0, assassin: 0, ...p });
 
 describe("sonido: qué suena al cambiar la sala", () => {
   it("no suena nada en la primera vista", () => expect(soundsFor(null, base)).toEqual([]));
@@ -15,9 +15,9 @@ describe("sonido: qué suena al cambiar la sala", () => {
   it("empieza la partida", () => expect(soundsFor(v({ phase: "lobby" }), base)).toEqual(["start"]));
   it("llega una pista", () => expect(soundsFor(base, v({ clueWord: "mar" }))).toEqual(["clue"]));
   it("carta propia, neutral, rival y asesino", () => {
-    expect(soundsFor(base, v({ revealed: 1, revealedByKey: by({ own: 1 }) }))).toEqual(["good"]);
+    expect(soundsFor(base, v({ revealed: 1, revealedByKey: by({ r: 1 }) }))).toEqual(["good"]);
     expect(soundsFor(base, v({ revealed: 1, revealedByKey: by({ neutral: 1 }) }))).toEqual(["neutral"]);
-    expect(soundsFor(base, v({ revealed: 1, revealedByKey: by({ enemy: 1 }) }))).toEqual(["enemy"]);
+    expect(soundsFor(base, v({ revealed: 1, revealedByKey: by({ b: 1 }) }))).toEqual(["enemy"]);
     expect(soundsFor(base, v({ revealed: 1, revealedByKey: by({ assassin: 1 }) }))).toEqual(["assassin"]);
   });
   it("cambio de turno sin carta: aviso de turno", () => expect(soundsFor(base, v({ turn: "b" }))).toEqual(["turn"]));

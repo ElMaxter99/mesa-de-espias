@@ -14,3 +14,7 @@ Basado en el sistema de Subasta Salvaje (`docs/SONIDO.md` de ese repo): **todo s
 
 ## No verificado
 El contenedor no tiene salida de audio: los tests comprueban la lógica, no cómo suena. Afinar melodías y volúmenes (`SCENES` y ganancias de `play()` en `engine.ts`) escuchando la app.
+
+## Estado V0.5
+Conectado según el diseño aprobado (V-34 a V-36): `src/components/SoundBar.tsx` (barra de la tele y botón de altavoz del móvil), `src/lib/audio/use-audio.ts` (hook que compara vistas). Decisiones: tele con sonido y música activados por defecto (tras el primer toque, «Activar sonido»); móvil en silencio hasta que se activa y sin música. El interruptor del Game Master para silenciar la tele desde su panel queda para la V0.6 (requiere migración).
+Probado en navegador real (Playwright/Chromium, `npm run e2e`, 3 pasos nuevos): activar sonido en la tele, el móvil empieza en silencio, se cuentan los osciladores de Web Audio que se crean (música y efectos), silenciar y recarga.
