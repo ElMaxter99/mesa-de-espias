@@ -19,7 +19,7 @@ El diseño vive en el lienzo de claude.ai (un único lienzo, «Mesa de espías �
 
 ## Desviaciones respecto al diseño aprobado
 
-- **V0.5 · V-43**: en la tele las tarjetas son anchas y bajas, así que la ficha pone el retrato en un cuadrado a la izquierda y la palabra a su lado (en el móvil, el retrato llena la tarjeta y la palabra va en una franja inferior, como en el diseño). Hay 1 retrato por grupo hasta que haya más.
+- **V0.5 · V-43**: en la tele las tarjetas son anchas y bajas, así que la ficha pone el retrato en un cuadrado a la izquierda y la palabra a su lado (en el móvil, el retrato llena la tarjeta y la palabra va en una franja inferior, como en el diseño). Retratos: 4 rojos, 4 azules, 3 civiles y 3 de asesino (V-44 preveía 1 por grupo hasta tener más).
 
 - **V0.5 · sonido**: no se ha programado el interruptor del Game Master (queda para V0.6). V-34: la barra se queda fija abajo a la derecha de la tele; el botón «Activar sonido» va dentro de la propia barra (no en un aviso aparte). V-35: el ajuste vive solo como botón de altavoz en la cabecera del móvil (sin panel).
 - **V0.5 · V-41/V-42**: Lupa va dentro de la barra de turno (no en una columna aparte); la pista sigue en la barra. La Vecina Arena sale como aviso temporal (4 s) en la esquina inferior derecha, sobre el tablero, en vez de un panel a pantalla partida. Solo hay una pose por personaje (Carmín y Cobalto no «celebran» todavía): ganan con la imagen de su equipo.

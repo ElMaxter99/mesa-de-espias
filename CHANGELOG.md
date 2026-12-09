@@ -7,7 +7,7 @@
 
 ## V0.5 · personajes finales (borrador)
 - La tele muestra a **Carmín** (rojo) y **Cobalto** (azul) junto al marcador, al **Comandante Lupa** en la barra de turno, a la **Vecina Arena** 4 s al revelar una carta civil y a **La Sombra** al destapar al asesino; en el fin de partida por agentes sale el personaje del equipo ganador. Si una imagen no carga, se oculta y queda el texto. Solo presentación (`src/components/personajes.tsx`): ninguna regla nueva.
-- Las cartas reveladas son **fichas de agente**: retrato del equipo sobre su color, insignia (● rojo, ▲ azul, ◼ civil, ✕ asesino) y la palabra. El retrato sale de la posición de la carta (mismo en la tele y en todos los móviles). Hoy hay 1 retrato por grupo (`src/components/personajes.tsx`, `RETRATOS`, `public/personajes/fichas/`); para sumar más basta añadir rutas a la lista. Si falta una imagen, queda el color, la insignia y la palabra. Diseño V-43/V-44.
+- Las cartas reveladas son **fichas de agente**: retrato del equipo sobre su color, insignia (● rojo, ▲ azul, ◼ civil, ✕ asesino) y la palabra. El retrato sale de la posición de la carta (mismo en la tele y en todos los móviles). Hay 4 retratos rojos, 4 azules, 3 civiles y 3 de asesino (`src/components/personajes.tsx`, `RETRATOS`, `public/personajes/fichas/`); para sumar más basta añadir rutas a la lista. Si falta una imagen, queda el color, la insignia y la palabra. Diseño V-43/V-44.
 - Ilustraciones aportadas por el propietario (`public/personajes/*.webp`, fondo transparente). Los avatares de jugador siguen siendo los vectoriales actuales.
 - Diseño: `design/canvas/Personajes-V40…V42` (V-40 a V-42). Evidencias reales: `docs/evidencias/personajes/` (e2e de 82 pasos con comprobaciones nuevas de Arena, La Sombra y el personaje ganador).
 

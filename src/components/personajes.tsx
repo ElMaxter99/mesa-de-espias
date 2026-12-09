@@ -43,10 +43,10 @@ export function useCivilRevelado(cards: PublicCard[], over: boolean, ms = 4000) 
 /** Grupos de retratos para las fichas de las cartas reveladas (V-43/V-44). El retrato sale de la posición de la carta,
  *  así que es el mismo en la tele y en todos los móviles. Para sumar retratos, basta añadir su ruta a la lista del equipo. */
 export const RETRATOS: Record<"r" | "b" | "n" | "k", string[]> = {
-  r: ["/personajes/fichas/ficha-carmin.webp"],
-  b: ["/personajes/fichas/ficha-cobalto.webp"],
-  n: ["/personajes/fichas/ficha-arena.webp"],
-  k: ["/personajes/fichas/ficha-sombra.webp"],
+  r: ["carmin", "rojo-2", "rojo-3", "rojo-4"].map((n) => `/personajes/fichas/ficha-${n}.webp`),
+  b: ["cobalto", "azul-2", "azul-3", "azul-4"].map((n) => `/personajes/fichas/ficha-${n}.webp`),
+  n: ["arena", "civil-2", "civil-3"].map((n) => `/personajes/fichas/ficha-${n}.webp`),
+  k: ["sombra", "sombra-2", "sombra-3"].map((n) => `/personajes/fichas/ficha-${n}.webp`),
 };
 export const retratoDe = (key: "r" | "b" | "n" | "k", i: number): string | undefined => {
   const l = RETRATOS[key];

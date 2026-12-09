@@ -477,6 +477,8 @@ async function main() {
       await txt(t.p, `Gana el equipo ${T2 === "r" ? "Rojo" : "Azul"}`);
       await txt(t.p, "Han encontrado a todos sus agentes");
       await t.p.getByRole("img", { name: new RegExp(T2 === "r" ? "Carmín" : "Cobalto") }).first().waitFor();
+      const retratos = await t.p.locator("[role=grid] .ficha-img").evaluateAll((els) => new Set(els.map((e) => e.getAttribute("src"))).size);
+      must(retratos >= 3, `las fichas del mismo equipo deberían variar de retrato (hay ${retratos} distintos)`);
       await shot(t.p, "imagenes-fin-por-agentes");
     }, t?.p);
     for (const x of [t, a, m]) await x?.c.close().catch(() => {});
