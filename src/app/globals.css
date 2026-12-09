@@ -143,3 +143,6 @@ body { min-height: 100dvh; margin: 0; -webkit-tap-highlight-color: transparent; 
 .pip[data-used="1"] { background: transparent; border-color: var(--line); }
 .pip[data-hot="1"]:not([data-used]) { background: var(--red); border-color: var(--red); }
 @media (prefers-reduced-motion: reduce) { .tile, .btn { transition: none; } .tile[data-sel="1"] { transform: none; } }
+
+/* La barra de sonido de la tele ocupa el borde inferior: el contenido de la tele deja ese hueco. */
+.tele-shell > main.h-dvh { height: calc(100dvh - 72px); }

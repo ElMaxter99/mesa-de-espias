@@ -328,6 +328,28 @@ async function main() {
     await txt(ana.p, /^[01]:\d\d$/);
   });
   let T, O, jT, jO;
+  await step("Sonido: la tele pide «Activar sonido» y, al activarlo, suena la música (osciladores reales de Web Audio)", async () => {
+    await tele.p.evaluate(() => {
+      window.__osc = 0;
+      const o = AudioContext.prototype.createOscillator;
+      AudioContext.prototype.createOscillator = function () { window.__osc++; return o.call(this); };
+    });
+    await tele.p.getByTestId("sound-activate").waitFor({ timeout: 8000 });
+    await shot(tele.p, "sonido-tele-activar");
+    await tele.p.getByTestId("sound-activate").click();
+    await tele.p.getByTestId("sound-activate").waitFor({ state: "detached", timeout: 8000 });
+    await tele.p.getByTestId("music-switch").waitFor();
+    await tele.p.waitForFunction(() => window.__osc > 5, null, { timeout: 8000 });
+    await shot(tele.p, "sonido-tele-barra");
+  }, tele?.p);
+  await step("Sonido: el móvil empieza en silencio y se activa con su botón de la cabecera", async () => {
+    const b = leo.p.getByTestId("sound-switch");
+    must((await b.getAttribute("aria-pressed")) === "false", "el móvil debería empezar en silencio");
+    await shot(leo.p, "sonido-movil-silencio");
+    await b.click();
+    await leo.p.waitForFunction(() => document.querySelector("[data-testid=sound-switch]")?.getAttribute("aria-pressed") === "true");
+    await shot(leo.p, "sonido-movil-activado");
+  }, leo?.p);
   await step("Pista escrita: el jefe en turno la da y la tele la muestra", async () => {
     T = await turnOf(tele.p);
     O = T === "r" ? "b" : "r";
@@ -359,6 +381,17 @@ async function main() {
     await cells(jT.p).nth(mine).click();
     await tele.p.waitForFunction(() => document.querySelectorAll("[role=grid] [data-k]").length === 1);
     await shot(tele.p, "tele-carta-revelada");
+  }, tele?.p);
+  await step("Sonido: tras destapar una carta suenan más osciladores; silenciar se recuerda al recargar", async () => {
+    const n = await tele.p.evaluate(() => window.__osc);
+    must(n > 8, `osciladores tras la carta: ${n}`);
+    await tele.p.getByTestId("sound-switch").click();
+    await tele.p.getByTestId("sound-switch").getByText("Silencio").waitFor();
+    must((await tele.p.getByTestId("music-switch").count()) === 0, "en silencio no debería haber botón de música");
+    await tele.p.reload();
+    await tele.p.getByTestId("sound-switch").getByText("Silencio").waitFor({ timeout: 8000 });
+    await shot(tele.p, "sonido-tele-silencio");
+    await tele.p.getByTestId("sound-switch").click();
   }, tele?.p);
   await step("Revelar una carta neutra pasa el turno al rival", async () => {
     const k2 = await keysOf(jT.p);

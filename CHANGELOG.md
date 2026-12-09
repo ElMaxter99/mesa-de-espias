@@ -1,13 +1,18 @@
 # Cambios
 
 ## Pendiente (hoja de ruta)
-- **Música y efectos de sonido**, como en Subasta Salvaje: para cuando acabe la lista de tareas actual. Irá con **diseño previo** en el lienzo y respetará una opción de **silenciar** en los ajustes. Sin empezar.
+- **Música y efectos de sonido** (V0.5): motor y reglas de «qué suena» hechos (`src/lib/audio`); diseño V-34 a V-36 en el lienzo **pendiente de aprobación**; los controles en pantalla se programan cuando se apruebe.
 - Personajes finales (avatares): a la espera de los ejemplos de Maxter.
 - Modo avanzado con fotos: la **lectura de la carta clave** ya tiene motor sin IA (ver V0.5); falta la interfaz (diseño V-37 a V-39 pendiente de aprobar) y probarlo con fotos reales. Leer el tablero de palabras sigue sin empezar.
 
 ## V0.5 · lectura de la carta clave desde una foto (borrador)
 - **Motor** `src/lib/vision/keycard.ts`: lee la cuadrícula (5×5, **4×5 de la caja de imágenes** o 4×4; rojo, azul, civil, asesino) de una foto, aunque la carta vaya girada, valida los recuentos de cada tamaño y deduce quién empieza. Sin IA ni servicios externos; todo en el móvil. Probado con **2 fotos reales** de la caja de imágenes (exactas) y 180 sintéticas. Detalle y guion de prueba: `docs/pruebas/foto-carta.md`, `scripts/probar-foto.mjs`.
 - **Interfaz `/foto-clave`** (diseño V-37 a V-39 aprobado): cámara con guía y aviso «Carta encuadrada», o elegir foto de la galería; pantalla para revisar (girar, dar la vuelta, tocar casillas, recuento); estados leyendo/error/permiso. La clave se guarda solo en el móvil; todavía no hay enlace desde el inicio ni sala que la use.
+
+## V0.5 · música y sonido (borrador)
+- Sonido sintetizado con Web Audio (sin archivos ni licencias): efectos para entrar/salir, pista, carta propia/neutral/rival, asesino, cambio de turno, cuenta atrás, victoria y derrota; música en la tele (sala de espera, partida, últimos 10 s, fin). Tele con sonido y música activados (tras «Activar sonido»); móvil en silencio hasta activarlo. Silencio, música y volumen siempre a mano; se recuerdan por dispositivo. Docs: `docs/sonido.md`.
+- Diseño: `design/canvas/` V-34 a V-36. Para V0.6: interruptor del GM para silenciar la tele (requiere migración).
+- e2e: 82 pasos (3 nuevos). Vitest: 116 tests. No verificado: cómo suena de verdad (sin audio en el contenedor).
 
 ## V0.4 · jugadores y arranque de la partida (borrador)
 - **Vincular la tele**: «Soy la tele» (`/tele`) muestra un QR y un código de 4 letras; el Game Master lo escanea con la cámara del móvil (o escribe el código en `/vincular`), elige su sala y la tele entra sola. Alternativa sin cuenta: escribir el código de la sala (solo da la vista pública). La vinculación es de un solo uso y caduca a los 10 minutos. Migraciones `20261209000000_pairings.sql` y `…000100_security_pairings.sql`.

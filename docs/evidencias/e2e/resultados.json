@@ -3,55 +3,55 @@
     "section": "1 · Público y errores sin sesión",
     "name": "Inicio visual con Comandante Lupa y entrada por código",
     "ok": true,
-    "ms": 1378
+    "ms": 1102
   },
   {
     "section": "1 · Público y errores sin sesión",
     "name": "El botón «Unirme» se activa solo con 4 caracteres",
     "ok": true,
-    "ms": 40
+    "ms": 39
   },
   {
     "section": "1 · Público y errores sin sesión",
     "name": "Código inexistente: el móvil muestra el error en español",
     "ok": true,
-    "ms": 633
+    "ms": 589
   },
   {
     "section": "1 · Público y errores sin sesión",
     "name": "Tele sin vincular: mensaje claro",
     "ok": true,
-    "ms": 404
+    "ms": 396
   },
   {
     "section": "1 · Público y errores sin sesión",
     "name": "/panel sin sesión lleva a /acceso",
     "ok": true,
-    "ms": 60
+    "ms": 56
   },
   {
     "section": "1 · Público y errores sin sesión",
     "name": "/admin sin sesión es un 404",
     "ok": true,
-    "ms": 473
+    "ms": 455
   },
   {
     "section": "1 · Público y errores sin sesión",
     "name": "Acceso con datos erróneos: aviso de error",
     "ok": true,
-    "ms": 654
+    "ms": 541
   },
   {
     "section": "1 · Público y errores sin sesión",
     "name": "Registro: contraseña corta bloquea el botón y avisa",
     "ok": true,
-    "ms": 585
+    "ms": 471
   },
   {
     "section": "1 · Público y errores sin sesión",
     "name": "Vista móvil del inicio",
     "ok": true,
-    "ms": 1091
+    "ms": 796
   },
   {
     "section": "1 · Público y errores sin sesión",
@@ -63,91 +63,103 @@
     "section": "2 · Game Master: alta, panel vacío y asistente",
     "name": "Alta de Game Master y panel vacío",
     "ok": true,
-    "ms": 880
+    "ms": 733
   },
   {
     "section": "2 · Game Master: alta, panel vacío y asistente",
     "name": "Asistente · paso 1 (contenido)",
     "ok": true,
-    "ms": 604
+    "ms": 483
   },
   {
     "section": "2 · Game Master: alta, panel vacío y asistente",
     "name": "Crear sala 1 · palabras, 5×5, pista escrita, reloj 90 s",
     "ok": true,
-    "ms": 1864
+    "ms": 1559
   },
   {
     "section": "2 · Game Master: alta, panel vacío y asistente",
     "name": "Crear sala 2 · imágenes, 4×4, pista de viva voz, sin reloj",
     "ok": true,
-    "ms": 430
+    "ms": 370
   },
   {
     "section": "2 · Game Master: alta, panel vacío y asistente",
     "name": "Crear sala 3 · mixto, 4×5, pista escrita, reloj 60 s",
     "ok": true,
-    "ms": 429
+    "ms": 404
   },
   {
     "section": "2 · Game Master: alta, panel vacío y asistente",
     "name": "«Mis salas» lista las tres salas",
     "ok": true,
-    "ms": 574
+    "ms": 481
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "La tele abre la sala y espera jugadores",
     "ok": true,
-    "ms": 667
+    "ms": 681
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "El Game Master entra como jefe rojo y es el anfitrión",
     "ok": true,
-    "ms": 1237
+    "ms": 1111
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "No se puede empezar sin jefe azul",
     "ok": true,
-    "ms": 16
+    "ms": 30
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "Entran Marta (jefa azul), Leo (agente rojo) y Eva (agente azul)",
     "ok": true,
-    "ms": 3821
+    "ms": 4038
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "Un segundo jefe rojo es rechazado con aviso claro",
     "ok": true,
-    "ms": 843
+    "ms": 775
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "El anfitrión cambia el reloj a 120 s y empieza",
     "ok": true,
-    "ms": 1812
+    "ms": 1801
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "Solo los jefes ven la clave; la tele y los agentes no",
     "ok": true,
-    "ms": 1012
+    "ms": 825
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "El reloj de 120 s corre en la tele y en el móvil",
     "ok": true,
-    "ms": 18
+    "ms": 40
+  },
+  {
+    "section": "3 · Partida completa por equipos (palabras, pista escrita)",
+    "name": "Sonido: la tele pide «Activar sonido» y, al activarlo, suena la música (osciladores reales de Web Audio)",
+    "ok": true,
+    "ms": 1733
+  },
+  {
+    "section": "3 · Partida completa por equipos (palabras, pista escrita)",
+    "name": "Sonido: el móvil empieza en silencio y se activa con su botón de la cabecera",
+    "ok": true,
+    "ms": 862
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "Pista escrita: el jefe en turno la da y la tele la muestra",
     "ok": true,
-    "ms": 2225
+    "ms": 2707
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
@@ -159,49 +171,55 @@
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "Revelar una carta propia: aparece en la tele y baja el marcador",
     "ok": true,
-    "ms": 1081
+    "ms": 1067
+  },
+  {
+    "section": "3 · Partida completa por equipos (palabras, pista escrita)",
+    "name": "Sonido: tras destapar una carta suenan más osciladores; silenciar se recuerda al recargar",
+    "ok": true,
+    "ms": 524
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "Revelar una carta neutra pasa el turno al rival",
     "ok": true,
-    "ms": 1673
+    "ms": 1699
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "El anfitrión deshace y la carta neutra vuelve a taparse",
     "ok": true,
-    "ms": 1676
+    "ms": 1709
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "«Pasar turno» da el turno al rival y borra la pista",
     "ok": true,
-    "ms": 1596
+    "ms": 903
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "El rival da su pista y destapa al asesino: pierde y gana el otro",
     "ok": true,
-    "ms": 3541
+    "ms": 3894
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "«Otra partida»: el anfitrión reinicia con un tablero nuevo",
     "ok": true,
-    "ms": 575
+    "ms": 1160
   },
   {
     "section": "3 · Partida completa por equipos (palabras, pista escrita)",
     "name": "Recargar el móvil conserva al jugador (token guardado)",
     "ok": true,
-    "ms": 561
+    "ms": 527
   },
   {
     "section": "4 · Imágenes y pista de viva voz: gana quien encuentra a todos",
     "name": "Tele con 16 cartas de imagen (4×4)",
     "ok": true,
-    "ms": 4686
+    "ms": 4514
   },
   {
     "section": "4 · Imágenes y pista de viva voz: gana quien encuentra a todos",
@@ -213,264 +231,264 @@
     "section": "4 · Imágenes y pista de viva voz: gana quien encuentra a todos",
     "name": "El anfitrión revela todas las cartas del equipo en turno y gana",
     "ok": true,
-    "ms": 2198
+    "ms": 2643
   },
   {
     "section": "5 · Contenido mixto con reloj de 60 s",
     "name": "La tele mezcla palabras e imágenes y muestra el reloj",
     "ok": true,
-    "ms": 4132
+    "ms": 4068
   },
   {
     "section": "5 · Contenido mixto con reloj de 60 s",
     "name": "Reloj vencido (modo por equipos): a los 60 s el turno pasa solo al rival",
     "ok": true,
-    "ms": 63438
+    "ms": 63412
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "El asistente ofrece el modo cooperativo con turnos, reloj y muerte súbita",
     "ok": true,
-    "ms": 851
+    "ms": 738
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Tele: sala cooperativa esperando a los dos jefes",
     "ok": true,
-    "ms": 911
+    "ms": 793
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Entran Ana (jefa, cara A, anfitriona), Luis (jefe, cara B) y Leo (apoyo)",
     "ok": true,
-    "ms": 3484
+    "ms": 1856
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Empieza: 25 cartas; la tele no recibe ninguna clave",
     "ok": true,
-    "ms": 1269
+    "ms": 1289
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Cada jefe ve su cara: 9 agentes y 3 asesinos, y las dos son distintas",
     "ok": true,
-    "ms": 513
+    "ms": 427
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Ana da la pista; Luis la ve y adivina con la clave de Ana",
     "ok": true,
-    "ms": 1196
+    "ms": 1601
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Acertar un agente de la clave de Ana no gasta turno",
     "ok": true,
-    "ms": 859
+    "ms": 851
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Un neutral gasta un turno y se cambian los papeles",
     "ok": true,
-    "ms": 1840
+    "ms": 1798
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Una pista que es palabra del tablero se rechaza",
     "ok": true,
-    "ms": 76
+    "ms": 75
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Se gana salvando los 15 agentes entre las dos caras",
     "ok": true,
-    "ms": 7551
+    "ms": 7300
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Si se acaban los turnos, empieza la muerte súbita sin pistas",
     "ok": true,
-    "ms": 5533
+    "ms": 5546
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "En muerte súbita un solo error pierde la partida y se ven las dos claves",
     "ok": true,
-    "ms": 1266
+    "ms": 1269
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Asistente: con imágenes el cooperativo no ofrece pack de palabras y resume «Imágenes»",
     "ok": true,
-    "ms": 869
+    "ms": 779
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Cooperativo con imágenes: 25 imágenes en la tele y en el móvil del jefe",
     "ok": true,
-    "ms": 3774
+    "ms": 4033
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Asesino en juego normal: tocarlo con la clave de quien dio la pista pierde la partida",
     "ok": true,
-    "ms": 3159
+    "ms": 2839
   },
   {
     "section": "5b · Modo cooperativo: dos jefes, una clave por cara y turnos",
     "name": "Limpieza: se borra la sala cooperativa con imágenes",
     "ok": true,
-    "ms": 17
+    "ms": 14
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "«Soy la tele» muestra un QR y un código de vinculación",
     "ok": true,
-    "ms": 774
+    "ms": 829
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "El Game Master escanea (abre el enlace del QR) y elige su sala: la tele entra sola",
     "ok": true,
-    "ms": 3398
+    "ms": 3450
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "La vinculación es de un solo uso y sin el secreto no se recoge",
     "ok": true,
-    "ms": 11
+    "ms": 5
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "Sin sesión de Game Master no se puede vincular",
     "ok": true,
-    "ms": 11
+    "ms": 10
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "«Soy la tele» con el código de sala abre la vista pública",
     "ok": true,
-    "ms": 416
+    "ms": 412
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "Entran Ana (anfitriona) y Luis; el anfitrión ve a Luis «Conectado»",
     "ok": true,
-    "ms": 2562
+    "ms": 2372
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "Luis se equivocó de nombre: lo cambia desde «Mi perfil» y la tele lo actualiza",
     "ok": true,
-    "ms": 1869
+    "ms": 1768
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "No se puede repetir un nombre ya usado",
     "ok": true,
-    "ms": 455
+    "ms": 407
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "Cambia de equipo y rol en la sala, y el jefe ocupado se rechaza",
     "ok": true,
-    "ms": 1025
+    "ms": 1068
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "«No soy yo / Salir»: Luis sale, su hueco se libera y vuelve a la pantalla de entrada",
     "ok": true,
-    "ms": 2427
+    "ms": 1604
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "El anfitrión retira a Eva: ve el aviso y no puede actuar; al restaurarla vuelve",
     "ok": true,
-    "ms": 2628
+    "ms": 2005
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "Cerrar altas impide entrar aunque se tenga el código",
     "ok": true,
-    "ms": 455
+    "ms": 390
   },
   {
     "section": "5c · Vincular la tele y jugadores (perfil, salir, retirar, altas)",
     "name": "Limpieza: se borra la sala",
     "ok": true,
-    "ms": 10
+    "ms": 13
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "El superadmin entra y ve el resumen (sin barras inventadas de Supabase)",
     "ok": true,
-    "ms": 4969
+    "ms": 4837
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Usuarios: aparece Ana con sus 3 salas",
     "ok": true,
-    "ms": 570
+    "ms": 454
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Salas: el superadmin ve las salas de todos",
     "ok": true,
-    "ms": 577
+    "ms": 452
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Ajustes: bajar el límite a 3 muestra al GM la pantalla de límite",
     "ok": true,
-    "ms": 1222
+    "ms": 932
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Con el límite alcanzado, borrar una sala permite crear la nueva",
     "ok": true,
-    "ms": 468
+    "ms": 448
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Interruptor de emergencia: nadie crea salas",
     "ok": true,
-    "ms": 682
+    "ms": 669
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Registro cerrado: solo con invitación",
     "ok": true,
-    "ms": 1981
+    "ms": 1689
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Bloquear a Ana le impide entrar; desbloquear lo devuelve",
     "ok": true,
-    "ms": 982
+    "ms": 847
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Purgar caducadas y restaurar ajustes",
     "ok": true,
-    "ms": 314
+    "ms": 260
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Borrar a Ana exige escribir su correo y borra también sus salas",
     "ok": true,
-    "ms": 606
+    "ms": 568
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Limpieza: se borra la cuenta invitada de la prueba",
     "ok": true,
-    "ms": 545
+    "ms": 499
   },
   {
     "section": "6 · Superadmin: resumen, usuarios, salas, ajustes y límites",
     "name": "Un GM normal sigue sin ver /admin (404)",
     "ok": true,
-    "ms": 1273
+    "ms": 1239
   }
 ]
