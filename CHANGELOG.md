@@ -1,7 +1,7 @@
 # Cambios
 
 ## Pendiente (hoja de ruta)
-- **Música y efectos de sonido**, como en Subasta Salvaje: para cuando acabe la lista de tareas actual. Irá con **diseño previo** en el lienzo y respetará una opción de **silenciar** en los ajustes. Sin empezar.
+- **Música y efectos de sonido** (V0.5): motor y reglas de «qué suena» hechos (`src/lib/audio`); diseño V-34 a V-36 en el lienzo **pendiente de aprobación**; los controles en pantalla se programan cuando se apruebe.
 - Personajes finales (avatares): a la espera de los ejemplos de Maxter.
 - Modo avanzado con fotos del tablero físico: fase 2, gratuita, a decidir.
 
