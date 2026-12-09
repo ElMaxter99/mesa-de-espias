@@ -2,7 +2,7 @@
 
 Base: http://localhost:3057 (next start)
 
-✓ estado inicial con la salida «Hacer o elegir una foto» 
+✓ estado inicial: visor en directo (sin cámara aquí → «No puedo usar la cámara» o «Buscando») 
 ✓ foto-original.jpg: lee 20 cartas, 5×4 en la foto, giro 270° → 4×5 20 cartas · 5×4 en la foto · hay que girar la foto 270° → 4×5 · marca de orientación vista en 16 de 20
 ✓ foto-original.jpg: marca de orientación vista en al menos 14 de 20 
 ✓ foto-original.jpg: la vista girada es apaisada (cartas 4×5 de lado a lado) 1600×900

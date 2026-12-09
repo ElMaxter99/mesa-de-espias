@@ -29,6 +29,8 @@ export interface LecturaTablero {
   /** Inclinación de la rejilla en grados (positivo = girada en sentido horario). */
   inclinacion: number;
   problemas: string[];
+  /** Cartas que se ven aunque no se haya podido leer el tablero (recuento no válido): sirven para contar en directo. */
+  candidatas: { x: number; y: number; lado: number }[];
 }
 
 const TAMANOS = [20, 25, 16];
@@ -93,17 +95,20 @@ export function readBoard(img: Img): LecturaTablero {
     }
     comps.push(c);
   }
-  const fallo = (problemas: string[]): LecturaTablero => ({ ok: false, cartas: [], filas: 0, cols: 0, giro: 0, orden: [], filasFinal: 0, colsFinal: 0, malOrientadas: [], inclinacion: 0, problemas });
+  const cand = (l: typeof comps) => l.map((c) => { const { bw, bh } = { bw: c.x1 - c.x0 + 1, bh: c.y1 - c.y0 + 1 }; return { x: ((c.x0 + c.x1) / 2) * f, y: ((c.y0 + c.y1) / 2) * f, lado: ((bw + bh) / 2) * f }; });
+  const fallo = (problemas: string[], candidatas: LecturaTablero["candidatas"] = []): LecturaTablero => ({ ok: false, cartas: [], filas: 0, cols: 0, giro: 0, orden: [], filasFinal: 0, colsFinal: 0, malOrientadas: [], inclinacion: 0, problemas, candidatas });
   // Cartas: casi cuadradas y con tamaño parecido al de la mayoría.
   const bb = (c: (typeof comps)[number]) => ({ bw: c.x1 - c.x0 + 1, bh: c.y1 - c.y0 + 1 });
   const cuadradas = comps.filter((c) => { const { bw, bh } = bb(c); return c.n > 100 && bw > 12 && bw / bh > 0.6 && bw / bh < 1.6 && c.n / (bw * bh) > 0.3; });
-  if (cuadradas.length < 12) return fallo(["No veo suficientes cartas. Pon todas las cartas a la vista, separadas y con luz pareja."]);
+  // Cartas de tamaño parecido al mediano (se usa también para contar en directo cuando aún no hay tablero válido).
+  const parecidas = (l: typeof cuadradas) => { if (l.length < 2) return []; const ar = l.map((c) => bb(c).bw * bb(c).bh).sort((a, b) => a - b); const m = ar[Math.floor(ar.length / 2)]; return l.filter((c) => { const a = bb(c).bw * bb(c).bh; return a > m * 0.6 && a < m * 1.6; }); };
+  if (cuadradas.length < 12) return fallo(["No veo suficientes cartas. Pon todas las cartas a la vista, separadas y con luz pareja."], cand(parecidas(cuadradas)));
   // El tamaño se juzga por la caja (las cartas con mucho dibujo oscuro tienen menos papel visible).
   const areas = cuadradas.map((c) => bb(c).bw * bb(c).bh).sort((a, b) => a - b);
   const med = areas[Math.floor(areas.length / 2)];
   const cartasC = cuadradas.filter((c) => { const a = bb(c).bw * bb(c).bh; return a > med * 0.6 && a < med * 1.6; });
   const n = cartasC.length;
-  if (!TAMANOS.includes(n)) return fallo([`He encontrado ${n} cartas y debería haber 16, 20 o 25. Revisa que estén todas a la vista y separadas.`]);
+  if (!TAMANOS.includes(n)) return fallo([`He encontrado ${n} cartas y debería haber 16, 20 o 25. Revisa que estén todas a la vista y separadas.`], cand(cartasC));
   const lado = Math.sqrt(med) * 1.1;
   const pts = cartasC.map((c) => ({ x: (c.x0 + c.x1) / 2, y: (c.y0 + c.y1) / 2 }));
 
@@ -123,7 +128,7 @@ export function readBoard(img: Img): LecturaTablero {
     const costo = dispersion(fg, v) + dispersion(cg, u);
     if (!mejor || costo < mejor.costo) mejor = { ang: a, filasG: fg, colsG: cg, costo };
   }
-  if (!mejor) return fallo(["No consigo ordenar las cartas en filas y columnas. Colócalas en rejilla, sin solaparse."]);
+  if (!mejor) return fallo(["No consigo ordenar las cartas en filas y columnas. Colócalas en rejilla, sin solaparse."], cand(cartasC));
   const cs = Math.cos((mejor.ang * Math.PI) / 180), sn = Math.sin((mejor.ang * Math.PI) / 180);
   const filas = mejor.filasG.length, cols = mejor.colsG.length;
   // Caja ajustada de cada carta en el marco de la rejilla (así las ventanas de las esquinas quedan sobre el borde real de la carta).
@@ -176,5 +181,5 @@ export function readBoard(img: Img): LecturaTablero {
   cartas.forEach((c, i) => (grid[c.fila * cols + c.col] = i));
   let g = grid, fr = filas, cc = cols;
   for (let t = 0; t < giro; t++) { const out = Array<number>(g.length); for (let y = 0; y < fr; y++) for (let x = 0; x < cc; x++) out[x * fr + (fr - 1 - y)] = g[y * cc + x]; g = out; [fr, cc] = [cc, fr]; }
-  return { ok: nDom >= n * 0.6, cartas, filas, cols, giro, orden: g, filasFinal: fr, colsFinal: cc, malOrientadas, inclinacion: mejor.ang, problemas };
+  return { ok: nDom >= n * 0.6, cartas, filas, cols, giro, orden: g, filasFinal: fr, colsFinal: cc, malOrientadas, inclinacion: mejor.ang, problemas, candidatas: [] };
 }

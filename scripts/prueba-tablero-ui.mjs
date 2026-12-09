@@ -11,7 +11,7 @@ const log = []; const ok = (n, p, x = "") => { log.push(`${p ? "✓" : "✗"} ${
 const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }); const p = await ctx.newPage();
 const errs = []; p.on("pageerror", (e) => errs.push(e.message));
 await p.goto(`${BASE}/foto-tablero`);
-await p.waitForSelector("text=Hacer o elegir una foto"); await p.screenshot({ path: `${OUT}/00-vacio.png` }); ok("estado inicial con la salida «Hacer o elegir una foto»", true);
+await p.waitForSelector("text=Buscando el tablero"); await p.screenshot({ path: `${OUT}/00-vacio.png` }); ok("estado inicial: visor en directo (sin cámara aquí → «No puedo usar la cámara» o «Buscando»)", true);
 let i = 1;
 for (const f of fotos) {
   const n = f.split("/").pop();
