@@ -60,7 +60,7 @@ const DOCMAP = {
   "tele-lobby-con-equipos": "tele-lobby", "movil-anfitrion-lobby": "movil-anfitrion", "movil-agente-espera": "movil-agente-espera",
   "tele-partida-inicio": "tele-partida", "movil-jefe-ve-la-clave": "movil-jefe", "movil-agente-sin-clave": "movil-agente",
   "error-pista-en-tablero": "movil-error-pista", "tele-pista-dada": "tele-pista", "tele-carta-revelada": "tele-revelada",
-  "tele-fin-asesino": "tele-fin", "movil-fin-de-partida": "movil-fin",
+  "tele-fin-asesino": "tele-fin", "tele-civil-arena": "tele-civil", "movil-fin-de-partida": "movil-fin",
   "imagenes-tele-4x4": "modo-imagenes", "mixto-tele": "modo-mixto", "imagenes-fin-por-agentes": "tele-fin-agentes",
   "admin-resumen": "admin-resumen", "admin-usuarios": "admin-usuarios", "admin-salas": "admin-salas", "admin-ajustes-limite": "admin-ajustes",
   "gm-limite-de-salas": "gm-limite",
@@ -366,6 +366,9 @@ async function main() {
     await cells(jT.p).nth(neutral).click();
     await tele.p.getByText(`Turno ${O === "r" ? "Rojo" : "Azul"}`).first().waitFor();
     must((await turnOf(tele.p)) === O, "el turno no cambió");
+    await tele.p.getByRole("img", { name: /Vecina Arena/ }).waitFor();
+    await txt(tele.p, "Carta civil");
+    await shot(tele.p, "tele-civil-arena");
     await shot(tele.p, "tele-turno-rival");
   }, tele?.p);
   await step("El anfitrión deshace y la carta neutra vuelve a taparse", async () => {
@@ -387,6 +390,7 @@ async function main() {
     await cells(jO.p).nth(kk.indexOf("k")).click();
     await txt(tele.p, `Gana el equipo ${T === "r" ? "Rojo" : "Azul"}`);
     await txt(tele.p, "destapó al asesino");
+    await tele.p.getByRole("img", { name: /La Sombra/ }).waitFor();
     await shot(tele.p, "tele-fin-asesino");
     await txt(leo.p, `Gana ${T === "r" ? "Rojo" : "Azul"}`);
     await shot(leo.p, "movil-fin-de-partida");
@@ -438,6 +442,7 @@ async function main() {
       }
       await txt(t.p, `Gana el equipo ${T2 === "r" ? "Rojo" : "Azul"}`);
       await txt(t.p, "Han encontrado a todos sus agentes");
+      await t.p.getByRole("img", { name: new RegExp(T2 === "r" ? "Carmín" : "Cobalto") }).first().waitFor();
       await shot(t.p, "imagenes-fin-por-agentes");
     }, t?.p);
     for (const x of [t, a, m]) await x?.c.close().catch(() => {});

@@ -12,10 +12,13 @@ El diseño vive en el lienzo de claude.ai (un único lienzo, «Mesa de espías �
 | V0.2 · flujo de cuentas | `Flujo-Cuentas` | Aprobado | Maxter | — |
 | V0.3 · modo cooperativo | `Coop-V13…V22` (V-13 a V-22: asistente, tele, móvil del jefe y de quien adivina, sala, estados, flujo y reglas) | Aprobado | Maxter («Me gusta el modo cooperativo, ok diseño») | `src/components/coop.tsx`, `src/app/panel/nueva/page.tsx` |
 | V0.4 · jugadores y arranque | `V24…V33` (inicio con tres entradas, «Soy la tele» y sus estados, vincular desde el móvil del GM, sala creada con QR, unirme, mi perfil, salir, panel de jugadores y flujo completo) | Aprobado | Maxter («diseño ok») | `src/app/tele/page.tsx`, `src/app/vincular/page.tsx`, `src/components/players.tsx`, `src/app/mando/[code]/page.tsx` |
+| V0.5 · personajes finales | `Personajes-V40-Reparto`, `Personajes-V41-Tele-Partida`, `Personajes-V42-Tele-Revelaciones` (V-40 a V-42) | Aprobado | Maxter («diseños ok») | `src/components/personajes.tsx`, `src/app/tele/[code]/page.tsx` |
 
 `canvas.json` es el índice del lienzo. Los tableros anteriores (sistema de diseño, modo digital) siguen en el lienzo de claude.ai.
 
 ## Desviaciones respecto al diseño aprobado
+
+- **V0.5 · V-41/V-42**: Lupa va dentro de la barra de turno (no en una columna aparte); la pista sigue en la barra. La Vecina Arena sale como aviso temporal (4 s) en la esquina inferior derecha, sobre el tablero, en vez de un panel a pantalla partida. Solo hay una pose por personaje (Carmín y Cobalto no «celebran» todavía): ganan con la imagen de su equipo.
 
 - **Cooperativo (resuelto en el lienzo)**: Maxter aceptó que la cara se elige sola (sin selector A⇄B) y que el asistente incluya «Pack de palabras»; V-13, V-15, V-19 y V-22 ya lo reflejan, así que no hay desviación.
 - **V0.4 · V-27**: el escaneo lo hace la cámara del móvil (el QR abre `/vincular?c=CÓDIGO`); no hay lector de QR dentro de la app. V-24: las tres entradas se apilan en la portada actual (Soy jugador y Soy la tele debajo del botón de crear sala). V-25: la tele no recuerda su última sala.

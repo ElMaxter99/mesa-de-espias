@@ -2,8 +2,13 @@
 
 ## Pendiente (hoja de ruta)
 - **Música y efectos de sonido**, como en Subasta Salvaje: para cuando acabe la lista de tareas actual. Irá con **diseño previo** en el lienzo y respetará una opción de **silenciar** en los ajustes. Sin empezar.
-- Personajes finales (avatares): a la espera de los ejemplos de Maxter.
+- Más poses de los personajes (Carmín y Cobalto celebrando o decepcionados, Lupa con megáfono, etc.): una pose por personaje por ahora.
 - Modo avanzado con fotos del tablero físico: fase 2, gratuita, a decidir.
+
+## V0.5 · personajes finales (borrador)
+- La tele muestra a **Carmín** (rojo) y **Cobalto** (azul) junto al marcador, al **Comandante Lupa** en la barra de turno, a la **Vecina Arena** 4 s al revelar una carta civil y a **La Sombra** al destapar al asesino; en el fin de partida por agentes sale el personaje del equipo ganador. Si una imagen no carga, se oculta y queda el texto. Solo presentación (`src/components/personajes.tsx`): ninguna regla nueva.
+- Ilustraciones aportadas por el propietario (`public/personajes/*.webp`, fondo transparente). Los avatares de jugador siguen siendo los vectoriales actuales.
+- Diseño: `design/canvas/Personajes-V40…V42` (V-40 a V-42). Evidencias reales: `docs/evidencias/personajes/` (e2e de 79 pasos con comprobaciones nuevas de Arena, La Sombra y el personaje ganador).
 
 ## V0.4 · jugadores y arranque de la partida (borrador)
 - **Vincular la tele**: «Soy la tele» (`/tele`) muestra un QR y un código de 4 letras; el Game Master lo escanea con la cámara del móvil (o escribe el código en `/vincular`), elige su sala y la tele entra sola. Alternativa sin cuenta: escribir el código de la sala (solo da la vista pública). La vinculación es de un solo uso y caduca a los 10 minutos. Migraciones `20261209000000_pairings.sql` y `…000100_security_pairings.sql`.
