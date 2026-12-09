@@ -65,3 +65,17 @@ describe("tablero de imágenes · sin tablero", () => {
     expect(r.problemas[0]).toMatch(/cartas/);
   });
 });
+
+/** Captura del visor en directo en el iPhone de Maxter (PR 18, primera versión): luz tenue, tapete verde pálido arriba, teclado, mesa de madera, cartas casi pegadas
+ *  y cajas amarillas del propio visor dibujadas encima de 10 cartas. Entonces solo contaba 10 y decía «faltan 6». Debe contar las 20. */
+describe("tablero de imágenes · captura del iPhone en directo (regresión)", () => {
+  const r = readBoard(readPng("tests/fixtures/tablero-iphone-captura-directo.png"));
+  it("cuenta las 20 cartas en una rejilla de 4 filas × 5 columnas", () => {
+    expect(r.cartas).toHaveLength(20);
+    expect([r.filas, r.cols]).toEqual([4, 5]);
+  });
+  it("no mete teclado, tapete ni madera: todas las cartas tienen tamaño de carta", () => {
+    const m = [...r.cartas.map((c) => c.lado)].sort((a, b) => a - b)[10];
+    r.cartas.forEach((c) => { expect(c.lado).toBeGreaterThan(m * 0.7); expect(c.lado).toBeLessThan(m * 1.4); });
+  });
+});

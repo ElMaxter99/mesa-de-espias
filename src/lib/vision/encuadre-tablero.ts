@@ -1,3 +1,4 @@
+// (En directo basta con que haya una rejilla válida de 16, 20 o 25 cartas: la orientación se comprueba después, al leer la foto.)
 // Estado del encuadre en directo del tablero de imágenes (V-57 a V-59). Puro y testeable: recibe el recuento de cada lectura ligera.
 export const CUENTAS_VALIDAS = [16, 20, 25] as const;
 export type FaseTablero = "buscando" | "contando" | "listo";

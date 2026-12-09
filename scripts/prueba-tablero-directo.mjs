@@ -45,6 +45,12 @@ await sesion("completo", async (p) => {
   ok("al disparar lee el mismo tablero (20 cartas, 5×4, giro 270° → 4×5)", /20 cartas · 5×4 en la foto · hay que girar la foto 270° → 4×5/.test(r), r);
   await p.waitForTimeout(400); await p.screenshot({ path: `${OUT}/04-leido-tras-disparar.png`, fullPage: true });
 });
+// Regresión: captura real del iPhone de Maxter (luz tenue, tapete verde, teclado, madera, cartas casi pegadas); antes contaba 10 y decía «faltan 6».
+await sesion("iphone", async (p) => {
+  await p.waitForSelector("[data-testid=chip-tablero][data-fase=listo]", { timeout: 20000 }); await p.waitForTimeout(500);
+  ok("iPhone (regresión): cuenta las 20 cartas y dice «Tablero detectado»", /Tablero detectado · 20 cartas/.test(await chip(p).innerText()) && (await p.locator("[data-testid=carta-viva]").count()) === 20, await chip(p).innerText());
+  await p.screenshot({ path: `${OUT}/05-iphone-regresion-20-cartas.png` });
+});
 ok("sin errores de JS", errs.length === 0, errs.join(" | "));
 writeFileSync(`${OUT}/resumen.md`, `# Prueba · visor en directo del tablero\n\nBase: ${BASE} (next start). Cámara SIMULADA (vídeo hecho con la foto real; no es la cámara de un iPhone).\n\n${log.join("\n")}\n`);
 process.exit(log.some((l) => l.startsWith("✗")) ? 1 : 0);

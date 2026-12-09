@@ -55,8 +55,8 @@ function reducir(img: Img, max: number): { w: number; h: number; d: Uint8Clamped
   return { w, h, d, f };
 }
 
-/** Papel de la carta: claro y casi sin color (la mesa de madera y el tapete tienen más saturación). */
-const esPapel = (r: number, g: number, b: number) => { const [, s, v] = hsv(r, g, b); return v > 0.78 && s < 0.14; };
+/** Papel de la carta: claro y casi sin color (la madera tiene más saturación; un tapete verde pálido se descarta por tono). Umbrales holgados para luz tenue: con poca luz el papel llega a v≈0.65. */
+const esPapel = (r: number, g: number, b: number) => { const [h, s, v] = hsv(r, g, b); return v > 0.62 && s < 0.2 && !(s > 0.07 && h > 70 && h < 170); };
 /** Marca crema: tono entre naranja y amarillo, saturación media-baja, muy clara. */
 const esCrema = (r: number, g: number, b: number) => { const [h, s, v] = hsv(r, g, b); return v > 0.8 && s > 0.1 && s < 0.4 && h > 18 && h < 55; };
 
@@ -99,6 +99,26 @@ export function readBoard(img: Img): LecturaTablero {
   const fallo = (problemas: string[], candidatas: LecturaTablero["candidatas"] = []): LecturaTablero => ({ ok: false, cartas: [], filas: 0, cols: 0, giro: 0, orden: [], filasFinal: 0, colsFinal: 0, malOrientadas: [], inclinacion: 0, problemas, candidatas });
   // Cartas: casi cuadradas y con tamaño parecido al de la mayoría.
   const bb = (c: (typeof comps)[number]) => ({ bw: c.x1 - c.x0 + 1, bh: c.y1 - c.y0 + 1 });
+  // Cartas pegadas por una sombra o un hueco muy fino salen como una sola mancha alargada: se parte en trozos iguales (largo/alto ÷ lado de una carta normal), en fila, columna o bloque.
+  {
+    const sq = comps.filter((c) => { const { bw, bh } = bb(c); return c.n > 100 && bw > 12 && bw / bh > 0.7 && bw / bh < 1.43 && c.n / (bw * bh) > 0.6; });
+    if (sq.length >= 4) {
+      const lados = sq.map((c) => Math.sqrt(bb(c).bw * bb(c).bh)).sort((a, b) => a - b); const L = lados[Math.floor(lados.length / 2)];
+      for (const c of comps.slice()) {
+        const { bw, bh } = bb(c);
+        if (c.n < 100 || bw <= 12 || bh <= 12) continue;
+        const kx = Math.round(bw / L), ky = Math.round(bh / L), k = kx * ky;
+        if (k < 2 || k > 6 || kx > 5 || ky > 5 || bw / kx < L * 0.7 || bw / kx > L * 1.4 || bh / ky < L * 0.7 || bh / ky > L * 1.4 || c.n / (bw * bh) < 0.5) continue;
+        const nuevos = Array.from({ length: k }, (_, j) => ({ id: comps.length + j, n: 0, x0: w, y0: h, x1: 0, y1: 0, sx: 0, sy: 0 }));
+        for (let y = c.y0; y <= c.y1; y++) for (let x = c.x0; x <= c.x1; x++) {
+          if (lab[y * w + x] !== c.id) continue;
+          const j = Math.min(ky - 1, Math.floor(((y - c.y0) / bh) * ky)) * kx + Math.min(kx - 1, Math.floor(((x - c.x0) / bw) * kx)), q = nuevos[j];
+          lab[y * w + x] = q.id; q.n++; q.sx += x; q.sy += y; if (x < q.x0) q.x0 = x; if (x > q.x1) q.x1 = x; if (y < q.y0) q.y0 = y; if (y > q.y1) q.y1 = y;
+        }
+        c.n = 0; comps.push(...nuevos);
+      }
+    }
+  }
   const cuadradas = comps.filter((c) => { const { bw, bh } = bb(c); return c.n > 100 && bw > 12 && bw / bh > 0.6 && bw / bh < 1.6 && c.n / (bw * bh) > 0.3; });
   // Cartas de tamaño parecido al mediano (se usa también para contar en directo cuando aún no hay tablero válido).
   const parecidas = (l: typeof cuadradas) => { if (l.length < 2) return []; const ar = l.map((c) => bb(c).bw * bb(c).bh).sort((a, b) => a - b); const m = ar[Math.floor(ar.length / 2)]; return l.filter((c) => { const a = bb(c).bw * bb(c).bh; return a > m * 0.6 && a < m * 1.6; }); };
@@ -147,7 +167,7 @@ export function readBoard(img: Img): LecturaTablero {
   // Marca crema de cada carta: se cuenta el crema en una ventana sobre cada esquina de su caja y gana la esquina con más.
   const cartas: CartaVista[] = pts.map((p, i) => {
     const bx = cajas[i], cu = (bx.u0 + bx.u1) / 2, cv = (bx.v0 + bx.v1) / 2;
-    const ancho = bx.u1 - bx.u0, alto = bx.v1 - bx.v0, ven = Math.min(ancho, alto) * 0.34;
+    const ancho = bx.u1 - bx.u0, alto = bx.v1 - bx.v0, ven = Math.min(ancho, alto) * 0.30;
     const cuenta: Record<Esquina, number> = { tl: 0, tr: 0, br: 0, bl: 0 };
     for (const [e, u0, v0] of [["tl", bx.u0, bx.v0], ["tr", bx.u1 - ven, bx.v0], ["br", bx.u1 - ven, bx.v1 - ven], ["bl", bx.u0, bx.v1 - ven]] as [Esquina, number, number][]) {
       for (let vv = v0 - 2; vv <= v0 + ven + 2; vv += 1) for (let uu = u0 - 2; uu <= u0 + ven + 2; uu += 1) {

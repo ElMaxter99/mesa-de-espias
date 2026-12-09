@@ -79,7 +79,7 @@ export function TableroFoto() {
         const x = c.getContext("2d", { willReadFrequently: true })!; x.drawImage(v, 0, 0, c.width, c.height);
         const r = readBoard({ width: c.width, height: c.height, data: x.getImageData(0, 0, c.width, c.height).data });
         setVdim({ w: v.videoWidth, h: v.videoHeight });
-        setEnc((e) => siguienteEncuadreTablero(e, { ok: r.ok, cartas: (r.cartas.length ? r.cartas : r.candidatas).map((q) => ({ x: q.x / k, y: q.y / k, lado: q.lado / k })) }));
+        setEnc((e) => siguienteEncuadreTablero(e, { ok: r.cartas.length > 0, cartas: (r.cartas.length ? r.cartas : r.candidatas).map((q) => ({ x: q.x / k, y: q.y / k, lado: q.lado / k })) }));
       } catch { setEnc((e) => siguienteEncuadreTablero(e, { ok: false, cartas: [] })); }
       busy = false;
     }, 330);

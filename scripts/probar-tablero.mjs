@@ -22,7 +22,7 @@ console.log("  orden de lectura tras el giro (índices):", r.orden.join(","));
 const png = await page.evaluate(async ({ u, r, W }) => {
   const im = new Image(); im.src = u; await im.decode(); const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; const x = c.getContext("2d"); x.drawImage(im, 0, 0);
   const k = im.naturalWidth / W;
-  r.cartas.forEach((q, i) => { x.lineWidth = Math.max(3, c.width / 200); x.strokeStyle = q.esquina === "tl" || q.esquina === r.dom ? "#5fb37a" : "#e8b94a"; x.strokeRect((q.x - q.lado / 2) * k, (q.y - q.lado / 2) * k, q.lado * k, q.lado * k); x.fillStyle = "#c8362e"; x.font = `bold ${c.width / 16}px sans-serif`; x.fillText(String(r.orden.indexOf(i) + 1), (q.x - q.lado / 4) * k, (q.y + q.lado / 8) * k); });
+  (r.cartas.length ? r.cartas : r.candidatas).forEach((q, i) => { x.lineWidth = Math.max(3, c.width / 200); x.strokeStyle = q.esquina === "tl" || q.esquina === r.dom ? "#5fb37a" : "#e8b94a"; x.strokeRect((q.x - q.lado / 2) * k, (q.y - q.lado / 2) * k, q.lado * k, q.lado * k); x.fillStyle = "#c8362e"; x.font = `bold ${c.width / 16}px sans-serif`; x.fillText(String(r.cartas.length ? r.orden.indexOf(i) + 1 : i + 1), (q.x - q.lado / 4) * k, (q.y + q.lado / 8) * k); });
   return c.toDataURL("image/png");
 }, { u: url, r: { ...r, dom: ["tl", "bl", "br", "tr"][r.giro] }, W: px.width });
 writeFileSync(`${OUT}/${basename(f, extname(f))}-detectado.png`, Buffer.from(png.split(",")[1], "base64"));
