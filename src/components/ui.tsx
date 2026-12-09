@@ -61,12 +61,16 @@ export function Board({
           style: { ...(big ? {} : { aspectRatio: "4 / 3" }), fontSize: big ? "clamp(14px, 2.2vw, 30px)" : "clamp(11px, 3.2vw, 15px)" },
         };
         const label = c.text;
+        const sym = k ? ({ r: "●", b: "▲", n: "◼", k: "✕" } as const)[k] : undefined;
         const inner =
           c.kind === "p" && c.img && !c.revealed ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={`/cartas/${c.img}.webp`} alt={label} loading="lazy" draggable={false} className="tile-img" />
           ) : (
-            <span>{label}</span>
+            <>
+              <span>{label}</span>
+              {sym && <span className="sym" aria-hidden="true">{sym}</span>}
+            </>
           );
         return onPick ? (
           <button

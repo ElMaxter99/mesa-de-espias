@@ -7,6 +7,7 @@
 
 ## V0.5 · personajes finales (borrador)
 - La tele muestra a **Carmín** (rojo) y **Cobalto** (azul) junto al marcador, al **Comandante Lupa** en la barra de turno, a la **Vecina Arena** 4 s al revelar una carta civil y a **La Sombra** al destapar al asesino; en el fin de partida por agentes sale el personaje del equipo ganador. Si una imagen no carga, se oculta y queda el texto. Solo presentación (`src/components/personajes.tsx`): ninguna regla nueva.
+- Las cartas reveladas muestran su insignia de equipo (● rojo, ▲ azul, ◼ civil, ✕ asesino), también en el móvil, para no depender solo del color.
 - Ilustraciones aportadas por el propietario (`public/personajes/*.webp`, fondo transparente). Los avatares de jugador siguen siendo los vectoriales actuales.
 - Diseño: `design/canvas/Personajes-V40…V42` (V-40 a V-42). Evidencias reales: `docs/evidencias/personajes/` (e2e de 79 pasos con comprobaciones nuevas de Arena, La Sombra y el personaje ganador).
 

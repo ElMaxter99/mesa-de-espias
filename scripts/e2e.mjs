@@ -87,7 +87,7 @@ async function step(name, fn, page) {
     results.push({ section, name, ok: true, ms: Date.now() - t0 });
     console.log(`  ✓ ${name}`);
   } catch (e) {
-    const msg = String(e.message ?? e).split("\n")[0].slice(0, 200);
+    const msg = process.env.E2E_DEBUG ? String(e.message ?? e).slice(0, 1500) : String(e.message ?? e).split("\n")[0].slice(0, 200);
     results.push({ section, name, ok: false, ms: Date.now() - t0, error: msg });
     console.log(`  ✗ ${name}\n      ${msg}`);
     const pg = typeof page === "function" ? page() : page;
