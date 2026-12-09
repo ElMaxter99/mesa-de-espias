@@ -49,7 +49,9 @@ const tele = await ctx.newPage(); await tele.setViewportSize({ width: 1280, heig
 const teleBodies = []; tele.on("response", async (r) => { if (r.url().includes(`/api/rooms/${code}`) && r.request().method() === "GET") { try { teleBodies.push(await r.text()); } catch {} } });
 await tele.goto(`${BASE}/tele/${code}`); await tele.waitForSelector("text=Esperando la carta clave"); ok("tele: esperando la carta clave", true); await shot(tele, "05-tele-esperando");
 await gm.click("text=Gestionar desde mi móvil");
-await gm.waitForSelector("#name"); await gm.fill("#name", "Maxter GM");
+await gm.waitForSelector("#name");
+ok("V-55: el GM de la sala física ve «Entrar como Game Master», sin equipo ni rol", (await gm.locator("text=Entrar como Game Master").count()) > 0 && (await gm.locator("text=Rol").count()) === 0 && (await gm.locator("text=Equipo").count()) === 0); await shot(gm, "05b-v55-entrada-gm");
+await gm.fill("#name", "Maxter GM");
 await gm.click("button:has-text('Entrar en la sala')");
 await gm.waitForSelector("button:has-text('Empezar partida')"); ok("móvil del GM: clave guardada de la ronda lista para empezar", true); await shot(gm, "06-sala-lista");
 await gm.click("button:has-text('Empezar partida')");
@@ -57,6 +59,12 @@ await gm.waitForSelector("text=¿Qué carta han destapado?"); await shot(gm, "07
 await tele.waitForSelector("text=agentes por encontrar · Azul", { timeout: 15000 });
 const marc = async () => (await tele.locator('[role=group][aria-label=Marcador]').innerText()).replace(/\s+/g, " ");
 ok("tele: marcador 7 rojos / 8 azules, turno azul", /7.*Rojo|7 agentes/.test(await marc()) && (await marc()).includes("8") && (await marc()).includes("turno"), await marc()); await shot(tele, "08-v53-tele-marcador");
+
+// V-56: otro jugador (sin cuenta, otro contexto) entra en la sala física: solo elige equipo
+const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+const pj = await ctx2.newPage(); await pj.goto(`${BASE}/mando/${code}`); await pj.waitForSelector("#name");
+ok("V-56: el jugador ve «Equipo» pero no «Rol» ni «Game Master»", (await pj.locator("text=Equipo").count()) > 0 && (await pj.locator("text=Rol").count()) === 0 && (await pj.locator("text=Entrar como Game Master").count()) === 0); await shot(pj, "05c-v56-entrada-jugador");
+await ctx2.close();
 
 // 5) Destapar: C3 (rojo) en turno azul → pasa al rojo y el marcador baja
 await gm.click('button[aria-label="Destapar C3"]');
