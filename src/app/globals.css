@@ -160,3 +160,10 @@ body { min-height: 100dvh; margin: 0; -webkit-tap-highlight-color: transparent; 
 .tile-ficha[data-big="1"] > span:not(.sym) { position: static; flex: 1; min-width: 0; background: none; font-size: 0.8em; line-height: 1.15; padding: 0 30px 0 8px; z-index: 1; }
 @keyframes ficha-in { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
 .tile-ficha[data-big="1"][data-k="n"] > span:not(.sym) { color: #2a2418; }
+
+/* Guías de encuadre en directo (V-45 a V-47) */
+@keyframes marco-pulso { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+@keyframes marco-dash { to { stroke-dashoffset: -24; } }
+.marco-busca { animation: marco-dash 1.2s linear infinite, marco-pulso 2s ease-in-out infinite; }
+.chip-punto { animation: marco-pulso 1.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .marco-busca, .chip-punto { animation: none; } }

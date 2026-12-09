@@ -19,7 +19,10 @@
 ✓ «Usar esta clave» guarda y confirma 
 ✓ sessionStorage con la clave (20 casillas de la caja de imágenes) 
 ✓ cámara simulada: vista y disparador activos 
+✓ guías: sin carta, chip «Buscando la carta…» y marco guía sin borde detectado 
 ✓ disparo sobre un patrón sin carta → error con salida 
+✓ guías: recorre Buscando → Ajustando → Encuadrada con el borde dibujado Ajustando la carta… → Carta encuadrada
+✓ guías: el borde pasa a verde al encuadrar 
 ✓ cámara con carta real: aviso «Carta encuadrada» en directo 
 ✓ cámara con carta real: al disparar la lee (empieza azul, 4×5) leida
 ✓ cámara con carta real: recuento correcto ✓ Recuento correcto · empieza el equipo azul

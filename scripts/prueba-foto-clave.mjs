@@ -62,8 +62,11 @@ const b2 = await chromium.launch({ args: ["--use-fake-device-for-media-stream", 
 const c2 = await b2.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["camera"] });
 const p2 = await c2.newPage(); await p2.goto(`${BASE}/foto-clave`);
 await p2.waitForSelector("video"); await p2.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
-ok("cámara simulada: vista y disparador activos", await p2.locator('button[aria-label="Hacer foto"]').isEnabled());
-await p2.waitForTimeout(500); await p2.screenshot({ path: `${OUT}/${String(i++).padStart(2, "0")}-captura-camara-simulada.png` });
+await p2.waitForSelector(`button[aria-label="Hacer foto"]:not([disabled])`, { timeout: 10000 }).catch(() => {});
+ok("cámara simulada: vista y disparador activos", await p2.locator(`button[aria-label="Hacer foto"]`).isEnabled());
+await p2.waitForTimeout(1500);
+ok("guías: sin carta, chip «Buscando la carta…» y marco guía sin borde detectado", (await p2.locator('[data-testid=chip-encuadre]').innerText()).includes("Buscando") && (await p2.locator('[data-testid=borde-carta]').count()) === 0);
+await p2.screenshot({ path: `${OUT}/${String(i++).padStart(2, "0")}-captura-camara-simulada.png` });
 await p2.click('button[aria-label="Hacer foto"]'); await p2.waitForSelector("text=No he encontrado la carta"); ok("disparo sobre un patrón sin carta → error con salida", true);
 await b2.close();
 // Cámara con la carta REAL (fotograma de la cámara del iPhone de Maxter servido como cámara falsa de Chromium): vista previa → «Carta encuadrada» → disparar → debe leerla.
@@ -71,7 +74,12 @@ const b3 = await chromium.launch({ args: ["--use-fake-device-for-media-stream", 
 const c3 = await b3.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, permissions: ["camera"] });
 const p3 = await c3.newPage(); await p3.goto(`${BASE}/foto-clave`);
 await p3.waitForFunction(() => document.querySelector("video")?.videoWidth > 0);
-await p3.waitForSelector("text=Carta encuadrada", { timeout: 15000 }); ok("cámara con carta real: aviso «Carta encuadrada» en directo", true);
+// Fases en directo: se registran los cambios del chip y si ya había borde dibujado.
+await p3.evaluate(() => { window.__fases = []; const chip = () => document.querySelector("[data-testid=chip-encuadre]"); new MutationObserver(() => { const t = chip()?.textContent?.trim(); const f = window.__fases; if (t && f.at(-1) !== t) f.push(t); }).observe(document.body, { subtree: true, childList: true, characterData: true }); });
+await p3.waitForSelector("[data-testid=borde-carta]", { timeout: 15000 }); await p3.screenshot({ path: `${OUT}/${String(i++).padStart(2, "0")}-camara-borde-detectado.png` });
+await p3.waitForSelector("text=Carta encuadrada", { timeout: 15000 });
+const fases = await p3.evaluate(() => window.__fases); ok("guías: recorre Buscando → Ajustando → Encuadrada con el borde dibujado", fases.some((f) => f.includes("Ajustando")) && fases.at(-1).includes("encuadrada"), fases.join(" → "));
+ok("guías: el borde pasa a verde al encuadrar", (await p3.locator("[data-testid=borde-carta]").getAttribute("data-fase")) === "encuadrada"); ok("cámara con carta real: aviso «Carta encuadrada» en directo", true);
 await p3.screenshot({ path: `${OUT}/${String(i++).padStart(2, "0")}-camara-carta-real-encuadrada.png` });
 await p3.click('button[aria-label="Hacer foto"]');
 const res = await Promise.race([p3.waitForSelector("text=Revisa la clave", { timeout: 15000 }).then(() => "leida"), p3.waitForSelector("text=No he encontrado la carta", { timeout: 15000 }).then(() => "no-carta")]).catch(() => "nada");
