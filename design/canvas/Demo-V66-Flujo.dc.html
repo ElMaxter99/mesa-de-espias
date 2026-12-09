@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>V-66</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&amp;family=Archivo:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<style>body{margin:0}</style>
+</helmet>
+<style>@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+@keyframes dash{to{stroke-dashoffset:-24}}@media (prefers-reduced-motion:reduce){*{animation:none!important}}</style>
+<div style="width:1280px;height:520px;box-sizing:border-box;background:#101318;color:#f1ead8;font-family:Archivo,system-ui,sans-serif;overflow:hidden;position:relative">
+<div style="padding:28px 36px;display:grid;gap:18px"><div style="font-family:'Big Shoulders Display';font-weight:800;font-size:34px;line-height:1;text-transform:uppercase;margin:0">Partida de demo desde la foto</div><div style="display:flex;gap:14px"><div style="flex:1;background:#181c23;border:1px solid #2a303a;border-radius:14px;padding:18px"><div style="font-family:'Big Shoulders Display';font-size:40px;color:#f5c542">1</div><div style="font-weight:700;font-size:17px;margin:6px 0">Foto del tablero</div><div style="font-size:13px;color:#9aa1ad;line-height:1.45">Visor a pantalla completa (V-60/V-61). Dispara con 20 cartas detectadas.</div></div><div style="flex:1;background:#181c23;border:1px solid #2a303a;border-radius:14px;padding:18px"><div style="font-family:'Big Shoulders Display';font-size:40px;color:#f5c542">2</div><div style="font-weight:700;font-size:17px;margin:6px 0">Importar</div><div style="font-size:13px;color:#9aa1ad;line-height:1.45">Se recorta cada carta de la foto, ya enderezada y en orden de lectura (V-63).</div></div><div style="flex:1;background:#181c23;border:1px solid #2a303a;border-radius:14px;padding:18px"><div style="font-family:'Big Shoulders Display';font-size:40px;color:#f5c542">3</div><div style="font-weight:700;font-size:17px;margin:6px 0">Clave</div><div style="font-size:13px;color:#9aa1ad;line-height:1.45">Por foto o de ejemplo (V-64). Se valida el recuento como siempre.</div></div><div style="flex:1;background:#181c23;border:1px solid #2a303a;border-radius:14px;padding:18px"><div style="font-family:'Big Shoulders Display';font-size:40px;color:#f5c542">4</div><div style="font-weight:700;font-size:17px;margin:6px 0">Jugar la demo</div><div style="font-size:13px;color:#9aa1ad;line-height:1.45">Tocas la carta destapada: color, marcador y turno (V-65).</div></div></div><div style="background:#181c23;border:1px solid #2a303a;border-radius:14px;padding:16px;font-size:14px;line-height:1.5;color:#c9ccd3"><b style="color:#f1ead8">Es demo:</b> vive en la ruta de pruebas y en este móvil; no crea sala, ni tele, ni jugadores, y se pierde al cerrar. Reutiliza las mismas reglas que el tablero físico (marcador, turno, deshacer, asesino).<br><b style="color:#f1ead8">Aún no es real:</b> no reconoce qué imagen es cada carta; solo las recorta. Si la foto sale girada, se endereza con el giro detectado (si la marca de orientación no se ve, se puede girar a mano).</div></div>
+</div>
+</x-dc>
+</body>
+</html>
