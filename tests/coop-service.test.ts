@@ -68,7 +68,7 @@ describe("sala cooperativa (servicio)", () => {
   });
   it("coopConfig solo en salas cooperativas y solo el anfitrión", async () => {
     const s = await setup();
-    const cfg = { turns: 11 as const, turnSeconds: 0 as const, suddenDeath: false, pack: "cotidiano" };
+    const cfg = { turns: 11 as const, turnSeconds: 0 as const, suddenDeath: false, pack: "cotidiano", content: "words" as const };
     await expect(act(s.store, s.code, s.luis.token, { type: "coopConfig", config: cfg }, NOW)).rejects.toMatchObject({ code: "no_autorizado" });
     await act(s.store, s.code, s.ana.token, { type: "coopConfig", config: cfg }, NOW);
     expect((await read(s.store, s.code, s.ana.token, NOW)).coop!.turnsLeft).toBe(11);

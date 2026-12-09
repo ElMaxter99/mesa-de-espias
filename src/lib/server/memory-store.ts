@@ -1,9 +1,10 @@
-import { DEFAULT_SETTINGS, phaseOf, type Account, type Room, type RoomSummary, type Settings, type Store } from "./types";
+import { DEFAULT_SETTINGS, phaseOf, type Account, type Pairing, type Room, type RoomSummary, type Settings, type Store } from "./types";
 
 interface Data {
   rooms: Map<string, Room>;
   accounts: Map<string, Account>;
   invites: Set<string>;
+  pairings: Map<string, Pairing>;
   settings: Settings;
 }
 
@@ -74,6 +75,22 @@ function make(d: Data): Store {
     async removeInvite(email) {
       d.invites.delete(email);
     },
+    async createPairing(p) {
+      const cur = d.pairings.get(p.code);
+      if (cur && cur.expiresAt > Date.now()) return false;
+      d.pairings.set(p.code, structuredClone(p));
+      return true;
+    },
+    async getPairing(code) {
+      const p = d.pairings.get(code);
+      return p ? structuredClone(p) : null;
+    },
+    async updatePairing(p) {
+      d.pairings.set(p.code, structuredClone(p));
+    },
+    async deletePairing(code) {
+      d.pairings.delete(code);
+    },
     async getSettings() {
       return { ...d.settings };
     },
@@ -83,7 +100,7 @@ function make(d: Data): Store {
   };
 }
 
-const fresh = (): Data => ({ rooms: new Map(), accounts: new Map(), invites: new Set(), settings: { ...DEFAULT_SETTINGS } });
+const fresh = (): Data => ({ rooms: new Map(), accounts: new Map(), invites: new Set(), pairings: new Map(), settings: { ...DEFAULT_SETTINGS } });
 
 const g = globalThis as unknown as { __mde?: Data };
 /** Almacén en memoria: solo para desarrollo y tests. No sirve en Vercel (cada instancia tendría su copia). */

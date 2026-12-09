@@ -3,7 +3,8 @@
  * Dos claves (cara A y cara B) sobre las mismas 25 cartas: 9 verdes y 3 asesinos por cara, 15 agentes distintos.
  * La clave de una cara solo la recibe su jefe; la tele nunca (lo filtra el servidor, no este módulo).
  */
-import { getPack } from "./content";
+import { pickImages } from "./board";
+import { IMAGES, getPack } from "./content";
 import { rng, shuffle } from "./rng";
 
 export type Face = "A" | "B";
@@ -17,11 +18,16 @@ export interface CoopConfig {
   /** Si se acaban los turnos con verdes pendientes: una ronda final sin pistas. */
   suddenDeath: boolean;
   pack: string;
+  /** Qué hay en las cartas: palabras, imágenes o mitad y mitad (como en el modo por equipos). */
+  content: "words" | "images" | "mixed";
 }
 
 export interface CoopCard {
   i: number;
+  kind: "w" | "p";
   text: string;
+  /** Id de la imagen (cartas de imagen): /cartas/<id>.webp. */
+  img?: string;
   keyA: CoopKey;
   keyB: CoopKey;
   /** Verde o asesino ya descubierto: la carta queda tapada para las dos caras. */
@@ -57,7 +63,7 @@ export type CoopAction =
   | { type: "tick"; now: number };
 
 export const COOP_TOTAL = 15;
-export const COOP_DEFAULT: CoopConfig = { turns: 9, turnSeconds: 90, suddenDeath: true, pack: "cotidiano" };
+export const COOP_DEFAULT: CoopConfig = { turns: 9, turnSeconds: 90, suddenDeath: true, pack: "cotidiano", content: "words" };
 
 /** Parejas (clave A, clave B) por carta: A y B suman 9 verdes y 3 asesinos cada una, 15 verdes distintos. */
 const PAIRS: ReadonlyArray<readonly [CoopKey, CoopKey, number]> = [
@@ -78,11 +84,21 @@ export function newCoop(config: CoopConfig = COOP_DEFAULT): CoopGame {
 
 export function generateCoopBoard(config: CoopConfig, seed: number): CoopCard[] {
   const rand = rng(seed);
+  const content = config.content ?? "words";
+  const imageCount = content === "images" ? 25 : content === "mixed" ? 12 : 0;
+  const wordCount = 25 - imageCount;
   const pack = getPack(config.pack);
-  if (pack.words.length < 25) throw new Error("ERR:pack_pequeno");
-  const words = shuffle(pack.words, rand).slice(0, 25);
+  if (wordCount > pack.words.length) throw new Error("ERR:pack_pequeno");
+  if (imageCount > IMAGES.length) throw new Error("ERR:pocas_imagenes");
+  const items = shuffle(
+    [
+      ...shuffle(pack.words, rand).slice(0, wordCount).map((text) => ({ kind: "w" as const, text })),
+      ...pickImages(rand, imageCount).map((im) => ({ kind: "p" as const, text: im.caption, img: im.id })),
+    ],
+    rand,
+  );
   const pairs = shuffle(PAIRS.flatMap(([a, b, n]) => Array.from({ length: n }, () => [a, b] as const)), rand);
-  return words.map((text, i) => ({ i, text, keyA: pairs[i][0], keyB: pairs[i][1], done: null, neutral: [] }));
+  return items.map((c, i) => ({ i, kind: c.kind, text: c.text, ...("img" in c ? { img: c.img } : {}), keyA: pairs[i][0], keyB: pairs[i][1], done: null, neutral: [] }));
 }
 
 const keyOf = (c: CoopCard, f: Face): CoopKey => (f === "A" ? c.keyA : c.keyB);

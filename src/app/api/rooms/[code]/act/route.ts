@@ -14,7 +14,11 @@ export async function POST(req: Request, { params }: Ctx) {
     const parsed = ActSchema.safeParse(await jsonBody(req));
     if (!parsed.success) throw new AppError("datos_invalidos");
     const tk = tokenOf(req);
-    const { room } = await act(getStore(), code.toUpperCase(), tk, parsed.data);
+    const store = getStore();
+    const { maxPlayers } = await store.getSettings();
+    const { room } = await act(store, code.toUpperCase(), tk, parsed.data, Date.now(), undefined, { maxPlayers });
+    // Quien sale ya no tiene token válido: no hay vista que devolverle.
+    if (parsed.data.type === "leave") return ok({ ok: true });
     return ok(viewFor(room, tk));
   } catch (e) {
     return fail(e);

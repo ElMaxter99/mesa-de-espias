@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { PlayersPanel } from "@/components/players";
 import { Qr } from "@/components/Qr";
 import { LegalNote, Logo } from "@/components/ui";
 import { useCountdown } from "@/lib/client/useRoom";
@@ -48,7 +49,12 @@ export function CoopBoard({
         const label = `${c.text}${c.done === "g" ? " (agente a salvo)" : c.done === "k" ? " (asesino)" : ""}${c.neutral.length ? ` · neutral para la cara ${c.neutral.join(" y ")}` : ""}${hint ? ` · en tu clave: ${hint === "g" ? "agente" : hint === "k" ? "asesino" : "neutral"}` : ""}`;
         const inner = (
           <>
-            <span>{c.done === "g" ? "★" : c.done === "k" ? "✕" : c.text}</span>
+            {c.kind === "p" && c.img && !c.done ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/cartas/${c.img}.webp`} alt={c.text} loading="lazy" draggable={false} className="tile-img" />
+            ) : (
+              <span>{c.done === "g" ? "★" : c.done === "k" ? "✕" : c.text}</span>
+            )}
             {c.done && <span style={{ position: "absolute", left: 6, bottom: 3, fontSize: 10, fontFamily: "var(--font-body)", textTransform: "none", opacity: 0.85 }}>{c.text}</span>}
             {hint && <span className="sym" aria-hidden="true" style={{ color: hint === "k" ? "var(--red)" : hint === "g" ? "#0a7a45" : "#6b6352" }}>{SYM[hint]}</span>}
             {c.neutral.length > 0 && !c.done && (
@@ -236,30 +242,16 @@ function MobileLobby({ view, run, pending }: { view: RoomView; run: Run; pending
   const ready = !!jefe("A") && !!jefe("B");
   return (
     <>
-      <section className="card-panel">
-        <h2 className="display text-2xl">Jugadores ({view.players.length})</h2>
-        <ul className="mt-3 grid gap-2">
-          {view.players.map((p) => (
-            <li key={p.id} className="flex items-center gap-3">
-              <Avatar config={p.avatar} size={40} label={`Avatar de ${p.name}`} />
-              <span className="font-bold">{p.name}</span>
-              <span className="text-xs text-muted">{p.role === "jefe" ? <>Jefe · <b style={{ color: FACE_VAR[faceOfTeam(p.team)] }}>cara {faceOfTeam(p.team)}</b></> : "Apoyo"}{p.host ? " · anfitrión" : ""}</span>
-              {me.host && p.id !== me.id && (
-                <button className="btn ml-auto" style={{ minHeight: 36, padding: "0 10px", fontSize: 13 }} disabled={pending} onClick={() => run({ type: "setRole", playerId: p.id, team: p.team, role: p.role === "jefe" ? "jugador" : "jefe" })}>
-                  {p.role === "jefe" ? "Quitar jefe" : "Hacer jefe"}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <PlayersPanel view={view} run={run} pending={pending} color={() => undefined}
+        describe={(p) => <span>{p.role === "jefe" ? <>Jefe · <b style={{ color: FACE_VAR[faceOfTeam(p.team)] }}>cara {faceOfTeam(p.team)}</b></> : <>Apoyo · cara {faceOfTeam(p.team)}</>}{p.host ? " · anfitrión" : ""}</span>} />
       {me.host ? (
         <section className="card-panel grid gap-4">
           <h2 className="display text-2xl">Ajustes cooperativos</h2>
           <Seg label="Turnos para encontrar a los 15 agentes" value={String(c.config.turns)} opts={[["7", "7"], ["9", "9"], ["11", "11"]]} onPick={(x) => set({ turns: Number(x) as 7 | 9 | 11 })} />
           <Seg label="Reloj por turno" value={String(c.config.turnSeconds)} opts={[["0", "Sin reloj"], ["60", "60 s"], ["90", "90 s"], ["120", "120 s"]]} onPick={(x) => set({ turnSeconds: Number(x) as 0 | 60 | 90 | 120 })} />
           <Seg label="Muerte súbita al acabar los turnos" value={c.config.suddenDeath ? "1" : "0"} opts={[["1", "Activada"], ["0", "Desactivada"]]} onPick={(x) => set({ suddenDeath: x === "1" })} />
-          <Seg label="Pack de palabras" value={c.config.pack} opts={PACKS.map((p) => [p.id, p.name] as [string, string])} onPick={(x) => set({ pack: x })} />
+          <Seg label="Contenido" value={c.config.content ?? "words"} opts={[["words", "Palabras"], ["images", "Imágenes"], ["mixed", "Mixto"]]} onPick={(x) => set({ content: x as "words" | "images" | "mixed" })} />
+          {c.config.content !== "images" && <Seg label="Pack de palabras" value={c.config.pack} opts={PACKS.map((p) => [p.id, p.name] as [string, string])} onPick={(x) => set({ pack: x })} />}
           {!ready && <p className="text-sm text-muted" role="status">Falta el jefe de la cara {!jefe("A") ? "A" : "B"}. Hacen falta dos jefes.</p>}
           <button className="btn btn-primary" disabled={!ready || pending} onClick={() => run({ type: "start" })}>{pending ? "Un momento…" : "Empezar partida"}</button>
         </section>

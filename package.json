@@ -18,6 +18,7 @@
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:status": "node scripts/db-migrate.mjs --status",
     "e2e": "node scripts/e2e.mjs",
+    "probar:realtime": "node scripts/probar-realtime.mjs",
     "docs:capturas": "E2E_DOCS=1 E2E_OUT=docs/evidencias/e2e node scripts/e2e.mjs"
   },
   "dependencies": {

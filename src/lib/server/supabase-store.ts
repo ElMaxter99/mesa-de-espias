@@ -1,5 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import { DEFAULT_SETTINGS, phaseOf, type Account, type Room, type RoomSummary, type Settings, type Store } from "./types";
+import { DEFAULT_SETTINGS, phaseOf, type Account, type Pairing, type Room, type RoomSummary, type Settings, type Store } from "./types";
 
 let client: SupabaseClient | null = null;
 
@@ -114,6 +114,27 @@ export const supabaseStore: Store = {
   },
   async removeInvite(email) {
     const { error } = await db().from("invites").delete().eq("email", email);
+    fail(error);
+  },
+  async createPairing(p) {
+    // Los códigos caducados se limpian aquí; el código es la clave primaria, así que un duplicado vivo falla.
+    await db().from("pairings").delete().lt("expires_at", new Date().toISOString());
+    const { error } = await db().from("pairings").insert({ code: p.code, data: p, expires_at: new Date(p.expiresAt).toISOString() });
+    if (error?.code === "23505") return false;
+    fail(error);
+    return true;
+  },
+  async getPairing(code) {
+    const { data, error } = await db().from("pairings").select("data").eq("code", code).maybeSingle();
+    fail(error);
+    return data ? (data.data as Pairing) : null;
+  },
+  async updatePairing(p) {
+    const { error } = await db().from("pairings").update({ data: p }).eq("code", p.code);
+    fail(error);
+  },
+  async deletePairing(code) {
+    const { error } = await db().from("pairings").delete().eq("code", code);
     fail(error);
   },
   async getSettings() {

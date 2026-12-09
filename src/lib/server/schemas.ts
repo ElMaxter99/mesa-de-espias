@@ -15,6 +15,7 @@ export const CoopConfigSchema = z.object({
   turnSeconds: z.union([z.literal(0), z.literal(60), z.literal(90), z.literal(120)]),
   suddenDeath: z.boolean(),
   pack: z.enum(PACKS.map((p) => p.id) as [string, ...string[]]),
+  content: z.enum(["words", "images", "mixed"]).default("words"),
 });
 
 export const JoinSchema = z.object({
@@ -40,6 +41,14 @@ export const ActSchema = z.discriminatedUnion("type", [
     role: z.enum(["jefe", "jugador"]),
   }),
   z.object({ type: z.literal("avatar"), avatar: AvatarSchema }),
+  z.object({ type: z.literal("profile"), name: z.string().trim().min(1).max(20), avatar: AvatarSchema }),
+  z.object({ type: z.literal("selfRole"), team: z.enum(["r", "b"]), role: z.enum(["jefe", "jugador"]) }),
+  z.object({ type: z.literal("leave") }),
+  z.object({ type: z.literal("ping") }),
+  z.object({ type: z.literal("retire"), playerId: z.string().max(64) }),
+  z.object({ type: z.literal("restore"), playerId: z.string().max(64) }),
+  z.object({ type: z.literal("kick"), playerId: z.string().max(64) }),
+  z.object({ type: z.literal("joinPolicy"), closed: z.boolean(), maxPlayers: z.number().int().min(2).max(24) }),
 ]);
 
 export type Act = z.infer<typeof ActSchema>;

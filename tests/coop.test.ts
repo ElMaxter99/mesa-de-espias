@@ -158,3 +158,33 @@ describe("muerte súbita y final", () => {
     expect(g.turnsLeft).toBe(8);
   });
 });
+
+describe("contenido del tablero cooperativo", () => {
+  const board = (content: "words" | "images" | "mixed", seed = 3) => generateCoopBoard({ ...COOP_DEFAULT, content }, seed);
+  it("palabras: 25 palabras distintas, sin imágenes", () => {
+    const b = board("words");
+    expect(b.every((c) => c.kind === "w" && !c.img)).toBe(true);
+    expect(new Set(b.map((c) => c.text)).size).toBe(25);
+  });
+  it("imágenes: 25 imágenes distintas, sin pack de palabras", () => {
+    const b = board("images");
+    expect(b.every((c) => c.kind === "p" && c.img)).toBe(true);
+    expect(new Set(b.map((c) => c.img)).size).toBe(25);
+    expect(generateCoopBoard({ ...COOP_DEFAULT, content: "images", pack: "no-existe" }, 3)).toHaveLength(25);
+  });
+  it("mixto: 12 imágenes y 13 palabras", () => {
+    const b = board("mixed");
+    expect(b.filter((c) => c.kind === "p")).toHaveLength(12);
+    expect(b.filter((c) => c.kind === "w")).toHaveLength(13);
+  });
+  it("las claves cumplen siempre el reparto 9/3/13 por cara y 15 agentes distintos, sea cual sea el contenido", () => {
+    for (const content of ["words", "images", "mixed"] as const) {
+      const b = board(content, 11);
+      for (const k of ["keyA", "keyB"] as const) {
+        expect(b.filter((c) => c[k] === "g")).toHaveLength(9);
+        expect(b.filter((c) => c[k] === "k")).toHaveLength(3);
+      }
+      expect(b.filter((c) => c.keyA === "g" || c.keyB === "g")).toHaveLength(15);
+    }
+  });
+});

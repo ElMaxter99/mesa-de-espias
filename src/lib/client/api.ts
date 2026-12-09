@@ -49,6 +49,12 @@ export const joinRoom = (code: string, input: JoinInput) =>
 export const actRoom = (code: string, token: string, a: Act) =>
   call<{ ok: true }>(`/api/rooms/${code}/act`, { method: "POST", token, body: JSON.stringify(a) });
 
+export const createPairing = () => call<{ code: string; secret: string; expiresAt: number }>("/api/pair", send("POST"));
+export const pollPairing = (code: string, secret: string) =>
+  call<{ status: "waiting"; expiresAt: number } | { status: "linked"; room: string; screenToken: string }>(`/api/pair/${code}`, { token: secret });
+export const linkPairing = (code: string, room: string) => call<{ ok: true }>(`/api/pair/${code}`, send("POST", { room }));
+export const screenByCode = (code: string) => call<{ screenToken: string }>(`/api/rooms/${code}/screen`, send("POST"));
+
 const key = (kind: "tele" | "mando", code: string) => `mde:${kind}:${code}`;
 export const saveToken = (kind: "tele" | "mando", code: string, token: string) => {
   try { localStorage.setItem(key(kind, code), token); } catch { /* modo privado: se pedirá de nuevo */ }

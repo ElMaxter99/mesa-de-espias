@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
+import { PlayersPanel, usePresence } from "@/components/players";
 import { CoopController, FACE_VAR, faceOfTeam } from "@/components/coop";
 import { Board, ErrorBox, LegalNote, Logo, Skeleton, TEAM_NAME, TEAM_VAR, colsOf } from "@/components/ui";
 import { actRoom, ApiError, clearToken, joinRoom, loadToken, roomInfo, saveToken } from "@/lib/client/api";
@@ -33,7 +34,7 @@ export default function MandoPage({ params }: { params: Promise<{ code: string }
       />
     );
   }
-  return <Controller code={code} token={token} view={state.view} skew={state.skew} refresh={refresh} />;
+  return <Controller code={code} token={token} view={state.view} skew={state.skew} refresh={refresh} onLeft={() => { clearToken("mando", code); setToken(null); }} />;
 }
 
 /* ---------- Entrar ---------- */
@@ -143,10 +144,103 @@ function AvatarEditor({ value, onChange }: { value: AvatarConfig; onChange: (a: 
   );
 }
 
+/* ---------- Mi perfil · V-30 y V-31 ---------- */
+function ProfileCard({ view, run, pending, onClose, onLeft }: { view: RoomView; run: Run; pending: boolean; onClose: () => void; onLeft: () => void }) {
+  const me = view.you as Extract<RoomView["you"], { kind: "player" }>;
+  const mine = view.players.find((p) => p.id === me.id) ?? view.retired.find((p) => p.id === me.id);
+  const coop = !!view.coop;
+  const lobby = (view.coop ?? view.game).phase === "lobby";
+  const [name, setName] = useState(me.name);
+  const [team, setTeam] = useState(me.team);
+  const [role, setRole] = useState(me.role);
+  const [avatar, setAvatar] = useState<AvatarConfig | null>(mine?.avatar ?? null);
+  const [custom, setCustom] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const teamKey: "red" | "blue" = team === "r" ? "red" : "blue";
+  const av = avatar ? { ...avatar, team: teamKey } : null;
+
+  async function save(e: React.FormEvent) {
+    e.preventDefault();
+    if (!av || me.retired) return;
+    setSaved(false);
+    let good = true;
+    if (lobby && (team !== me.team || role !== me.role)) good = await run({ type: "selfRole", team, role });
+    if (good) good = await run({ type: "profile", name: name.trim(), avatar: av });
+    if (good) { setSaved(true); onClose(); }
+  }
+
+  return (
+    <section className="card-panel grid gap-4" aria-label="Mi perfil">
+      {!me.retired && (
+        <form onSubmit={save} className="grid gap-4">
+          <h2 className="display text-2xl">Mi perfil</h2>
+          <div className="flex items-center gap-4">
+            {av && <Avatar config={av} view="face" size={72} label="Tu avatar" />}
+            <div className="grid gap-2">
+              <button type="button" className="btn" style={{ minHeight: 40 }} onClick={() => setAvatar(randomAvatar(teamKey))}>🎲 Barajar</button>
+              <button type="button" className="btn" style={{ minHeight: 40 }} aria-expanded={custom} onClick={() => setCustom((c) => !c)}>Personalizar</button>
+            </div>
+          </div>
+          {custom && av && <AvatarEditor value={av} onChange={setAvatar} />}
+          <div>
+            <label htmlFor="perfil-nombre" className="text-muted">Mi nombre</label>
+            <input id="perfil-nombre" className="input mt-1" maxLength={20} value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" required />
+          </div>
+          {lobby ? (
+            <>
+              <fieldset>
+                <legend className="text-muted">{coop ? "Mi cara" : "Mi equipo"}</legend>
+                <div className="mt-1 grid grid-cols-2 gap-3">
+                  {(["r", "b"] as const).map((t) => (
+                    <button type="button" key={t} aria-pressed={team === t} className="btn" onClick={() => setTeam(t)}
+                      style={{ background: team === t ? (coop ? FACE_VAR[faceOfTeam(t)] : TEAM_VAR[t]) : undefined, color: team === t ? "#101318" : undefined }}>
+                      {coop ? `Cara ${faceOfTeam(t)}` : TEAM_NAME[t]}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend className="text-muted">Mi rol</legend>
+                <div className="mt-1 grid grid-cols-2 gap-3">
+                  {(["jugador", "jefe"] as const).map((r) => (
+                    <button type="button" key={r} aria-pressed={role === r} className="btn" onClick={() => setRole(r)} style={{ background: role === r ? "var(--ink)" : undefined, color: role === r ? "var(--bg)" : undefined }}>
+                      {r === "jefe" ? "Jefe de espías" : coop ? "Apoyo" : "Agente"}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            </>
+          ) : (
+            <p className="text-sm text-muted">Con la partida en marcha solo puedes cambiar tu nombre y tu avatar. El equipo y el rol los cambia el Game Master.</p>
+          )}
+          <div className="flex gap-3">
+            <button className="btn btn-primary flex-1" disabled={pending || !name.trim() || !av}>{pending ? "Guardando…" : "Guardar cambios"}</button>
+            <button type="button" className="btn" onClick={onClose}>Cerrar</button>
+          </div>
+          {saved && <p role="status" style={{ color: "var(--ok)" }}>Cambios guardados.</p>}
+        </form>
+      )}
+      {leaving ? (
+        <div role="alertdialog" aria-labelledby="salir-t" className="grid gap-3 rounded-xl border border-line p-4" onKeyDown={(e) => { if (e.key === "Escape") setLeaving(false); }}>
+          <h3 id="salir-t" className="display text-2xl">¿Salir de la sala?</h3>
+          <p className="text-sm text-muted">Dejarás de ser <b>{me.name}</b>. Tu hueco queda libre para volver a entrar con otro nombre, equipo o rol, o para otra persona.{!lobby && " Si la partida está en marcha, el Game Master podrá reasignar tu puesto."}</p>
+          <button className="btn btn-primary" disabled={pending} onClick={onLeft}>{pending ? "Saliendo…" : "Sí, salir"}</button>
+          <button className="btn" autoFocus onClick={() => setLeaving(false)}>Quedarme</button>
+        </div>
+      ) : (
+        <button className="btn" onClick={() => setLeaving(true)}>No soy yo · Salir de la sala</button>
+      )}
+    </section>
+  );
+}
+
 /* ---------- Mando ---------- */
 type Run = (a: Act) => Promise<boolean>;
 
-function Controller({ code, token, view, skew, refresh }: { code: string; token: string; view: RoomView; skew: number; refresh: () => Promise<void> }) {
+function Controller({ code, token, view, skew, refresh, onLeft }: { code: string; token: string; view: RoomView; skew: number; refresh: () => Promise<void>; onLeft: () => void }) {
+  usePresence(code, token, true);
+  const [profile, setProfile] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const run: Run = async (a) => {
@@ -173,10 +267,19 @@ function Controller({ code, token, view, skew, refresh }: { code: string; token:
         <span className="display text-2xl" style={{ color: coop ? FACE_VAR[faceOfTeam(me.team)] : TEAM_VAR[me.team] }}>
           {coop ? `Cara ${faceOfTeam(me.team)} · ${me.role === "jefe" ? "Jefe" : "Apoyo"}` : `${TEAM_NAME[me.team]} · ${me.role === "jefe" ? "Jefe" : "Agente"}`}
         </span>
-        <span className="text-sm text-muted">Sala {code}</span>
+        <span className="flex items-center gap-3 text-sm text-muted">Sala {code}
+          <button className="btn" style={{ minHeight: 36, padding: "0 12px", fontSize: 13 }} aria-expanded={profile} onClick={() => setProfile((x) => !x)}>Mi perfil</button>
+        </span>
       </header>
       {err && <p role="alert" className="rounded-lg border border-red p-3 text-red">{err}</p>}
-      {coop ? (
+      {(profile || me.retired) && <ProfileCard view={view} run={run} pending={pending} onClose={() => setProfile(false)} onLeft={async () => {
+        // Sin pasar por run(): al salir el token deja de valer y refrescar daría 403.
+        setPending(true);
+        try { await actRoom(code, token, { type: "leave" }); onLeft(); } catch (e) { setErr(e instanceof ApiError ? e.message : "No se pudo salir."); setPending(false); }
+      }} />}
+      {me.retired ? (
+        <p className="card-panel text-center" role="status" style={{ borderColor: "var(--red)" }}>El Game Master te ha retirado de la partida. Puedes esperar a que te restaure o salir de la sala.</p>
+      ) : coop ? (
         <CoopController view={view} skew={skew} run={run} pending={pending} />
       ) : view.game.phase === "lobby" ? (
         <MobileLobby view={view} run={run} pending={pending} />
@@ -196,24 +299,8 @@ function MobileLobby({ view, run, pending }: { view: RoomView; run: Run; pending
   const ready = !!jefe("r") && !!jefe("b");
   return (
     <>
-      <section className="card-panel">
-        <h2 className="display text-2xl">Jugadores ({view.players.length})</h2>
-        <ul className="mt-3 grid gap-2">
-          {view.players.map((p) => (
-            <li key={p.id} className="flex items-center gap-3">
-              <Avatar config={p.avatar} size={40} label={`Avatar de ${p.name}`} />
-              <span className="font-bold" style={{ color: TEAM_VAR[p.team] }}>{p.name}</span>
-              <span className="text-xs text-muted">{p.role === "jefe" ? "Jefe" : "Agente"}{p.host ? " · anfitrión" : ""}</span>
-              {me.host && p.id !== me.id && (
-                <button className="btn ml-auto" style={{ minHeight: 36, padding: "0 10px", fontSize: 13 }} disabled={pending}
-                  onClick={() => run({ type: "setRole", playerId: p.id, team: p.team, role: p.role === "jefe" ? "jugador" : "jefe" })}>
-                  {p.role === "jefe" ? "Quitar jefe" : "Hacer jefe"}
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <PlayersPanel view={view} run={run} pending={pending} color={(p) => TEAM_VAR[p.team]}
+        describe={(p) => <span>{TEAM_NAME[p.team]} · {p.role === "jefe" ? "Jefe" : "Agente"}{p.host ? " · anfitrión" : ""}</span>} />
 
       {me.host ? (
         <section className="card-panel grid gap-4">

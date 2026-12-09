@@ -5,10 +5,15 @@ import type { Card, Game, Key, Team } from "@/lib/rules/types";
 import type { AvatarConfig } from "@/lib/avatar/config";
 import { AppError, toAppError } from "./errors";
 import type { Act, JoinInput } from "./schemas";
-import type { Account, GameConfigInput, Player, Room, RoomStore, Store } from "./types";
+import { phaseOf, type Account, type GameConfigInput, type Pairing, type Player, type Room, type RoomStore, type Store } from "./types";
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sin I, L, O, 0, 1 para no confundir a 3 m
 export const MAX_PLAYERS = 24;
+/** Sin aviso del móvil durante este tiempo el jugador aparece como «Desconectado» (como en Subasta Salvaje). */
+export const PRESENCE_MS = 40_000;
+const norm = (n: string) => n.trim().toLowerCase();
+const active = (room: Room) => room.players.filter((x) => !x.retired);
+const jefeOf = (room: Room, t: Team, except?: string) => active(room).some((x) => x.id !== except && x.team === t && x.role === "jefe");
 
 const token = () => crypto.randomUUID().replace(/-/g, "") + crypto.randomUUID().replace(/-/g, "");
 const code4 = () =>
@@ -76,10 +81,11 @@ export async function join(store: RoomStore, code: string, input: JoinInput, now
     store,
     code,
     (room) => {
-      if (room.players.length >= (ctx.maxPlayers ?? MAX_PLAYERS)) throw new AppError("sala_llena");
-      if (input.role === "jefe" && room.players.some((p) => p.team === input.team && p.role === "jefe")) {
-        throw new AppError("jefe_ocupado");
-      }
+      const owner = !!room.ownerId && ctx.accountId === room.ownerId;
+      if (room.closed && !owner) throw new AppError("altas_cerradas");
+      if (active(room).length >= Math.min(room.maxPlayers ?? MAX_PLAYERS, ctx.maxPlayers ?? MAX_PLAYERS)) throw new AppError("sala_llena");
+      if (room.players.some((x) => norm(x.name) === norm(input.name))) throw new AppError("nombre_repetido");
+      if (input.role === "jefe" && jefeOf(room, input.team)) throw new AppError("jefe_ocupado");
       const player: Player = {
         id: crypto.randomUUID().slice(0, 8),
         token: token(),
@@ -88,6 +94,7 @@ export async function join(store: RoomStore, code: string, input: JoinInput, now
         role: input.role,
         host: room.ownerId ? ctx.accountId === room.ownerId : room.players.length === 0,
         avatar: { ...input.avatar, team: input.team === "r" ? "red" : "blue" } as AvatarConfig,
+        lastSeen: now,
       };
       room.players.push(player);
       return player;
@@ -117,13 +124,15 @@ function canDrive(p: Player, g: Game): boolean {
   return p.host || (p.role === "jefe" && p.team === g.turn);
 }
 
-export async function act(store: RoomStore, code: string, tk: string | null, a: Act, now = Date.now(), seed = Math.floor(Math.random() * 2 ** 31)) {
+export async function act(store: RoomStore, code: string, tk: string | null, a: Act, now = Date.now(), seed = Math.floor(Math.random() * 2 ** 31), ctx: { maxPlayers?: number } = {}) {
   return mutate(
     store,
     code,
     (room) => {
       const v = who(room, tk);
       const p = needPlayer(v);
+      if (actPlayers(room, p, a, now, ctx)) return;
+      if (p.retired) throw new AppError("retirado");
       if (room.coop) {
         if (a.type !== "setRole" && a.type !== "avatar") {
           actCoop(room, p, a, now, seed);
@@ -153,8 +162,7 @@ export async function act(store: RoomStore, code: string, tk: string | null, a: 
         case "restart": {
           hostOnly();
           if (a.type === "start" && g.phase !== "lobby") throw new AppError("ya_empezada");
-          const hasJefe = (t: Team) => room.players.some((x) => x.team === t && x.role === "jefe");
-          if (!hasJefe("r") || !hasJefe("b")) throw new AppError("faltan_jefes");
+          if (!jefeOf(room, "r") || !jefeOf(room, "b")) throw new AppError("faltan_jefes");
           room.game = reduce(newGame(g.config), { type: "start", seed, now });
           return;
         }
@@ -179,9 +187,7 @@ export async function act(store: RoomStore, code: string, tk: string | null, a: 
           hostOnly();
           const t = room.players.find((x) => x.id === a.playerId);
           if (!t) throw new AppError("datos_invalidos");
-          if (a.role === "jefe" && room.players.some((x) => x.id !== t.id && x.team === a.team && x.role === "jefe")) {
-            throw new AppError("jefe_ocupado");
-          }
+          if (a.role === "jefe" && jefeOf(room, a.team, t.id)) throw new AppError("jefe_ocupado");
           t.team = a.team;
           t.role = a.role;
           t.avatar = { ...t.avatar, team: a.team === "r" ? "red" : "blue" } as AvatarConfig;
@@ -194,6 +200,68 @@ export async function act(store: RoomStore, code: string, tk: string | null, a: 
     },
     now,
   );
+}
+
+/**
+ * Acciones de jugadores que valen en cualquier modo: perfil propio, salir, presencia y control del anfitrión
+ * (retirar, restaurar, expulsar, cerrar altas). Devuelve true si la acción era de este tipo.
+ */
+function actPlayers(room: Room, p: Player, a: Act, now: number, ctx: { maxPlayers?: number }): boolean {
+  const phase = phaseOf(room);
+  const target = (id: string) => {
+    if (!p.host) throw new AppError("no_autorizado");
+    const t = room.players.find((x) => x.id === id);
+    if (!t) throw new AppError("datos_invalidos");
+    if (t.id === p.id) throw new AppError("no_se_puede");
+    return t;
+  };
+  switch (a.type) {
+    case "ping":
+      p.lastSeen = now;
+      return true;
+    case "leave":
+      room.players = room.players.filter((x) => x.id !== p.id);
+      // Sin cuenta dueña, el anfitrión es quien entró primero: si se va, pasa al siguiente.
+      if (p.host && !room.ownerId && room.players[0]) room.players[0].host = true;
+      return true;
+    case "profile": {
+      if (p.retired) throw new AppError("retirado");
+      if (room.players.some((x) => x.id !== p.id && norm(x.name) === norm(a.name))) throw new AppError("nombre_repetido");
+      p.name = a.name;
+      p.avatar = { ...a.avatar, team: p.team === "r" ? "red" : "blue" } as AvatarConfig;
+      return true;
+    }
+    case "selfRole": {
+      if (p.retired) throw new AppError("retirado");
+      if (phase !== "lobby") throw new AppError("ya_empezada");
+      if (a.role === "jefe" && jefeOf(room, a.team, p.id)) throw new AppError("jefe_ocupado");
+      p.team = a.team;
+      p.role = a.role;
+      p.avatar = { ...p.avatar, team: a.team === "r" ? "red" : "blue" } as AvatarConfig;
+      return true;
+    }
+    case "retire":
+      target(a.playerId).retired = true;
+      return true;
+    case "restore": {
+      const t = target(a.playerId);
+      if (!t.retired) return true;
+      if (active(room).length >= Math.min(room.maxPlayers ?? MAX_PLAYERS, ctx.maxPlayers ?? MAX_PLAYERS)) throw new AppError("sala_llena");
+      t.retired = false;
+      if (t.role === "jefe" && jefeOf(room, t.team, t.id)) t.role = "jugador"; // su cara ya tiene jefe: vuelve como apoyo
+      return true;
+    }
+    case "kick":
+      room.players = room.players.filter((x) => x.id !== target(a.playerId).id);
+      return true;
+    case "joinPolicy":
+      if (!p.host) throw new AppError("no_autorizado");
+      room.closed = a.closed;
+      room.maxPlayers = a.maxPlayers;
+      return true;
+    default:
+      return false;
+  }
 }
 
 const faceOf = (p: Player): Face => (p.team === "r" ? "A" : "B");
@@ -221,8 +289,7 @@ function actCoop(room: Room, p: Player, a: Act, now: number, seed: number): void
     case "restart": {
       hostOnly();
       if (a.type === "start" && g.phase !== "lobby") throw new AppError("ya_empezada");
-      const hasJefe = (t: Team) => room.players.some((x) => x.team === t && x.role === "jefe");
-      if (!hasJefe("r") || !hasJefe("b")) throw new AppError("faltan_jefes");
+      if (!jefeOf(room, "r") || !jefeOf(room, "b")) throw new AppError("faltan_jefes");
       room.coop = reduceCoop(newCoop(g.config), { type: "start", seed, now });
       return;
     }
@@ -257,7 +324,9 @@ function actCoop(room: Room, p: Player, a: Act, now: number, seed: number): void
 
 export interface CoopCardView {
   i: number;
+  kind: "w" | "p";
   text: string;
+  img?: string;
   done: "g" | "k" | null;
   /** Caras con las que ya salió neutral. */
   neutral: Face[];
@@ -285,7 +354,7 @@ function coopView(g: CoopGame, v: Viewer): CoopView {
   const finished = g.phase === "over";
   const myFace = v.kind === "player" && v.player.role === "jefe" ? faceOf(v.player) : null;
   const cards: CoopCardView[] = g.cards.map((c: CoopCard) => {
-    const pc: CoopCardView = { i: c.i, text: c.text, done: c.done, neutral: c.neutral };
+    const pc: CoopCardView = { i: c.i, kind: c.kind ?? "w", text: c.text, done: c.done, neutral: c.neutral, ...(c.img ? { img: c.img } : {}) };
     if (finished) pc.keys = { A: c.keyA, B: c.keyB };
     else if (myFace) pc.mine = myFace === "A" ? c.keyA : c.keyB;
     return pc;
@@ -320,8 +389,12 @@ export interface RoomView {
   code: string;
   version: number;
   now: number;
-  you: { kind: "screen" } | { kind: "player"; id: string; name: string; team: Team; role: "jefe" | "jugador"; host: boolean };
-  players: Pick<Player, "id" | "name" | "team" | "role" | "host" | "avatar">[];
+  you: { kind: "screen" } | { kind: "player"; id: string; name: string; team: Team; role: "jefe" | "jugador"; host: boolean; retired: boolean };
+  /** Solo los jugadores activos (los retirados van aparte, en `retired`). */
+  players: (Pick<Player, "id" | "name" | "team" | "role" | "host" | "avatar"> & { online: boolean })[];
+  retired: Pick<Player, "id" | "name" | "team" | "role" | "avatar">[];
+  /** Política de altas de la sala. */
+  policy: { closed: boolean; maxPlayers: number };
   /** Presente solo en salas cooperativas; entonces `game` no se usa. La tele nunca recibe claves. */
   coop?: CoopView;
   game: {
@@ -357,8 +430,10 @@ export function viewFor(room: Room, tk: string | null, now = Date.now()): RoomVi
     you:
       v.kind === "screen"
         ? { kind: "screen" }
-        : { kind: "player", id: v.player.id, name: v.player.name, team: v.player.team, role: v.player.role, host: v.player.host },
-    players: room.players.map(({ id, name, team, role, host, avatar }) => ({ id, name, team, role, host, avatar })),
+        : { kind: "player", id: v.player.id, name: v.player.name, team: v.player.team, role: v.player.role, host: v.player.host, retired: !!v.player.retired },
+    players: active(room).map(({ id, name, team, role, host, avatar, lastSeen }) => ({ id, name, team, role, host, avatar, online: now - (lastSeen ?? 0) < PRESENCE_MS })),
+    retired: room.players.filter((x) => x.retired).map(({ id, name, team, role, avatar }) => ({ id, name, team, role, avatar })),
+    policy: { closed: !!room.closed, maxPlayers: room.maxPlayers ?? MAX_PLAYERS },
     ...(room.coop ? { coop: coopView(room.coop, v) } : {}),
     game: {
       phase: g.phase,
@@ -388,4 +463,46 @@ export async function read(store: RoomStore, code: string, tk: string | null, no
     ).room;
   }
   return viewFor(room, tk, now);
+}
+
+/* ---------- Vinculación de la tele ---------- */
+
+export const PAIR_TTL_MS = 10 * 60 * 1000;
+
+/** La tele pide un código corto y un secreto que solo ella conoce (para recoger el token al vincularse). */
+export async function createPairing(store: Store, now = Date.now()): Promise<{ code: string; secret: string; expiresAt: number }> {
+  for (let i = 0; i < 20; i++) {
+    const p: Pairing = { code: code4(), secret: token(), expiresAt: now + PAIR_TTL_MS };
+    if (await store.createPairing(p)) return { code: p.code, secret: p.secret, expiresAt: p.expiresAt };
+  }
+  throw new AppError("interno");
+}
+
+/** La tele pregunta si ya la han vinculado. El token se entrega una sola vez y la vinculación se borra. */
+export async function pollPairing(store: Store, code: string, secret: string, now = Date.now()): Promise<{ status: "waiting"; expiresAt: number } | { status: "linked"; room: string; screenToken: string }> {
+  const p = await store.getPairing(code);
+  if (!p || p.secret !== secret) throw new AppError("vinculo_no_existe");
+  if (p.expiresAt <= now) {
+    await store.deletePairing(code);
+    throw new AppError("vinculo_caducado");
+  }
+  if (!p.room || !p.screenToken) return { status: "waiting", expiresAt: p.expiresAt };
+  await store.deletePairing(code);
+  return { status: "linked", room: p.room, screenToken: p.screenToken };
+}
+
+/** El Game Master (dueño de la sala) liga la tele con su sala. */
+export async function linkPairing(store: Store, code: string, roomCode: string, owner: Account, now = Date.now()): Promise<void> {
+  const p = await store.getPairing(code);
+  if (!p) throw new AppError("vinculo_no_existe");
+  if (p.expiresAt <= now) throw new AppError("vinculo_caducado");
+  const screenToken = await screenTokenFor(store, roomCode, owner);
+  await store.updatePairing({ ...p, room: roomCode, screenToken });
+}
+
+/** Alternativa sin cuenta: quien conoce el código de sala ya podría unirse como jugador, así que solo se le da la vista pública. */
+export async function screenByCode(store: RoomStore, code: string): Promise<string> {
+  const room = await store.get(code);
+  if (!room) throw new AppError("sala_no_existe");
+  return room.screenToken;
 }

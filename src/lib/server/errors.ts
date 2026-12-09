@@ -33,6 +33,11 @@ const TABLE: Record<string, [number, string]> = {
   password_corta: [400, "La contraseña debe tener al menos 8 caracteres."],
   muerte_subita: [409, "Estáis en muerte súbita: ya no hay pistas ni se puede pasar."],
   falta_cara: [400, "Indica con qué cara juegas (A o B)."],
+  altas_cerradas: [403, "El Game Master ha cerrado las altas: ahora no puede entrar nadie nuevo."],
+  nombre_repetido: [409, "Ese nombre ya está en uso en la sala. Elige otro."],
+  retirado: [403, "El Game Master te ha retirado de la partida. Puedes salir o esperar a que te restaure."],
+  vinculo_caducado: [404, "Este código de vinculación ha caducado. Pide otro a la tele."],
+  vinculo_no_existe: [404, "No hay ninguna tele esperando con ese código."],
   no_se_puede: [409, "Esa acción no se puede hacer."],
 };
 

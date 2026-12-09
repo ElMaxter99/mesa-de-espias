@@ -1,5 +1,18 @@
 # Cambios
 
+## Pendiente (hoja de ruta)
+- **Música y efectos de sonido**, como en Subasta Salvaje: para cuando acabe la lista de tareas actual. Irá con **diseño previo** en el lienzo y respetará una opción de **silenciar** en los ajustes. Sin empezar.
+- Personajes finales (avatares): a la espera de los ejemplos de Maxter.
+- Modo avanzado con fotos del tablero físico: fase 2, gratuita, a decidir.
+
+## V0.4 · jugadores y arranque de la partida (borrador)
+- **Vincular la tele**: «Soy la tele» (`/tele`) muestra un QR y un código de 4 letras; el Game Master lo escanea con la cámara del móvil (o escribe el código en `/vincular`), elige su sala y la tele entra sola. Alternativa sin cuenta: escribir el código de la sala (solo da la vista pública). La vinculación es de un solo uso y caduca a los 10 minutos. Migraciones `20261209000000_pairings.sql` y `…000100_security_pairings.sql`.
+- **Jugadores** (basado en Subasta Salvaje): «Mi perfil» (nombre, avatar y, en la sala de espera, equipo/cara y rol), «No soy yo · Salir», presencia «Conectado/Desconectado» (aviso cada 20 s, 40 s de margen), y para el anfitrión: retirar, restaurar, expulsar, cerrar altas y máximo de jugadores. No se repiten nombres.
+- **Cooperativo con imágenes y mixto**: el asistente respeta el contenido elegido; con imágenes no hay pack de palabras. 25 cartas de imagen o 12 imágenes + 13 palabras.
+- **Realtime**: con el canal vivo el sondeo baja a 6 s y se refresca al vencer el reloj; `npm run probar:realtime` lo prueba contra tu proyecto de Supabase.
+- e2e: 79 pasos (17 nuevos: vincular la tele, perfil, salir, retirar, altas, cooperativo con imágenes, asesino en cooperativo y reloj vencido en el modo por equipos). Vitest: 106 tests.
+- Diseño: `design/canvas/` V-24 a V-33. Desviaciones: el escaneo se hace con la cámara del móvil (no hay lector de QR dentro de la app) y la tele no recuerda su última sala.
+
 ## V0.3 · modo cooperativo (borrador)
 - Nuevo modo **cooperativo**: dos jefes (cara A y cara B), dos claves sobre las mismas 25 cartas con 9 agentes y 3 asesinos cada una (15 agentes distintos), turnos configurables (7, 9 u 11), reloj opcional, **muerte súbita** y cambio de papeles al gastar turno. Diseño: `design/canvas/Coop-V13…V22` (V-13…V-22).
 - Motor `src/lib/rules/coop.ts` con tests; el servicio filtra las claves (la tele nunca las recibe; cada jefe, solo la suya; al terminar, las dos). Sin migración: la sala guarda `coop` dentro de su JSON. Nueva ruta pública mínima `GET /api/rooms/[code]/info` (modo de la sala).

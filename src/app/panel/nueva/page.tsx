@@ -7,6 +7,7 @@ import { COOP_DEFAULT } from "@/lib/rules/coop";
 import { DEFAULT_CONFIG } from "@/lib/rules/reducer";
 import { PACKS } from "@/lib/rules/content";
 import { AppNav, Page, PHASE_CHIP, PHASE_LABEL, ago, useRequireMe } from "@/components/shell";
+import { Qr } from "@/components/Qr";
 import { ErrorBox, Skeleton } from "@/components/ui";
 
 type Cfg = typeof DEFAULT_CONFIG;
@@ -29,6 +30,8 @@ export default function Nueva() {
   const [rooms, setRooms] = useState<RoomRow[] | null>(null);
   const [max, setMax] = useState(5);
   const [cfg, setCfg] = useState<Cfg>(DEFAULT_CONFIG);
+  const [origin, setOrigin] = useState("");
+  useEffect(() => setOrigin(process.env.NEXT_PUBLIC_APP_URL || window.location.origin), []);
   const [mode, setMode] = useState<"teams" | "coop">("teams");
   const [coop, setCoop] = useState(COOP_DEFAULT);
   const [step, setStep] = useState(0);
@@ -43,7 +46,7 @@ export default function Nueva() {
     setBusy(true);
     setError(null);
     try {
-      const r = mode === "coop" ? await createCoopRoom(coop) : await createRoom(cfg);
+      const r = mode === "coop" ? await createCoopRoom({ ...coop, content: cfg.content }) : await createRoom(cfg);
       saveToken("tele", r.code, r.screenToken);
       setCreated(r);
     } catch (e) {
@@ -71,8 +74,11 @@ export default function Nueva() {
           <span className="chip ok">Sala creada</span>
           <p className="text-muted">Los jugadores entran en esta dirección con el código</p>
           <p className="display giant-code" aria-label={`Código ${created.code.split("").join(" ")}`}>{created.code}</p>
+          {origin && <Qr text={`${origin}/mando/${created.code}`} size={170} />}
+          <p className="break-all text-xs text-muted">{origin}/mando/{created.code} · los jugadores pulsan «Soy jugador» o escanean el QR</p>
           <div className="flex flex-wrap justify-center gap-4">
             <button className="btn btn-3d" style={{ padding: "0 26px" }} onClick={() => router.push(`/tele/${created.code}`)}>Abrir la tele aquí</button>
+            <Link href="/vincular" className="btn btn-3d" style={{ padding: "0 26px" }}>Vincular otra pantalla</Link>
             <Link href={`/mando/${created.code}`} className="btn btn-3d blue" style={{ padding: "0 26px" }}>Gestionar desde mi móvil</Link>
           </div>
           <p className="text-sm text-muted">Se borra sola tras un tiempo sin actividad · {(rooms?.length ?? 0) + 1} de {max} salas activas</p>
@@ -165,11 +171,12 @@ export default function Nueva() {
                     <Choice value="1" current={coop.suddenDeath ? "1" : "0"} onPick={() => setCoop((c) => ({ ...c, suddenDeath: true }))} title="Activada" />
                     <Choice value="0" current={coop.suddenDeath ? "1" : "0"} onPick={() => setCoop((c) => ({ ...c, suddenDeath: false }))} title="Desactivada" />
                   </div></div>
-                <div className="card-panel flex flex-col gap-3"><b>Pack de palabras</b>
-                  <p className="text-sm text-muted">Tablero fijo en cooperativo: 5×5 con palabras; dos claves de 9 agentes y 3 asesinos cada una.</p>
+                {cfg.content !== "images" && <div className="card-panel flex flex-col gap-3"><b>Pack de palabras</b>
+                  <p className="text-sm text-muted">Tablero fijo en cooperativo: 5×5; dos claves de 9 agentes y 3 asesinos cada una.</p>
                   <div role="radiogroup" aria-label="Pack de palabras" className="grid gap-3 sm:grid-cols-3">
                     {PACKS.map((p) => <Choice key={p.id} value={p.id} current={coop.pack} onPick={(v) => setCoop((c) => ({ ...c, pack: v }))} title={p.name} />)}
-                  </div></div>
+                  </div></div>}
+                {cfg.content === "images" && <div className="card-panel"><b>Contenido</b><p className="text-sm text-muted">Imágenes en las 25 cartas (5×5). Para cambiarlo, vuelve al paso 1.</p></div>}
               </>
             ) : (<>
             <div className="card-panel flex flex-col gap-3"><b>Tablero</b>
@@ -206,7 +213,7 @@ export default function Nueva() {
                 <dt className="text-muted">Modo</dt><dd>{mode === "coop" ? "Cooperativo" : "Por equipos"}</dd>
                 {mode === "coop" ? (
                   <>
-                    <dt className="text-muted">Contenido</dt><dd>Palabras · pack {PACKS.find((p) => p.id === coop.pack)?.name} · 5×5 (25 cartas)</dd>
+                    <dt className="text-muted">Contenido</dt><dd>{cfg.content === "images" ? "Imágenes" : cfg.content === "mixed" ? "Mixto" : "Palabras"}{cfg.content !== "images" && ` · pack ${PACKS.find((p) => p.id === coop.pack)?.name}`} · 5×5 (25 cartas)</dd>
                     <dt className="text-muted">Turnos</dt><dd>{coop.turns}{coop.suddenDeath ? " + muerte súbita" : " (sin muerte súbita)"}</dd>
                     <dt className="text-muted">Reloj</dt><dd>{coop.turnSeconds === 0 ? "Sin reloj" : `${coop.turnSeconds} s por turno`}</dd>
                   </>
