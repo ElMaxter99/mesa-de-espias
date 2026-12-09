@@ -380,6 +380,7 @@ async function main() {
     const mine = keys.indexOf(T);
     await cells(jT.p).nth(mine).click();
     await tele.p.waitForFunction(() => document.querySelectorAll("[role=grid] [data-k]").length === 1);
+    await tele.p.locator("[role=grid] .tile-ficha .ficha-img").first().waitFor();
     await shot(tele.p, "tele-carta-revelada");
   }, tele?.p);
   await step("Sonido: tras destapar una carta suenan más osciladores; silenciar se recuerda al recargar", async () => {

@@ -1,3 +1,4 @@
+import { Retrato, retratoDe } from "@/components/personajes";
 import type { Key, Team } from "@/lib/rules/types";
 import type { PublicCard } from "@/lib/server/service";
 
@@ -54,9 +55,10 @@ export function Board({
         const k: Key | undefined = c.revealed ? c.key : undefined;
         const hint = !c.revealed && showKey ? c.key : undefined;
         const common = {
-          className: c.kind === "p" ? "tile tile-p" : "tile",
+          className: `${c.kind === "p" ? "tile tile-p" : "tile"}${k ? " tile-ficha" : ""}`,
           "data-k": k,
           "data-hint": hint,
+          "data-big": big && k ? "1" : undefined,
           "data-done": showKey && c.revealed ? "1" : undefined,
           style: { ...(big ? {} : { aspectRatio: "4 / 3" }), fontSize: big ? "clamp(14px, 2.2vw, 30px)" : "clamp(11px, 3.2vw, 15px)" },
         };
@@ -68,6 +70,7 @@ export function Board({
             <img src={`/cartas/${c.img}.webp`} alt={label} loading="lazy" draggable={false} className="tile-img" />
           ) : (
             <>
+              {k && retratoDe(k, c.i) && <Retrato src={retratoDe(k, c.i)!} />}
               <span>{label}</span>
               {sym && <span className="sym" aria-hidden="true">{sym}</span>}
             </>

@@ -1,6 +1,6 @@
 # Resultado de las pruebas e2e
 
-Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-09T09:56:49.551Z · **79/79 pasos correctos**
+Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-09T12:26:57.426Z · **82/82 pasos correctos**
 
 | Sección | Paso | Resultado |
 |---|---|---|
@@ -28,9 +28,12 @@ Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-09T09:5
 | 3 · Partida completa por equipos (palabras, pista escrita) | El anfitrión cambia el reloj a 120 s y empieza | ✅ |
 | 3 · Partida completa por equipos (palabras, pista escrita) | Solo los jefes ven la clave; la tele y los agentes no | ✅ |
 | 3 · Partida completa por equipos (palabras, pista escrita) | El reloj de 120 s corre en la tele y en el móvil | ✅ |
+| 3 · Partida completa por equipos (palabras, pista escrita) | Sonido: la tele pide «Activar sonido» y, al activarlo, suena la música (osciladores reales de Web Audio) | ✅ |
+| 3 · Partida completa por equipos (palabras, pista escrita) | Sonido: el móvil empieza en silencio y se activa con su botón de la cabecera | ✅ |
 | 3 · Partida completa por equipos (palabras, pista escrita) | Pista escrita: el jefe en turno la da y la tele la muestra | ✅ |
 | 3 · Partida completa por equipos (palabras, pista escrita) | Los agentes no pueden tocar cartas (solo ven el tablero) | ✅ |
 | 3 · Partida completa por equipos (palabras, pista escrita) | Revelar una carta propia: aparece en la tele y baja el marcador | ✅ |
+| 3 · Partida completa por equipos (palabras, pista escrita) | Sonido: tras destapar una carta suenan más osciladores; silenciar se recuerda al recargar | ✅ |
 | 3 · Partida completa por equipos (palabras, pista escrita) | Revelar una carta neutra pasa el turno al rival | ✅ |
 | 3 · Partida completa por equipos (palabras, pista escrita) | El anfitrión deshace y la carta neutra vuelve a taparse | ✅ |
 | 3 · Partida completa por equipos (palabras, pista escrita) | «Pasar turno» da el turno al rival y borra la pista | ✅ |

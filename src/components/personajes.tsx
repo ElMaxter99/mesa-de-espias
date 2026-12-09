@@ -39,3 +39,24 @@ export function useCivilRevelado(cards: PublicCard[], over: boolean, ms = 4000) 
   }, [cards, over, ms]);
   return visible;
 }
+
+/** Grupos de retratos para las fichas de las cartas reveladas (V-43/V-44). El retrato sale de la posición de la carta,
+ *  así que es el mismo en la tele y en todos los móviles. Para sumar retratos, basta añadir su ruta a la lista del equipo. */
+export const RETRATOS: Record<"r" | "b" | "n" | "k", string[]> = {
+  r: ["/personajes/fichas/ficha-carmin.webp"],
+  b: ["/personajes/fichas/ficha-cobalto.webp"],
+  n: ["/personajes/fichas/ficha-arena.webp"],
+  k: ["/personajes/fichas/ficha-sombra.webp"],
+};
+export const retratoDe = (key: "r" | "b" | "n" | "k", i: number): string | undefined => {
+  const l = RETRATOS[key];
+  return l.length ? l[i % l.length] : undefined;
+};
+
+/** Retrato de la ficha; si no carga, se oculta y quedan el color, la insignia y la palabra. */
+export function Retrato({ src }: { src: string }) {
+  const [fallo, setFallo] = useState(false);
+  if (fallo) return null;
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={src} alt="" draggable={false} className="ficha-img" onError={() => setFallo(true)} />;
+}
