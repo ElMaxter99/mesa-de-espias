@@ -24,7 +24,7 @@ Navegador (tele / móvil / panel) ──fetch──▶ Next.js /api/*  ──▶
 
 ## E2E completo (`npm run e2e`)
 
-`scripts/e2e.mjs` usa Playwright con varios contextos a la vez: una **tele** (1280×800) y varios **móviles** (390×844) además del navegador del Game Master y del superadmin. Arranca su propio servidor (`next start`, almacén en memoria) y deja capturas, un vídeo de la tele, `resumen.md` y `resultados.json` en `docs/evidencias/e2e/`. Última ejecución: **62/62 pasos** → [resumen.md](../evidencias/e2e/resumen.md) · [vídeo de la tele](../evidencias/e2e/partida-tele.webm).
+`scripts/e2e.mjs` usa Playwright con varios contextos a la vez: una **tele** (1280×800) y varios **móviles** (390×844) además del navegador del Game Master y del superadmin. Arranca su propio servidor (`next start`, almacén en memoria) y deja capturas, un vídeo de la tele, `resumen.md` y `resultados.json` en `docs/evidencias/e2e/`. Última ejecución: **79/79 pasos** → [resumen.md](../evidencias/e2e/resumen.md) · [vídeo de la tele](../evidencias/e2e/partida-tele.webm).
 
 | Área | Qué comprueba |
 |---|---|
@@ -34,6 +34,9 @@ Navegador (tele / móvil / panel) ──fetch──▶ Next.js /api/*  ──▶
 | Imágenes + viva voz | 16 cartas de imagen, texto de viva voz, victoria al encontrar a todos los agentes |
 | Mixto + reloj | mezcla de palabras e imágenes y cuenta atrás de 60 s |
 | Cooperativo | asistente con turnos/reloj/muerte súbita; tele + 3 móviles (2 jefes y 1 de apoyo); sin dos jefes no se empieza; la tele y su API no reciben claves; cada jefe ve 9 agentes y 3 asesinos y las dos caras difieren (15 agentes distintos); quien da la pista no puede tocar cartas; acertar no gasta turno; un neutral gasta uno y cambia los papeles; pista en el tablero rechazada; victoria al salvar los 15; muerte súbita sin pistas y derrota por un error (con las dos claves visibles al final) |
+| Vincular la tele y jugadores | «Soy la tele» con QR y código; el GM abre el enlace del QR, elige su sala y la tele entra sola; vinculación de un solo uso y sin secreto no se recoge; sin sesión de GM → 401; tele por código de sala (y error de sala inexistente); presencia «Conectado»; cambiar nombre desde «Mi perfil» (la tele lo actualiza); nombre repetido rechazado; cambio de equipo/rol y jefe ocupado; «No soy yo · Salir» libera el hueco; retirar (el jugador ve el aviso) y restaurar; cerrar altas impide entrar |
+| Cooperativo con imágenes | asistente sin pack de palabras y resumen «Imágenes»; 25 imágenes en la tele y en el móvil del jefe; la tele sigue sin recibir claves; asesino en juego normal → derrota |
+| Reloj vencido | en una sala por equipos con reloj de 60 s el turno pasa solo al rival tras esperar 63 s |
 | Superadmin | resumen (honesto sobre Supabase), usuarios, salas, ajustes, límite por GM y pantalla de límite, interruptor «Crear salas», registro cerrado + invitación, bloqueo/desbloqueo, purga, borrado con confirmación de correo en cascada, `/admin` 404 para un GM |
 
 Contra tu propio servidor (p. ej. con Supabase): `E2E_BASE=http://localhost:3000 E2E_ADMIN_EMAIL=… E2E_ADMIN_PASSWORD=… npm run e2e` (primera vez: `npx playwright install chromium`). Crea cuentas `e2e-…@prueba.test` y las borra al final; sin credenciales de superadmin se omite esa sección y quedarían cuentas de prueba que borrar a mano.
@@ -42,14 +45,17 @@ Contra tu propio servidor (p. ej. con Supabase): `E2E_BASE=http://localhost:3000
 
 ### E2E contra el almacén de Supabase (Postgres + PostgREST)
 
-Para validar `supabase-store.ts` de verdad (cuentas, invitaciones, ajustes, salas, borrado en cascada) sin tocar ningún proyecto real, `scripts/supabase-local/levantar.sh` monta: Postgres 16 con los roles de Supabase (`anon`, `authenticated`, `service_role` con BYPASSRLS), las 4 migraciones con `npm run db:migrate`, **PostgREST 12.2.3** (la capa REST que usa `supabase-js`) y una puerta de enlace mínima que imita `/rest/v1`. Después: `source /tmp/supabase-local.env && npm run build && npm run e2e`.
-Resultado: **62/62 pasos** (incluidos los 13 del modo cooperativo) → [e2e-supabase/resumen.md](../evidencias/e2e-supabase/resumen.md) y [estado de la base](../evidencias/e2e-supabase/estado-base-de-datos.txt) (inserciones, actualizaciones y borrados reales en `rooms`, `accounts`, `invites`, `app_settings`).
-Límites: no es un proyecto de Supabase real: **sin Realtime** (los clientes usan el sondeo), sin Kong/GoTrue, y las claves son de prueba.
+Para validar `supabase-store.ts` de verdad (cuentas, invitaciones, ajustes, salas, borrado en cascada) sin tocar ningún proyecto real, `scripts/supabase-local/levantar.sh` monta: Postgres 16 con los roles de Supabase (`anon`, `authenticated`, `service_role` con BYPASSRLS), las 6 migraciones con `npm run db:migrate`, **PostgREST 12.2.3** (la capa REST que usa `supabase-js`) y una puerta de enlace mínima que imita `/rest/v1`. Después: `source /tmp/supabase-local.env && npm run build && npm run e2e`.
+Resultado: **79/79 pasos** (incluidos jugadores, vinculación y cooperativo con imágenes; la tabla `pairings` registra 2 inserciones, 1 actualización y 1 borrado) → [e2e-supabase/resumen.md](../evidencias/e2e-supabase/resumen.md) y [estado de la base](../evidencias/e2e-supabase/estado-base-de-datos.txt) (inserciones, actualizaciones y borrados reales en `rooms`, `accounts`, `invites`, `app_settings`).
+Límites: no es un proyecto de Supabase real: **sin Realtime** (la imagen `supabase/realtime` no se pudo descargar en este entorno: límite de datos del registro) (los clientes usan el sondeo), sin Kong/GoTrue, y las claves son de prueba.
 
-**Fuera de alcance / no cubierto por el e2e:** el cooperativo solo se probó por la vía feliz, la muerte súbita y la derrota por error en ella; el asesino en juego normal está solo en Vitest. Las salas cooperativas se borran al final del e2e, por lo que `estado-base-de-datos.txt` muestra los recuentos de operaciones y no su contenido; la caducidad del reloj en vivo (se cubre con Vitest, esperar 60 s por turno haría el e2e lento); Realtime; varios navegadores distintos de Chromium; móviles físicos; y la ejecución contra un proyecto de Supabase real en la nube (Realtime incluido).
+**Realtime, para que lo pruebes tú:** `NEXT_PUBLIC_SUPABASE_URL=… NEXT_PUBLIC_SUPABASE_ANON_KEY=… SUPABASE_SERVICE_ROLE_KEY=… npm run probar:realtime` envía el aviso `{version}` como lo hace el servidor y comprueba que un cliente con la clave pública lo recibe (sale con 0 si llega en 8 s). Las claves van solo en tu terminal. **No se ha ejecutado contra Realtime real**: solo se comprobó que sin variables avisa y sale con código 2.
+
+**Fuera de alcance / no cubierto por el e2e:** la presencia «Desconectado» (hay que esperar 40 s; se cubre con Vitest); el aviso de Realtime; el lector de QR de la cámara del móvil (el e2e abre el enlace que contiene el QR, no escanea la imagen); el asesino con las dos claves en muerte súbita ya estaba; el reloj vencido del cooperativo se cubre solo con Vitest. Las salas cooperativas se borran al final del e2e, por lo que `estado-base-de-datos.txt` muestra los recuentos de operaciones y no su contenido; la caducidad del reloj en vivo (se cubre con Vitest, esperar 60 s por turno haría el e2e lento); Realtime; varios navegadores distintos de Chromium; móviles físicos; y la ejecución contra un proyecto de Supabase real en la nube (Realtime incluido).
 
 ## Mocks y límites declarados
 
+- **El e2e abre el enlace del QR** en lugar de escanear la imagen con una cámara (no hay cámara en el navegador de pruebas): no se comprueba que el QR se lea bien.
 - **Almacén en memoria** en lugar de Supabase (`ALLOW_MEMORY_STORE=true`) en las pruebas HTTP y de navegador.
 - En Postgres local se crearon a mano los roles `anon`, `authenticated` y `service_role` para imitar Supabase.
 - **No probado**: un proyecto de Supabase real en la nube (el almacén sí se probó contra Postgres + PostgREST local); Realtime; Vercel; varias instancias (el límite de peticiones es por proceso); el envío de contraseñas olvidadas (no existe); móviles físicos.

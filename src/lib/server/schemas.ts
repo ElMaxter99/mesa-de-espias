@@ -15,6 +15,7 @@ export const CoopConfigSchema = z.object({
   turnSeconds: z.union([z.literal(0), z.literal(60), z.literal(90), z.literal(120)]),
   suddenDeath: z.boolean(),
   pack: z.enum(PACKS.map((p) => p.id) as [string, ...string[]]),
+  content: z.enum(["words", "images", "mixed"]).default("words"),
 });
 
 export const JoinSchema = z.object({

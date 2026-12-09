@@ -1,6 +1,6 @@
 # Resultado de las pruebas e2e
 
-Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-08T23:48:37.334Z · **75/75 pasos correctos**
+Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-09T00:06:41.786Z · **79/79 pasos correctos**
 
 | Sección | Paso | Resultado |
 |---|---|---|
@@ -41,6 +41,7 @@ Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-08T23:4
 | 4 · Imágenes y pista de viva voz: gana quien encuentra a todos | En viva voz no hay formulario de pista y el jefe lo ve explicado | ✅ |
 | 4 · Imágenes y pista de viva voz: gana quien encuentra a todos | El anfitrión revela todas las cartas del equipo en turno y gana | ✅ |
 | 5 · Contenido mixto con reloj de 60 s | La tele mezcla palabras e imágenes y muestra el reloj | ✅ |
+| 5 · Contenido mixto con reloj de 60 s | Reloj vencido (modo por equipos): a los 60 s el turno pasa solo al rival | ✅ |
 | 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | El asistente ofrece el modo cooperativo con turnos, reloj y muerte súbita | ✅ |
 | 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Tele: sala cooperativa esperando a los dos jefes | ✅ |
 | 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Entran Ana (jefa, cara A, anfitriona), Luis (jefe, cara B) y Leo (apoyo) | ✅ |
@@ -53,7 +54,10 @@ Servidor: `http://localhost:3199` (propio, almacén: memoria) · 2026-12-08T23:4
 | 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Se gana salvando los 15 agentes entre las dos caras | ✅ |
 | 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Si se acaban los turnos, empieza la muerte súbita sin pistas | ✅ |
 | 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | En muerte súbita un solo error pierde la partida y se ven las dos claves | ✅ |
-| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Limpieza: se borran las dos salas cooperativas | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Asistente: con imágenes el cooperativo no ofrece pack de palabras y resume «Imágenes» | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Cooperativo con imágenes: 25 imágenes en la tele y en el móvil del jefe | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Asesino en juego normal: tocarlo con la clave de quien dio la pista pierde la partida | ✅ |
+| 5b · Modo cooperativo: dos jefes, una clave por cara y turnos | Limpieza: se borra la sala cooperativa con imágenes | ✅ |
 | 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | «Soy la tele» muestra un QR y un código de vinculación | ✅ |
 | 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | El Game Master escanea (abre el enlace del QR) y elige su sala: la tele entra sola | ✅ |
 | 5c · Vincular la tele y jugadores (perfil, salir, retirar, altas) | La vinculación es de un solo uso y sin el secreto no se recoge | ✅ |

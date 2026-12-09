@@ -14,7 +14,7 @@ Acompañante **no oficial** de tele para juegos de mesa de espías por equipos (
 | 🎲 **[Cómo se juega](docs/como-se-juega.md)** | Las reglas en dos minutos y las reglas completas. |
 | 🎨 **[Diseño](docs/diseno.md)** | Identidad, tokens, principios y lienzo aprobado. |
 | 🏗️ **[Arquitectura](docs/arquitectura.md)** | Cómo está hecho, cuentas y permisos, variables, Supabase, migraciones y cómo desarrollar. |
-| ✅ **[Pruebas](docs/pruebas/README.md)** | Tests, e2e con tele y móviles (49 pasos) y evidencias. |
+| ✅ **[Pruebas](docs/pruebas/README.md)** | Tests, e2e con tele y móviles (79 pasos) y evidencias. |
 | 📚 **[Contenido y créditos](docs/contenido-y-creditos.md)** | Palabras, ilustraciones, dependencias, privacidad. |
 
 ## Arranque rápido
@@ -30,8 +30,8 @@ Para crear salas hay que registrarse como Game Master en `/registro`; el correo 
 
 ## Estado y honestidad
 
-- ✅ Reglas, API, cuentas y pantallas del modo digital, probadas con Vitest (84 tests) y con un e2e real de 62 pasos (tele + móviles + panel + superadmin).
-- ✅ El almacén de Supabase (salas, cuentas, invitaciones y ajustes) pasa el e2e completo contra Postgres 16 + PostgREST local (la misma API REST que usa Supabase). ⚠️ Sin probar en un proyecto de Supabase real en la nube, ni Realtime.
+- ✅ Reglas, API, cuentas y pantallas del modo digital, probadas con Vitest (106 tests) y con un e2e real de 79 pasos (tele + móviles + panel + superadmin).
+- ✅ El almacén de Supabase (salas, cuentas, invitaciones y ajustes) pasa el e2e completo contra Postgres 16 + PostgREST local (la misma API REST que usa Supabase). ⚠️ Sin probar en un proyecto de Supabase real en la nube, ni Realtime (aquí no se puede descargar su imagen; trae `npm run probar:realtime` para probarlo con tu proyecto).
 - Pruebas reales y evidencias: [docs/pruebas/README.md](docs/pruebas/README.md).
 - ✅ **Batería de imágenes v1**: 150 ilustraciones de tinta en `public/cartas/` (640 px, WebP) con descripción y etiquetas en `src/data/imagenes.json`. El tablero evita repetir etiquetas. Al revelar una carta de imagen, la tele muestra su descripción sobre el color del equipo.
 - ⚠️ La sincronización funciona por sondeo (1,5 s); el aviso por Realtime es opcional y sin probar.

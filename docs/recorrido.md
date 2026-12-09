@@ -59,6 +59,24 @@ La tele enseña el código, el QR y los equipos según entran los jugadores. En 
 <td><img src="img/movil-error-jefe.png" alt="Aviso: el equipo ya tiene jefe" width="190"></td>
 </tr></table>
 
+### 4b. Vincular la tele y cuidar a los jugadores
+
+El flujo natural: el Game Master crea la sala (desde el móvil o el ordenador) y recibe el **código** y un **QR de invitación**. Los jugadores entran con «Soy jugador» (código o QR). En la tele se abre la web y se pulsa **«Soy la tele»**: muestra su propio QR; el Game Master lo escanea con la cámara del móvil, elige su sala en «Vincular tele» y **la tele cambia sola** a esa partida. Si no se puede escanear, se escribe el código de 4 letras de la tele en «Vincular tele», o la propia tele escribe el código de la sala (esto solo muestra el tablero público: nunca la clave).
+
+<table><tr>
+<td><img src="img/tele-vincular.png" alt="Soy la tele: QR y código de vinculación" width="520"><br><sub>«Soy la tele»: QR, código y campo para el código de sala.</sub></td>
+<td><img src="img/movil-vincular-tele.png" alt="Móvil del Game Master eligiendo sala para la tele" width="190"><br><sub>El Game Master elige la sala que mostrará la tele.</sub></td>
+</tr></table>
+
+Cada jugador puede **corregirse**: en «Mi perfil» cambia su nombre y avatar y, mientras se espera, su equipo o cara y su rol; con la partida en marcha solo nombre y avatar. «No soy yo · Salir» libera su hueco (con confirmación). El anfitrión ve quién está **Conectado** o **Desconectado** y puede cambiar de equipo, retirar, restaurar o expulsar, cerrar las altas y fijar un máximo de jugadores. No se admiten dos jugadores con el mismo nombre.
+
+<table><tr>
+<td><img src="img/movil-panel-jugadores.png" alt="Panel de jugadores del anfitrión" width="190"><br><sub>Panel de jugadores con presencia.</sub></td>
+<td><img src="img/movil-mi-perfil.png" alt="Mi perfil" width="190"><br><sub>Mi perfil.</sub></td>
+<td><img src="img/movil-salir.png" alt="Confirmar salir de la sala" width="190"><br><sub>Salir de la sala.</sub></td>
+<td><img src="img/movil-retirados.png" alt="Jugador retirado y botón Restaurar" width="190"><br><sub>Retirados: restaurar o expulsar.</sub></td>
+</tr></table>
+
 ### 5. La partida
 
 La tele muestra el tablero, el marcador de agentes que faltan, el turno, la pista y el reloj. **El jefe ve la clave en su móvil (el borde de color de cada carta); la tele y los agentes no la reciben nunca.**
@@ -98,6 +116,11 @@ En vez de rojo contra azul, **todos juegan juntos contra los turnos**. Dos jefes
 </tr><tr>
 <td><img src="img/coop-tele-sala-vacia.png" alt="Tele: sala cooperativa vacía" width="400"><br><sub>Sala vacía, esperando a los jefes.</sub></td>
 <td><img src="img/coop-movil-anfitrion.png" alt="Móvil del anfitrión: ajustes cooperativos" width="170"><br><sub>El anfitrión ajusta y empieza.</sub></td>
+</tr><tr>
+<td><img src="img/coop-asistente-imagenes.png" alt="Asistente: cooperativo con imágenes, sin pack de palabras" width="400"><br><sub>Con imágenes no hay pack de palabras.</sub></td>
+<td><img src="img/coop-tele-imagenes.png" alt="Tele: cooperativo con 25 imágenes" width="400"><br><sub>Cooperativo con 25 imágenes (o mixto: 12 + 13 palabras).</sub></td>
+</tr><tr>
+<td><img src="img/coop-tele-asesino.png" alt="Tele: derrota por tocar un asesino en juego normal" width="400"><br><sub>Tocar un asesino con la clave de quien dio la pista pierde la partida.</sub></td>
 </tr></table>
 
 Cada jefe ve en su móvil **solo su clave** (★ agente, ✕ asesino, ◼ neutral) y da la pista; el otro adivina con esa clave. La tele nunca recibe claves.

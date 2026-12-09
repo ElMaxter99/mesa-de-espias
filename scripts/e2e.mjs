@@ -66,7 +66,7 @@ const DOCMAP = {
   "gm-limite-de-salas": "gm-limite",
   "coop-asistente": "coop-asistente", "coop-tele-sala-vacia": "coop-tele-sala-vacia", "coop-tele-sala": "coop-tele-sala", "coop-movil-anfitrion": "coop-movil-anfitrion",
   "coop-tele-inicio": "coop-tele-inicio", "coop-movil-jefe": "coop-movil-jefe", "coop-movil-adivina": "coop-movil-adivina", "coop-tele-pista": "coop-tele-pista",
-  "coop-tele-curso": "coop-tele-curso", "coop-tele-victoria": "coop-tele-victoria", "coop-tele-muerte-subita": "coop-tele-muerte-subita", "coop-tele-derrota": "coop-tele-derrota", "registro-cerrado-sin-invitacion": "registro-cerrado", "error-jefe-ocupado": "movil-error-jefe",
+  "coop-tele-curso": "coop-tele-curso", "coop-tele-victoria": "coop-tele-victoria", "coop-tele-muerte-subita": "coop-tele-muerte-subita", "coop-tele-derrota": "coop-tele-derrota", "registro-cerrado-sin-invitacion": "registro-cerrado", "error-jefe-ocupado": "movil-error-jefe", "coop-asistente-imagenes": "coop-asistente-imagenes", "coop-tele-imagenes": "coop-tele-imagenes", "coop-tele-asesino": "coop-tele-asesino",
   "tele-vincular": "tele-vincular", "movil-vincular-tele": "movil-vincular-tele", "movil-panel-jugadores": "movil-panel-jugadores", "movil-mi-perfil": "movil-mi-perfil", "movil-salir": "movil-salir", "movil-retirados": "movil-retirados",
 };
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -460,6 +460,14 @@ async function main() {
       await txt(t.p, /^(0:[0-5]\d|1:00)$/);
       await shot(t.p, "mixto-tele");
     }, t?.p);
+    await step("Reloj vencido (modo por equipos): a los 60 s el turno pasa solo al rival", async () => {
+      const antes = await turnOf(t.p);
+      await sleep(63000);
+      await a.p.reload();
+      const despues = await turnOf(t.p);
+      must(antes !== despues, `el turno no cambió al vencer el reloj (seguía en ${antes})`);
+      await shot(t.p, "reloj-vencido-tele");
+    }, t?.p);
     for (const x of [t, a, m]) await x?.c.close().catch(() => {});
   }
 
@@ -536,6 +544,9 @@ async function main() {
     }, t?.p);
     let hA, hB;
     await step("Cada jefe ve su cara: 9 agentes y 3 asesinos, y las dos son distintas", async () => {
+      // Cada móvil recibe su clave por sondeo: espera a que llegue antes de leerla.
+      await a.p.waitForSelector("[role=grid] [data-hint]", { timeout: 10000 });
+      await l.p.waitForSelector("[role=grid] [data-hint]", { timeout: 10000 });
       hA = await hints(a.p);
       hB = await hints(l.p);
       const n = (h, v) => h.filter((x) => x === v).length;
@@ -631,8 +642,55 @@ async function main() {
       await shot(ts.p, "coop-tele-derrota");
     }, ts?.p);
     for (const x of [ts, as, ls]) await x?.c.close().catch(() => {});
-    await step("Limpieza: se borran las dos salas cooperativas", async () => {
-      for (const c of [cc, cs]) {
+
+    // Tercera sala: contenido por imágenes (sin pack de palabras) y asesino en juego normal.
+    let ci, ti, ai, li;
+    await step("Asistente: con imágenes el cooperativo no ofrece pack de palabras y resume «Imágenes»", async () => {
+      // Libera hueco: el GM tiene un máximo de 5 salas activas.
+      for (const c of [cc, cs]) must((await gm.request.delete(`${BASE}/api/rooms/${c}`)).ok(), `borrar ${c}`);
+      await gp.goto(`${BASE}/panel/nueva`);
+      await txt(gp, "¿Con qué jugáis?");
+      await gp.getByRole("radio", { name: /^Imágenes/ }).click();
+      await gp.click("button:has-text('Siguiente')");
+      await gp.getByRole("radio", { name: /^Cooperativo/ }).click();
+      await txt(gp, "Turnos para encontrar a los 15 agentes");
+      must((await gp.getByText("Pack de palabras").count()) === 0, "con imágenes no debería ofrecer pack de palabras");
+      await gp.getByRole("radio", { name: /^Sin/ }).click();
+      await shot(gp, "coop-asistente-imagenes");
+      await gp.click("button:has-text('Siguiente')");
+      await txt(gp, "Imágenes · 5×5 (25 cartas)");
+      await gp.click("button:has-text('Crear sala')");
+      await gp.waitForSelector(".giant-code");
+      ci = (await gp.locator(".giant-code").innerText()).trim();
+    }, gp);
+    await step("Cooperativo con imágenes: 25 imágenes en la tele y en el móvil del jefe", async () => {
+      ti = await abrirTele(gm, ci);
+      ai = await entrarCoop(ci, { name: "Ana", cara: "Cara A", role: "Jefe de espías", state: gmState });
+      li = await entrarCoop(ci, { name: "Luis", cara: "Cara B", role: "Jefe de espías" });
+      await txt(ai.p, "Ajustes cooperativos");
+      must((await ai.p.getByText("Pack de palabras").count()) === 0, "el panel no debería ofrecer pack con imágenes");
+      await ai.p.getByRole("button", { name: "Empezar partida" }).click();
+      await ti.p.waitForSelector("[role=grid] > *");
+      must((await ti.p.locator(".tile-img").count()) === 25, "deberían ser 25 imágenes en la tele");
+      await li.p.waitForSelector(".tile-img");
+      must((await li.p.locator(".tile-img").count()) === 25, "deberían ser 25 imágenes en el móvil");
+      const m = await ti.p.evaluate(() => document.documentElement.innerHTML);
+      must(!/data-hint|keyA|keyB/.test(m), "la tele no debería recibir claves");
+      await shot(ti.p, "coop-tele-imagenes");
+    }, ti?.p);
+    await step("Asesino en juego normal: tocarlo con la clave de quien dio la pista pierde la partida", async () => {
+      const h = await hints(ai.p);
+      await ai.p.fill("#clue", "tinta");
+      await ai.p.getByRole("button", { name: "Dar pista" }).click();
+      await txt(ti.p, "tinta · 1");
+      await confirmar(li, idxOf(h, "k", 0));
+      await txt(ti.p, "Derrota");
+      await txt(ti.p, "Habéis tocado a un asesino");
+      await shot(ti.p, "coop-tele-asesino");
+    }, ti?.p);
+    for (const x of [ti, ai, li]) await x?.c.close().catch(() => {});
+    await step("Limpieza: se borra la sala cooperativa con imágenes", async () => {
+      for (const c of [ci]) {
         const r = await gm.request.delete(`${BASE}/api/rooms/${c}`);
         must(r.ok(), `borrar ${c}: ${r.status()}`);
       }
@@ -734,7 +792,7 @@ async function main() {
       await luis.p.getByRole("button", { name: "Sí, salir" }).click();
       await luis.p.waitForSelector("#name");
       await txt(host.p, "Jugadores (2/24)");
-      must(!(await lista(tv.p)).includes("Lucho"), "la tele sigue mostrando a quien salió");
+      await tv.p.getByText("Lucho").first().waitFor({ state: "detached", timeout: 8000 }).catch(() => { throw new Error("la tele sigue mostrando a quien salió"); });
     }, luis?.p);
     await step("El anfitrión retira a Eva: ve el aviso y no puede actuar; al restaurarla vuelve", async () => {
       await host.p.getByRole("button", { name: "Retirar" }).first().click();

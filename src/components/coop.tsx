@@ -49,7 +49,12 @@ export function CoopBoard({
         const label = `${c.text}${c.done === "g" ? " (agente a salvo)" : c.done === "k" ? " (asesino)" : ""}${c.neutral.length ? ` · neutral para la cara ${c.neutral.join(" y ")}` : ""}${hint ? ` · en tu clave: ${hint === "g" ? "agente" : hint === "k" ? "asesino" : "neutral"}` : ""}`;
         const inner = (
           <>
-            <span>{c.done === "g" ? "★" : c.done === "k" ? "✕" : c.text}</span>
+            {c.kind === "p" && c.img && !c.done ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={`/cartas/${c.img}.webp`} alt={c.text} loading="lazy" draggable={false} className="tile-img" />
+            ) : (
+              <span>{c.done === "g" ? "★" : c.done === "k" ? "✕" : c.text}</span>
+            )}
             {c.done && <span style={{ position: "absolute", left: 6, bottom: 3, fontSize: 10, fontFamily: "var(--font-body)", textTransform: "none", opacity: 0.85 }}>{c.text}</span>}
             {hint && <span className="sym" aria-hidden="true" style={{ color: hint === "k" ? "var(--red)" : hint === "g" ? "#0a7a45" : "#6b6352" }}>{SYM[hint]}</span>}
             {c.neutral.length > 0 && !c.done && (
@@ -245,7 +250,8 @@ function MobileLobby({ view, run, pending }: { view: RoomView; run: Run; pending
           <Seg label="Turnos para encontrar a los 15 agentes" value={String(c.config.turns)} opts={[["7", "7"], ["9", "9"], ["11", "11"]]} onPick={(x) => set({ turns: Number(x) as 7 | 9 | 11 })} />
           <Seg label="Reloj por turno" value={String(c.config.turnSeconds)} opts={[["0", "Sin reloj"], ["60", "60 s"], ["90", "90 s"], ["120", "120 s"]]} onPick={(x) => set({ turnSeconds: Number(x) as 0 | 60 | 90 | 120 })} />
           <Seg label="Muerte súbita al acabar los turnos" value={c.config.suddenDeath ? "1" : "0"} opts={[["1", "Activada"], ["0", "Desactivada"]]} onPick={(x) => set({ suddenDeath: x === "1" })} />
-          <Seg label="Pack de palabras" value={c.config.pack} opts={PACKS.map((p) => [p.id, p.name] as [string, string])} onPick={(x) => set({ pack: x })} />
+          <Seg label="Contenido" value={c.config.content ?? "words"} opts={[["words", "Palabras"], ["images", "Imágenes"], ["mixed", "Mixto"]]} onPick={(x) => set({ content: x as "words" | "images" | "mixed" })} />
+          {c.config.content !== "images" && <Seg label="Pack de palabras" value={c.config.pack} opts={PACKS.map((p) => [p.id, p.name] as [string, string])} onPick={(x) => set({ pack: x })} />}
           {!ready && <p className="text-sm text-muted" role="status">Falta el jefe de la cara {!jefe("A") ? "A" : "B"}. Hacen falta dos jefes.</p>}
           <button className="btn btn-primary" disabled={!ready || pending} onClick={() => run({ type: "start" })}>{pending ? "Un momento…" : "Empezar partida"}</button>
         </section>

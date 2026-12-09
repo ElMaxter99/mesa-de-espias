@@ -324,7 +324,9 @@ function actCoop(room: Room, p: Player, a: Act, now: number, seed: number): void
 
 export interface CoopCardView {
   i: number;
+  kind: "w" | "p";
   text: string;
+  img?: string;
   done: "g" | "k" | null;
   /** Caras con las que ya salió neutral. */
   neutral: Face[];
@@ -352,7 +354,7 @@ function coopView(g: CoopGame, v: Viewer): CoopView {
   const finished = g.phase === "over";
   const myFace = v.kind === "player" && v.player.role === "jefe" ? faceOf(v.player) : null;
   const cards: CoopCardView[] = g.cards.map((c: CoopCard) => {
-    const pc: CoopCardView = { i: c.i, text: c.text, done: c.done, neutral: c.neutral };
+    const pc: CoopCardView = { i: c.i, kind: c.kind ?? "w", text: c.text, done: c.done, neutral: c.neutral, ...(c.img ? { img: c.img } : {}) };
     if (finished) pc.keys = { A: c.keyA, B: c.keyB };
     else if (myFace) pc.mine = myFace === "A" ? c.keyA : c.keyB;
     return pc;

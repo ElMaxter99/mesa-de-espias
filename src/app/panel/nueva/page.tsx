@@ -46,7 +46,7 @@ export default function Nueva() {
     setBusy(true);
     setError(null);
     try {
-      const r = mode === "coop" ? await createCoopRoom(coop) : await createRoom(cfg);
+      const r = mode === "coop" ? await createCoopRoom({ ...coop, content: cfg.content }) : await createRoom(cfg);
       saveToken("tele", r.code, r.screenToken);
       setCreated(r);
     } catch (e) {
@@ -171,11 +171,12 @@ export default function Nueva() {
                     <Choice value="1" current={coop.suddenDeath ? "1" : "0"} onPick={() => setCoop((c) => ({ ...c, suddenDeath: true }))} title="Activada" />
                     <Choice value="0" current={coop.suddenDeath ? "1" : "0"} onPick={() => setCoop((c) => ({ ...c, suddenDeath: false }))} title="Desactivada" />
                   </div></div>
-                <div className="card-panel flex flex-col gap-3"><b>Pack de palabras</b>
-                  <p className="text-sm text-muted">Tablero fijo en cooperativo: 5×5 con palabras; dos claves de 9 agentes y 3 asesinos cada una.</p>
+                {cfg.content !== "images" && <div className="card-panel flex flex-col gap-3"><b>Pack de palabras</b>
+                  <p className="text-sm text-muted">Tablero fijo en cooperativo: 5×5; dos claves de 9 agentes y 3 asesinos cada una.</p>
                   <div role="radiogroup" aria-label="Pack de palabras" className="grid gap-3 sm:grid-cols-3">
                     {PACKS.map((p) => <Choice key={p.id} value={p.id} current={coop.pack} onPick={(v) => setCoop((c) => ({ ...c, pack: v }))} title={p.name} />)}
-                  </div></div>
+                  </div></div>}
+                {cfg.content === "images" && <div className="card-panel"><b>Contenido</b><p className="text-sm text-muted">Imágenes en las 25 cartas (5×5). Para cambiarlo, vuelve al paso 1.</p></div>}
               </>
             ) : (<>
             <div className="card-panel flex flex-col gap-3"><b>Tablero</b>
@@ -212,7 +213,7 @@ export default function Nueva() {
                 <dt className="text-muted">Modo</dt><dd>{mode === "coop" ? "Cooperativo" : "Por equipos"}</dd>
                 {mode === "coop" ? (
                   <>
-                    <dt className="text-muted">Contenido</dt><dd>Palabras · pack {PACKS.find((p) => p.id === coop.pack)?.name} · 5×5 (25 cartas)</dd>
+                    <dt className="text-muted">Contenido</dt><dd>{cfg.content === "images" ? "Imágenes" : cfg.content === "mixed" ? "Mixto" : "Palabras"}{cfg.content !== "images" && ` · pack ${PACKS.find((p) => p.id === coop.pack)?.name}`} · 5×5 (25 cartas)</dd>
                     <dt className="text-muted">Turnos</dt><dd>{coop.turns}{coop.suddenDeath ? " + muerte súbita" : " (sin muerte súbita)"}</dd>
                     <dt className="text-muted">Reloj</dt><dd>{coop.turnSeconds === 0 ? "Sin reloj" : `${coop.turnSeconds} s por turno`}</dd>
                   </>

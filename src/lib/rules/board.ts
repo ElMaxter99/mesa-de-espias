@@ -9,7 +9,7 @@ export interface Board {
 }
 
 /** Elige imágenes al azar evitando que dos compartan etiqueta (ideas repetidas); si no alcanza, completa con el resto. */
-function pickImages(rand: () => number, n: number): ImageInfo[] {
+export function pickImages(rand: () => number, n: number): ImageInfo[] {
   const order = shuffle(IMAGES, rand);
   const used = new Set<string>();
   const out: ImageInfo[] = [];
