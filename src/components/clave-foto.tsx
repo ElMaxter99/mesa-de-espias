@@ -48,7 +48,16 @@ function Tiles({ grid, cols, doubtful = [], onPick, size = 300 }: { grid: Cell[]
   );
 }
 
-export function ClaveFoto() {
+export type ClaveFotoProps = {
+  /** Dentro del flujo de una partida: «Usar esta clave y seguir» entrega la clave en vez de guardarla en el móvil. */
+  onUse?: (r: { grid: Cell[]; start: "r" | "b" }) => void;
+  /** Dentro del flujo, «Atrás» vuelve al paso anterior (en la ruta suelta es «Cancelar» → inicio). */
+  onBack?: () => void;
+  embedded?: boolean;
+  stepLabel?: string;
+};
+
+export function ClaveFoto({ onUse, onBack, embedded = false, stepLabel }: ClaveFotoProps = {}) {
   const [step, setStep] = useState<Step>("captura");
   const [grid, setGrid] = useState<Cell[]>([]);
   const [isManual, setIsManual] = useState(false);
@@ -137,7 +146,7 @@ export function ClaveFoto() {
   if (step === "captura" || step === "permiso")
     return (
       <div className="flex min-h-[100dvh] flex-col" style={{ background: "#05060a" }}>
-        <div className="flex justify-between p-4 text-sm text-muted"><Link href="/">Cancelar</Link><span>Carta clave</span><span style={{ width: 50 }} /></div>
+        <div className="flex justify-between p-4 text-sm text-muted">{embedded ? (onBack ? <button onClick={onBack}>Atrás</button> : <span style={{ width: 50 }} />) : <Link href="/">Cancelar</Link>}<span>Carta clave</span><span style={{ minWidth: 50, textAlign: "right" }}>{stepLabel ?? ""}</span></div>
         <div className="relative mx-7 flex-1">
           {step === "captura" ? (
             <>
@@ -201,7 +210,7 @@ export function ClaveFoto() {
       )}
       {step === "confirmar" && (
         <>
-          <div className="flex justify-between text-sm text-muted"><button onClick={() => setStep("captura")}>‹ Repetir foto</button><span>Paso 2 de 2</span></div>
+          <div className="flex justify-between text-sm text-muted"><button onClick={() => setStep("captura")}>‹ Repetir foto</button><span>{stepLabel ?? "Paso 2 de 2"}</span></div>
           <h1 className="display text-4xl">Revisa la clave</h1>
           <p className="text-sm leading-relaxed text-muted">Así he leído la carta. Toca una casilla para cambiarle el color; las marcadas con ? son las que dudo.</p>
           <div className="card-panel mx-auto" style={{ padding: 12 }}><Tiles grid={grid} cols={dims.cols} doubtful={doubtful} onPick={pick} /></div>
@@ -227,7 +236,12 @@ export function ClaveFoto() {
             {valid ? `✓ Recuento correcto · empieza el equipo ${startTeam}` : `Debería haber ${L?.starter ?? 9} y ${L?.other ?? 8} agentes, ${L?.civil ?? 7} civiles y ${L?.assassin ?? 1} asesino. Revisa las casillas.`}
           </p>
           <div className="flex-1" />
-          <button className="btn btn-primary" disabled={!valid} onClick={() => { try { sessionStorage.setItem("mesa.claveFoto", JSON.stringify({ grid, start: startTeam === "rojo" ? "r" : "b" })); } catch {} setStep("hecho"); }}>Usar esta clave</button>
+          <button className="btn btn-primary" disabled={!valid} onClick={() => {
+            const start = startTeam === "rojo" ? "r" : "b";
+            if (onUse) { onUse({ grid, start }); return; }
+            try { sessionStorage.setItem("mesa.claveFoto", JSON.stringify({ grid, start })); } catch {}
+            setStep("hecho");
+          }}>{onUse ? "Usar esta clave y seguir" : "Usar esta clave"}</button>
           <button className="btn" onClick={() => setStep("captura")}>Repetir foto</button>
         </>
       )}

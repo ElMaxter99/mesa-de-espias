@@ -8,6 +8,7 @@ export const ConfigSchema = z.object({
   pack: z.enum(PACKS.map((p) => p.id) as [string, ...string[]]),
   clueMode: z.enum(["typed", "voice"]),
   turnSeconds: z.union([z.literal(0), z.literal(60), z.literal(90), z.literal(120)]),
+  physical: z.boolean().optional(),
 });
 
 export const CoopConfigSchema = z.object({
@@ -30,6 +31,7 @@ export const ActSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("coopConfig"), config: CoopConfigSchema }),
   z.object({ type: z.literal("start") }),
   z.object({ type: z.literal("restart") }),
+  z.object({ type: z.literal("startKey"), key: z.array(z.enum(["r", "b", "n", "k"])).min(16).max(25), start: z.enum(["r", "b"]) }),
   z.object({ type: z.literal("giveClue"), word: z.string().max(40), n: z.number().int().min(0).max(99) }),
   z.object({ type: z.literal("reveal"), index: z.number().int().min(0).max(24), face: z.enum(["A", "B"]).optional() }),
   z.object({ type: z.literal("pass") }),

@@ -38,6 +38,7 @@ const TABLE: Record<string, [number, string]> = {
   retirado: [403, "El Game Master te ha retirado de la partida. Puedes salir o esperar a que te restaure."],
   vinculo_caducado: [404, "Este código de vinculación ha caducado. Pide otro a la tele."],
   vinculo_no_existe: [404, "No hay ninguna tele esperando con ese código."],
+  clave_invalida: [400, "La clave no es válida: revisa los colores o vuelve a leer la carta."],
   no_se_puede: [409, "Esa acción no se puede hacer."],
 };
 

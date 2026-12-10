@@ -1,3 +1,4 @@
+import { accountOf } from "@/lib/server/auth";
 import { AppError } from "@/lib/server/errors";
 import { fail, limit, ok } from "@/lib/server/http";
 import { getStore } from "@/lib/server/store";
@@ -12,7 +13,9 @@ export async function GET(req: Request, { params }: Ctx) {
     if (!/^[A-Z0-9]{4}$/.test(code)) throw new AppError("sala_no_existe");
     const room = await getStore().get(code);
     if (!room) throw new AppError("sala_no_existe");
-    return ok({ mode: room.coop ? "coop" : "teams" });
+    // `owner`: quien pregunta es el Game Master dueño de la sala (su cuenta, por la sesión); no revela nada más.
+    const acc = await accountOf(getStore(), req);
+    return ok({ mode: room.coop ? "coop" : "teams", physical: !!room.game.config.physical, owner: !!acc && acc.id === room.ownerId });
   } catch (e) {
     return fail(e);
   }

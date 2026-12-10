@@ -11,6 +11,8 @@ export interface Config {
   clueMode: ClueMode;
   /** Segundos por turno; 0 = sin reloj. */
   turnSeconds: 0 | 60 | 90 | 120;
+  /** Tablero físico: la clave sale de la foto de la carta y las cartas se nombran por posición (A1…). */
+  physical?: boolean;
 }
 
 export interface Card {
@@ -60,6 +62,7 @@ export interface Game {
 
 export type Action =
   | { type: "start"; seed: number; now: number }
+  | { type: "startKey"; key: Key[]; start: Team; now: number }
   | { type: "giveClue"; word: string; n: number; now: number }
   | { type: "reveal"; index: number; now: number }
   | { type: "pass"; now: number }

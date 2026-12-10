@@ -162,10 +162,20 @@ export async function act(store: RoomStore, code: string, tk: string | null, a: 
         case "restart": {
           hostOnly();
           if (a.type === "start" && g.phase !== "lobby") throw new AppError("ya_empezada");
+          if (g.config.physical) {
+            // Tablero físico: no se reparte tablero; «restart» vuelve a pedir la carta clave (nueva ronda) y «start» no existe.
+            if (a.type === "start") throw new AppError("no_se_puede");
+            room.game = newGame(g.config);
+            return;
+          }
           if (!jefeOf(room, "r") || !jefeOf(room, "b")) throw new AppError("faltan_jefes");
           room.game = reduce(newGame(g.config), { type: "start", seed, now });
           return;
         }
+        case "startKey":
+          hostOnly();
+          room.game = reduce(g, { type: "startKey", key: a.key, start: a.start, now });
+          return;
         case "giveClue":
           if (!canDrive(p, g)) throw new AppError("no_autorizado");
           room.game = reduce(g, { type: "giveClue", word: a.word, n: a.n, now });

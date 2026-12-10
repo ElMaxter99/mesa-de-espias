@@ -4,6 +4,7 @@ import { use, useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { GameAudio, SoundBar } from "@/components/SoundBar";
 import { PlayersPanel, usePresence } from "@/components/players";
+import { PhysicalController } from "@/components/fisico";
 import { CoopController, FACE_VAR, faceOfTeam } from "@/components/coop";
 import { Board, ErrorBox, LegalNote, Logo, Skeleton, TEAM_NAME, TEAM_VAR, colsOf } from "@/components/ui";
 import { actRoom, ApiError, clearToken, joinRoom, loadToken, roomInfo, saveToken } from "@/lib/client/api";
@@ -48,9 +49,12 @@ function Join({ code, onJoined }: { code: string; onJoined: (token: string) => v
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [coop, setCoop] = useState(false);
+  const [physical, setPhysical] = useState(false);
+  const [owner, setOwner] = useState(false);
 
   useEffect(() => setAvatar(randomAvatar("red")), []);
-  useEffect(() => { roomInfo(code).then((i) => setCoop(i.mode === "coop")).catch(() => setCoop(false)); }, [code]);
+  useEffect(() => { if (physical && owner && !name) setName("Game Master"); }, [physical, owner]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { roomInfo(code).then((i) => { setCoop(i.mode === "coop"); setPhysical(!!i.physical); setOwner(!!i.owner); }).catch(() => setCoop(false)); }, [code]);
   const teamKey: "red" | "blue" = team === "r" ? "red" : "blue";
   const av = avatar ? { ...avatar, team: teamKey } : null;
 
@@ -60,7 +64,8 @@ function Join({ code, onJoined }: { code: string; onJoined: (token: string) => v
     setBusy(true);
     setError(null);
     try {
-      const r = await joinRoom(code, { name: name.trim(), team, role, avatar: av });
+      // Tablero físico (V-55 y V-56): no hay jefes; el GM lleva la cuenta y quien entra solo elige equipo.
+      const r = await joinRoom(code, { name: name.trim(), team, role: physical ? "jugador" : role, avatar: av });
       onJoined(r.token);
     } catch (err) {
       setError(err instanceof Error ? err.message : "No se pudo entrar.");
@@ -71,23 +76,24 @@ function Join({ code, onJoined }: { code: string; onJoined: (token: string) => v
   return (
     <main className="mx-auto flex max-w-md flex-col gap-5 p-5">
       <Logo size={24} />
-      <h1 className="display text-4xl">Sala {code}</h1>
+      <h1 className="display text-4xl">{physical && owner ? "Entrar como Game Master" : `Sala ${code}`}</h1>
+      {physical && <p className="text-muted"><span className="chip ok">Tablero físico</span> {owner ? "Tú llevas la cuenta: verás el marcador y tocarás la posición de cada carta destapada. La tele no recibe la clave." : "Sigue el marcador en la tele. Solo el Game Master toca el tablero; tú eliges equipo para que se vea."}</p>}
       <form onSubmit={submit} className="grid gap-5">
-        <div className="flex items-center gap-4">
+        {!physical && <div className="flex items-center gap-4">
           {av && <Avatar config={av} view="face" size={96} label="Tu avatar" />}
           <div className="grid gap-2">
             <button type="button" className="btn" onClick={() => setAvatar(randomAvatar(teamKey))}>🎲 Barajar</button>
             <button type="button" className="btn" aria-expanded={custom} onClick={() => setCustom((c) => !c)}>Personalizar</button>
           </div>
-        </div>
-        {custom && av && <AvatarEditor value={av} onChange={setAvatar} />}
+        </div>}
+        {!physical && custom && av && <AvatarEditor value={av} onChange={setAvatar} />}
 
         <div>
           <label htmlFor="name" className="text-muted">Tu nombre</label>
           <input id="name" className="input mt-1" maxLength={20} value={name} onChange={(e) => setName(e.target.value)} autoComplete="nickname" required />
         </div>
 
-        <fieldset>
+        {!(physical && owner) && <fieldset>
           <legend className="text-muted">{coop ? "Cara de la clave" : "Equipo"}</legend>
           <div className="mt-1 grid grid-cols-2 gap-3">
             {(["r", "b"] as const).map((t) => {
@@ -100,16 +106,16 @@ function Join({ code, onJoined }: { code: string; onJoined: (token: string) => v
               );
             })}
           </div>
-        </fieldset>
+        </fieldset>}
 
-        <fieldset>
+        {!physical && <fieldset>
           <legend className="text-muted">Rol</legend>
           <div className="mt-1 grid grid-cols-2 gap-3">
             <button type="button" className="btn" aria-pressed={role === "jugador"} onClick={() => setRole("jugador")} style={{ background: role === "jugador" ? "var(--ink)" : undefined, color: role === "jugador" ? "var(--bg)" : undefined }}>{coop ? "Apoyo" : "Agente"}</button>
             <button type="button" className="btn" aria-pressed={role === "jefe"} onClick={() => setRole("jefe")} style={{ background: role === "jefe" ? "var(--ink)" : undefined, color: role === "jefe" ? "var(--bg)" : undefined }}>Jefe de espías</button>
           </div>
           <p className="mt-2 text-sm text-muted">{coop ? "Cooperativo: los dos jefes ven cada uno una cara de la clave y se turnan para dar pistas y adivinar. Solo hay uno por cara; el resto es equipo de apoyo." : "El jefe ve la clave en su móvil y da las pistas. Solo hay uno por equipo."}</p>
-        </fieldset>
+        </fieldset>}
 
         {error && <p role="alert" className="rounded-lg border border-red p-3 text-red">{error}</p>}
         <button className="btn btn-primary" disabled={busy || !name.trim() || !av}>{busy ? "Entrando…" : "Entrar en la sala"}</button>
@@ -282,6 +288,8 @@ function Controller({ code, token, view, skew, refresh, onLeft }: { code: string
       }} />}
       {me.retired ? (
         <p className="card-panel text-center" role="status" style={{ borderColor: "var(--red)" }}>El Game Master te ha retirado de la partida. Puedes esperar a que te restaure o salir de la sala.</p>
+      ) : view.game.config.physical ? (
+        <PhysicalController view={view} run={run} pending={pending} code={code} />
       ) : coop ? (
         <CoopController view={view} skew={skew} run={run} pending={pending} />
       ) : view.game.phase === "lobby" ? (

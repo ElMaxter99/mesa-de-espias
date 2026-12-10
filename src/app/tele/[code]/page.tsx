@@ -3,6 +3,7 @@ import Link from "next/link";
 import { use, useEffect, useState } from "react";
 import { Avatar } from "@/components/Avatar";
 import { CoopTele } from "@/components/coop";
+import { PhysicalTele } from "@/components/fisico";
 import { Qr } from "@/components/Qr";
 import { DE_EQUIPO, Personaje, useCivilRevelado } from "@/components/personajes";
 import { GameAudio, SoundBar } from "@/components/SoundBar";
@@ -36,7 +37,7 @@ export default function TelePage({ params }: { params: Promise<{ code: string }>
     return <ErrorBox message={state.error.message} retrying={state.retrying} action={<Link className="btn" href="/">Ir al inicio</Link>} />;
 
   const v = state.view;
-  const screen = v.coop ? <CoopTele v={v} skew={state.skew} /> : v.game.phase === "lobby" ? <Lobby v={v} /> : <Play v={v} skew={state.skew} />;
+  const screen = v.coop ? <CoopTele v={v} skew={state.skew} /> : v.game.config.physical ? <PhysicalTele view={v} /> : v.game.phase === "lobby" ? <Lobby v={v} /> : <Play v={v} skew={state.skew} />;
   return (
     <>
       <GameAudio view={v} skew={state.skew} role="tv" />
