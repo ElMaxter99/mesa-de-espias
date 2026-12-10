@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Img } from "@/lib/vision/keycard";
 import { readBoard, type LecturaTablero } from "@/lib/vision/tablero";
+import { DemoPartida, Rejilla, type Fotos } from "@/components/demo-partida";
 import { ENCUADRE_TABLERO_INICIAL, faltan, siguienteEncuadreTablero, type EncuadreTablero } from "@/lib/vision/encuadre-tablero";
 
 type Estado = { fase: "vacio" } | { fase: "camara" } | { fase: "permiso" } | { fase: "leyendo" } | { fase: "error"; msg: string } | { fase: "listo"; r: LecturaTablero; bmp: ImageBitmap; img: Img; ms: number };
@@ -14,6 +15,18 @@ async function aImg(bmp: CanvasImageSource & { width: number; height: number }, 
   const x = c.getContext("2d", { willReadFrequently: true })!;
   x.drawImage(bmp, 0, 0, c.width, c.height);
   return { width: c.width, height: c.height, data: x.getImageData(0, 0, c.width, c.height).data };
+}
+
+/** Recorta cada carta de la foto, enderezada (se quita la inclinación y se aplica el giro), en orden de lectura. */
+function recortar(bmp: ImageBitmap, img: Img, r: LecturaTablero): Fotos {
+  const W = img.width, H = img.height, T = 160, ang = (r.inclinacion * Math.PI) / 180, giro = (r.giro * Math.PI) / 2;
+  const urls = r.orden.map((i) => {
+    const q = r.cartas[i], c = document.createElement("canvas"); c.width = T; c.height = T;
+    const x = c.getContext("2d")!, k = T / (q.lado * 1.08);
+    x.translate(T / 2, T / 2); x.scale(k, k); x.rotate(giro); x.rotate(-ang); x.drawImage(bmp, -q.x, -q.y, W, H);
+    return c.toDataURL("image/jpeg", 0.8);
+  });
+  return { urls, cols: r.colsFinal, filas: r.filasFinal };
 }
 
 /** Dibuja la foto (reducida a la que se lee) con las cartas numeradas en orden de lectura; con `giro` la enseña ya girada. */
@@ -50,6 +63,8 @@ export function TableroFoto() {
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const [girada, setGirada] = useState(false);
+  const [demo, setDemo] = useState<Fotos | null>(null);
+  const [fotos, setFotos] = useState<Fotos | null>(null);
   const cv = useRef<HTMLCanvasElement>(null);
   const file = useRef<HTMLInputElement>(null);
 
@@ -117,9 +132,11 @@ export function TableroFoto() {
       setSt({ fase: "listo", r, bmp, img, ms: Math.round(performance.now() - t0) });
     } catch { setSt({ fase: "error", msg: "No se pudo abrir esa imagen. Prueba con otra." }); }
   }
+  useEffect(() => { setFotos(st.fase === "listo" && st.r.cartas.length ? recortar(st.bmp, st.img, st.r) : null); }, [st]);
   useEffect(() => { if (st.fase === "listo" && cv.current) pintar(cv.current, st.bmp, st.img, st.r, girada ? st.r.giro : 0); }, [st, girada]);
 
   const input = <input ref={file} type="file" accept="image/*" capture="environment" className="sr-only" aria-label="Elegir o hacer una foto del tablero" onChange={(e) => { void leer(e.target.files?.[0]); e.target.value = ""; }} />;
+  if (demo) return <DemoPartida fotos={demo} onSalir={() => setDemo(null)} />;
   if (st.fase === "camara" || st.fase === "permiso") {
     const C = enc.fase === "listo" ? "#6fd08c" : enc.fase === "contando" ? "#f5c542" : "#f1ead8";
     const chip = enc.fase === "listo" ? `✓ Tablero detectado · ${enc.n} cartas` : enc.fase === "contando" ? (enc.n > 25 ? `Veo ${enc.n} cartas · sobran ${enc.n - 25}` : `Veo ${enc.n} cartas · faltan ${faltan(enc.n)}`) : "Buscando el tablero…";
@@ -199,6 +216,13 @@ export function TableroFoto() {
             {st.r.problemas.map((p) => <p key={p} className="text-sm" style={{ color: "#f6c453" }}>{p}</p>)}
             <p className="text-xs text-muted">Leído en {st.ms} ms · verde: marca donde toca · rojo: marca en otra esquina · ámbar: no se ve la marca</p>
           </section>
+          {fotos && (
+            <section className="grid gap-3" aria-label="Cartas recortadas">
+              <div className="card-panel" style={{ padding: 12 }}><Rejilla fotos={fotos} /></div>
+              <p className="text-sm text-muted">Cada recuadro es una carta recortada de tu foto, en orden de lectura (A1 arriba a la izquierda).</p>
+              <button className="btn btn-primary" onClick={() => setDemo(fotos)}>Importar y ver la partida</button>
+            </section>
+          )}
           {st.r.cartas.length > 0 && (
             <>
               <div className="flex justify-center gap-2" role="group" aria-label="Vista">
