@@ -4,6 +4,12 @@
 
 - Guías de encuadre en directo en /foto-clave: Buscando → Ajustando (borde detectado dibujado sobre el vídeo) → Carta encuadrada (V-45 a V-48).
 
+- Motor de lectura del tablero de imágenes por foto (cartas, rejilla y orientación por la marca crema; sin IA, en el móvil), validado con una foto real. Aún sin pantalla.
+
+- Visor en directo en /foto-tablero (V-57 a V-59): dice si ve el tablero y cuántas cartas cuenta en cada momento.
+
+- Partida de demo desde la foto del tablero (V-63 a V-66): importar la foto, elegir clave (foto o ejemplo) y jugar en local; las cámaras (/foto-tablero y /foto-clave) ocupan toda la pantalla (V-60 a V-62).
+
 ## Pendiente (hoja de ruta)
 - **Música y efectos de sonido** (V0.5): motor y reglas de «qué suena» hechos (`src/lib/audio`); diseño V-34 a V-36 en el lienzo **pendiente de aprobación**; los controles en pantalla se programan cuando se apruebe.
 - Más poses de los personajes (Carmín y Cobalto celebrando o decepcionados, Lupa con megáfono, etc.): una pose por personaje por ahora.

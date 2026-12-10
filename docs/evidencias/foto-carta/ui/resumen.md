@@ -24,6 +24,7 @@
 ✓ guías: recorre Buscando → Ajustando → Encuadrada con el borde dibujado Ajustando la carta… → Carta encuadrada
 ✓ guías: el borde pasa a verde al encuadrar 
 ✓ cámara con carta real: aviso «Carta encuadrada» en directo 
+✓ V-62: pantalla completa, sin scroll, disparador a la vista y sin párrafos {"sh":844,"ih":844,"bottom":814,"textos":0}
 ✓ cámara con carta real: al disparar la lee (empieza azul, 4×5) leida
 ✓ cámara con carta real: recuento correcto ✓ Recuento correcto · empieza el equipo azul
 ✓ sin errores de JS 

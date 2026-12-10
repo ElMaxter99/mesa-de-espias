@@ -1,0 +1,4 @@
+foto-original.jpg · OK · 20 cartas · 5×4 en la foto · giro 270° → 4×5 · inclinación 0.5° · 89 ms
+  marcas por carta (en orden de detección): tr tr tr tr tr tr tr tr tr ? tr tr tr tr ? tr tr tr bl ?
+  ! 4 cartas parecen giradas o no se ve su marca.
+  orden de lectura tras el giro (índices): 3,7,11,12,16,2,6,10,14,17,1,4,9,13,18,0,5,8,15,19
